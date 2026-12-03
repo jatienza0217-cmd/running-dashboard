@@ -7,6 +7,8 @@
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -45,6 +47,7 @@
         <div class="inline-flex rounded-xl bg-slate-200/70 p-1 theme-pill-bg" role="tablist">
           <button type="button" id="tab-overview" class="px-3 py-1.5 text-xs sm:text-sm font-medium rounded-lg bg-white text-slate-900 shadow-sm transition whitespace-nowrap">Overview</button>
           <button type="button" id="tab-runs" class="px-3 py-1.5 text-xs sm:text-sm font-medium rounded-lg text-slate-600 hover:text-slate-900 transition whitespace-nowrap">Run Log</button>
+          <button type="button" id="tab-perf" class="px-3 py-1.5 text-xs sm:text-sm font-medium rounded-lg text-slate-600 hover:text-slate-900 transition whitespace-nowrap">Performance</button>
         </div>
 
         <!-- Timeframe Toggle -->
@@ -114,31 +117,26 @@
         </div>
       </section>
 
-      <!-- Mileage Charts Row -->
-      <section class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
+      <!-- Mileage Chart -->
+      <section>
         <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm theme-card">
-          <div class="flex items-start justify-between gap-2 mb-4">
+          <div class="flex flex-wrap items-start justify-between gap-3 mb-4">
             <div>
-              <h2 class="text-base font-semibold">Daily Running Mileage</h2>
-              <p class="text-xs text-slate-500 theme-muted">Present week (Mon Nov 30 – Sun Dec 6)</p>
+              <div class="flex items-center gap-2">
+                <h2 id="title-mileage" class="text-base font-semibold">Running Mileage</h2>
+                <span id="badge-mileage" class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-50 text-blue-700 whitespace-nowrap">22.24 km total</span>
+              </div>
+              <p id="sub-mileage" class="text-xs text-slate-500 theme-muted mt-0.5">Present week (Mon Nov 30 – Sun Dec 6)</p>
             </div>
-            <span id="badge-daily-total" class="px-2.5 py-1 rounded-full text-xs font-medium bg-blue-50 text-blue-700 whitespace-nowrap shrink-0">22.23 km total</span>
+            <div class="inline-flex rounded-lg bg-slate-100 p-0.5 theme-pill-bg shrink-0">
+              <button type="button" id="mileage-mode-daily" class="px-2.5 py-1 text-xs font-medium rounded-md bg-white text-slate-900 shadow-sm whitespace-nowrap">Daily</button>
+              <button type="button" id="mileage-mode-weekly" class="px-2.5 py-1 text-xs font-medium rounded-md text-slate-600 whitespace-nowrap">Weekly</button>
+              <button type="button" id="mileage-mode-monthly" class="px-2.5 py-1 text-xs font-medium rounded-md text-slate-600 whitespace-nowrap">Monthly</button>
+              <button type="button" id="mileage-mode-yearly" class="px-2.5 py-1 text-xs font-medium rounded-md text-slate-600 whitespace-nowrap">Yearly</button>
+            </div>
           </div>
           <div class="relative h-64">
-            <canvas id="chart-daily-mileage"></canvas>
-          </div>
-        </div>
-
-        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm theme-card">
-          <div class="flex items-start justify-between gap-2 mb-4">
-            <div>
-              <h2 class="text-base font-semibold">Weekly Total Mileage</h2>
-              <p class="text-xs text-slate-500 theme-muted">Monday–Sunday totals (Oct 12 – Nov 30)</p>
-            </div>
-            <span id="badge-weekly-peak" class="px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-700 whitespace-nowrap shrink-0">Peak: 58.2 km</span>
-          </div>
-          <div class="relative h-64">
-            <canvas id="chart-weekly-mileage"></canvas>
+            <canvas id="chart-mileage"></canvas>
           </div>
         </div>
       </section>
@@ -324,6 +322,80 @@
         </div>
       </div>
     </section>
+
+    <!-- PERFORMANCE VIEW -->
+    <section id="view-perf" class="hidden mt-6 space-y-6">
+      <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm theme-card">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-base font-semibold">Personal Bests</h2>
+            <p id="pb-subtitle" class="text-xs text-slate-500 theme-muted">Best estimated times from your 425 logged runs (click to view activity)</p>
+          </div>
+          <span id="badge-vo2" class="px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 whitespace-nowrap">VO2 Max: 48 (+4 since Sep)</span>
+        </div>
+        <div id="pb-filters" class="flex flex-wrap gap-1.5 mb-4"></div>
+        <div id="pb-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 tabular-nums"></div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm theme-card">
+        <div class="flex flex-wrap items-start justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-base font-semibold">Overall Fitness Score Over Time (90 Days)</h2>
+            <p class="text-xs text-slate-500 theme-muted">Fitness (CTL: 29.8 → 43.1) &amp; Run eFTP (283.7 W → 293.8 W)</p>
+          </div>
+          <span class="px-2.5 py-1 rounded-full text-xs font-medium bg-blue-50 text-blue-700 whitespace-nowrap">Peak CTL: 46.3</span>
+        </div>
+        <div class="relative h-72">
+          <canvas id="chart-fitness-90d"></canvas>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- RUN DETAIL MODAL -->
+  <div id="run-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-xl w-full p-5 sm:p-6 shadow-xl border border-slate-200 theme-card max-h-[90vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-3 mb-4">
+        <div>
+          <h3 id="rm-title" class="text-lg font-bold leading-snug">Run</h3>
+          <p id="rm-date" class="text-xs text-slate-500 theme-muted mt-0.5"></p>
+        </div>
+        <button type="button" id="btn-close-run" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 shrink-0">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div id="rm-stats" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-4 tabular-nums"></div>
+
+      <div id="rm-stream-status" class="text-xs text-slate-500 theme-muted mb-3 hidden"></div>
+
+      <div id="rm-map-wrap" class="hidden mb-4">
+        <div class="text-xs font-semibold text-slate-500 theme-muted mb-1.5">GPS Route</div>
+        <div id="rm-map" class="w-full rounded-xl overflow-hidden border border-slate-200" style="height: 210px;"></div>
+      </div>
+
+      <div id="rm-stream-wrap" class="hidden mb-4">
+        <div class="text-xs font-semibold text-slate-500 theme-muted mb-1.5">Pace &amp; Heart Rate over Distance</div>
+        <div class="relative h-48">
+          <canvas id="chart-run-streams"></canvas>
+        </div>
+      </div>
+
+      <div class="mb-4">
+        <div class="text-xs font-semibold text-slate-500 theme-muted mb-2">Heart Rate Zones</div>
+        <div class="relative h-40">
+          <canvas id="chart-run-zones"></canvas>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-200">
+        <span class="text-[11px] text-slate-500 theme-muted">GPS map &amp; second-by-second streams open on Intervals.icu</span>
+        <a id="rm-intervals-link" href="https://intervals.icu" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-blue-600 text-white hover:bg-blue-700 transition">
+          <span>Open in Intervals.icu</span>
+          <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+        </a>
+      </div>
+    </div>
   </div>
 
   <!-- SYNC / IMPORT MODAL -->
@@ -397,6 +469,26 @@
         { label: 'Nov 23', km: 25.14, runs: 4, load: 186 },
         { label: 'Nov 30', km: 22.23, runs: 2, load: 161 }
       ],
+      mileageMode: 'daily',
+      monthlyMileage: [
+        { label: 'Dec 25', km: 53.30, runs: 5, load: 506 },
+        { label: 'Jan 26', km: 31.35, runs: 5, load: 306 },
+        { label: 'Feb 26', km: 89.21, runs: 13, load: 817 },
+        { label: 'Mar 26', km: 199.00, runs: 23, load: 1538 },
+        { label: 'Apr 26', km: 76.63, runs: 9, load: 580 },
+        { label: 'Jun 26', km: 20.53, runs: 4, load: 179 },
+        { label: 'Jul 26', km: 72.49, runs: 14, load: 590 },
+        { label: 'Aug 26', km: 176.31, runs: 25, load: 1371 },
+        { label: 'Sep 26', km: 196.59, runs: 22, load: 1375 },
+        { label: 'Oct 26', km: 175.10, runs: 22, load: 1169 },
+        { label: 'Nov 26', km: 208.99, runs: 23, load: 1416 },
+        { label: 'Dec 26', km: 22.23, runs: 2, load: 161 }
+      ],
+      yearlyMileage: [
+        { label: '2024', km: 397.05, runs: 68, load: 3131 },
+        { label: '2025', km: 1626.89, runs: 195, load: 12661 },
+        { label: '2026', km: 1268.45, runs: 162, load: 9502 }
+      ],
       wellness: [
         { date: 'Nov 20', hrv: 105, rhr: 43, ctl: 44.8, atl: 56.2, tsb: -11.4, sleep: 6.47, score: 80 },
         { date: 'Nov 21', hrv: 104, rhr: 41, ctl: 44.4, atl: 52.4, tsb: -8.1, sleep: 6.78, score: 83 },
@@ -413,17 +505,43 @@
         { date: 'Dec 2', hrv: 95, rhr: 43, ctl: 42.0, atl: 34.9, tsb: 7.2, sleep: 7.28, score: 80 },
         { date: 'Dec 3', hrv: 98, rhr: 42, ctl: 43.1, atl: 42.1, tsb: 1.1, sleep: 5.92, score: 76 }
       ],
+      pbFilter: [],
+      pbs: [
+        { label: '1K', time: '4:58', pace: '4:58/km', date: '2026-11-29', name: 'Angat Bayanihan Run Gensan', dist: 5.28, id: 'i215855615' },
+        { label: '1 Mile', time: '7:59', pace: '4:58/km', date: '2026-11-29', name: 'Angat Bayanihan Run Gensan', dist: 5.28, id: 'i215855615' },
+        { label: '5K', time: '24:50', pace: '4:58/km', date: '2026-11-29', name: 'Angat Bayanihan Run Gensan', dist: 5.28, id: 'i215855615' },
+        { label: '10K', time: '52:39', pace: '5:16/km', date: '2026-10-25', name: '76 Running', dist: 10.02, id: 'i206406480' },
+        { label: '15K', time: '1:29:19', pace: '5:57/km', date: '2026-11-08', name: 'Calamba - Sunday Long Run', dist: 16.17, id: 'i207313401' },
+        { label: '20K', time: '2:07:07', pace: '6:21/km', date: '2025-12-21', name: 'Xinyi District Running', dist: 21.22, id: 'i206406654' },
+        { label: 'Half Marathon', time: '2:14:06', pace: '6:21/km', date: '2025-12-21', name: 'Xinyi District Running', dist: 21.22, id: 'i206406654' },
+        { label: '30K', time: '—', pace: 'Target: 30.0 km', date: '', name: 'Not logged yet', dist: null, id: '' },
+        { label: 'Marathon', time: '—', pace: 'Target: 42.2 km', date: '', name: 'Not logged yet', dist: null, id: '' },
+        { label: 'Longest Run', time: '21.22 km', pace: '6:21/km', date: '2025-12-21', name: 'Xinyi District Running', dist: 21.22, id: 'i206406654' }
+      ],
+      fitness90d: [
+        { date: 'Sep 5', ctl: 29.8, eftp: 283.7 }, { date: 'Sep 8', ctl: 31.7, eftp: 283.7 }, { date: 'Sep 11', ctl: 33.4, eftp: 283.7 },
+        { date: 'Sep 14', ctl: 34.5, eftp: 283.7 }, { date: 'Sep 17', ctl: 35.4, eftp: 283.7 }, { date: 'Sep 20', ctl: 38.0, eftp: 283.7 },
+        { date: 'Sep 23', ctl: 36.9, eftp: 283.7 }, { date: 'Sep 26', ctl: 38.6, eftp: 283.7 }, { date: 'Sep 29', ctl: 39.9, eftp: 283.7 },
+        { date: 'Oct 2', ctl: 37.9, eftp: 283.4 }, { date: 'Oct 5', ctl: 36.1, eftp: 299.4 }, { date: 'Oct 8', ctl: 36.7, eftp: 298.5 },
+        { date: 'Oct 11', ctl: 39.3, eftp: 297.9 }, { date: 'Oct 14', ctl: 39.4, eftp: 297.9 }, { date: 'Oct 17', ctl: 39.8, eftp: 297.9 },
+        { date: 'Oct 20', ctl: 40.3, eftp: 297.9 }, { date: 'Oct 23', ctl: 39.6, eftp: 297.6 }, { date: 'Oct 26', ctl: 39.1, eftp: 296.7 },
+        { date: 'Oct 29', ctl: 39.9, eftp: 295.8 }, { date: 'Nov 1', ctl: 40.2, eftp: 295.8 }, { date: 'Nov 4', ctl: 40.0, eftp: 295.8 },
+        { date: 'Nov 7', ctl: 40.3, eftp: 295.8 }, { date: 'Nov 10', ctl: 41.1, eftp: 295.8 }, { date: 'Nov 13', ctl: 42.4, eftp: 295.8 },
+        { date: 'Nov 16', ctl: 43.1, eftp: 295.8 }, { date: 'Nov 19', ctl: 44.4, eftp: 295.8 }, { date: 'Nov 22', ctl: 46.3, eftp: 295.8 },
+        { date: 'Nov 25', ctl: 44.5, eftp: 295.8 }, { date: 'Nov 28', ctl: 43.3, eftp: 295.2 }, { date: 'Dec 1', ctl: 43.1, eftp: 294.4 },
+        { date: 'Dec 3', ctl: 43.1, eftp: 293.8 }
+      ],
       runs: [
-        { date: '2026-12-03', label: 'Dec 3', name: 'Calamba Running', dist: 12.02, paceSec: 364, pace: '6:04/km', hr: 157, load: 89, eff: 1.60, z: [20.3, 49.0, 30.7, 0.0, 0.0], zSecs: [889, 2145, 1346, 0, 0] },
-        { date: '2026-12-01', label: 'Dec 1', name: 'Calamba Running', dist: 10.22, paceSec: 381, pace: '6:21/km', hr: 154, load: 72, eff: 1.56, z: [27.1, 71.1, 1.8, 0.0, 0.0], zSecs: [1054, 2763, 71, 0, 0] },
-        { date: '2026-11-29', label: 'Nov 29', name: 'Angat Bayanihan Run Gensan', dist: 5.28, paceSec: 298, pace: '4:58/km', hr: 175, load: 47, eff: 1.74, z: [1.5, 0.1, 18.5, 49.3, 30.6], zSecs: [23, 2, 286, 761, 472] },
-        { date: '2026-11-27', label: 'Nov 27', name: 'General Santos City Running', dist: 6.38, paceSec: 410, pace: '6:50/km', hr: 152, load: 42, eff: 1.45, z: [45.8, 51.2, 2.4, 0.6, 0.0], zSecs: [1198, 1340, 63, 16, 0] },
-        { date: '2026-11-26', label: 'Nov 26', name: 'General Santos City Running', dist: 5.74, paceSec: 388, pace: '6:28/km', hr: 158, load: 40, eff: 1.49, z: [18.8, 43.3, 35.9, 2.0, 0.0], zSecs: [418, 965, 800, 45, 0] },
-        { date: '2026-11-24', label: 'Nov 24', name: 'Calamba - VO2', dist: 7.74, paceSec: 357, pace: '5:57/km', hr: 155, load: 57, eff: 1.72, z: [42.6, 12.4, 34.3, 10.7, 0.0], zSecs: [1178, 344, 948, 296, 0] },
-        { date: '2026-11-22', label: 'Nov 22', name: 'Calamba - Sunday Long Run', dist: 18.02, paceSec: 379, pace: '6:19/km', hr: 152, load: 127, eff: 1.60, z: [67.1, 21.2, 11.7, 0.0, 0.0], zSecs: [4582, 1445, 798, 0, 0] },
-        { date: '2026-11-21', label: 'Nov 21', name: 'Calamba Running', dist: 4.51, paceSec: 431, pace: '7:11/km', hr: 141, load: 28, eff: 1.50, z: [100.0, 0.0, 0.0, 0.0, 0.0], zSecs: [1942, 0, 0, 0, 0] },
-        { date: '2026-11-20', label: 'Nov 20', name: 'Calamba - Tempo', dist: 8.53, paceSec: 376, pace: '6:16/km', hr: 153, load: 61, eff: 1.62, z: [45.6, 8.9, 45.6, 0.0, 0.0], zSecs: [1462, 285, 1462, 0, 0] },
-        { date: '2026-11-19', label: 'Nov 19', name: 'Calamba Running', dist: 10.02, paceSec: 410, pace: '6:50/km', hr: 145, load: 65, eff: 1.54, z: [99.6, 0.4, 0.0, 0.0, 0.0], zSecs: [4096, 15, 0, 0, 0] }
+        { id: 'i217589442', date: '2026-12-03', time: '6:06 AM', label: 'Dec 3', name: 'Calamba Running', dist: 12.02, durSec: 4379, paceSec: 364, pace: '6:04/km', hr: 157, maxHr: 169, elev: 86, cad: 174, watts: 250, cal: 781, load: 89, rpe: 5, eff: 1.60, z: [20.3, 49.0, 30.7, 0.0, 0.0], zSecs: [889, 2145, 1346, 0, 0] },
+        { id: 'i216869218', date: '2026-12-01', time: '5:25 PM', label: 'Dec 1', name: 'Calamba Running', dist: 10.22, durSec: 3887, paceSec: 381, pace: '6:21/km', hr: 154, maxHr: 164, elev: 64, cad: 169, watts: 240, cal: 671, load: 72, rpe: 3, eff: 1.56, z: [27.1, 71.1, 1.8, 0.0, 0.0], zSecs: [1054, 2763, 71, 0, 0] },
+        { id: 'i215855615', date: '2026-11-29', time: '4:30 AM', label: 'Nov 29', name: 'Angat Bayanihan Run Gensan', dist: 5.28, durSec: 1573, paceSec: 298, pace: '4:58/km', hr: 175, maxHr: 185, elev: 22, cad: 170, watts: 304, cal: 318, load: 47, rpe: 9, eff: 1.74, z: [1.5, 0.1, 18.5, 49.3, 30.6], zSecs: [23, 2, 286, 761, 472] },
+        { id: 'i215170838', date: '2026-11-27', time: '8:19 AM', label: 'Nov 27', name: 'General Santos City Running', dist: 6.38, durSec: 2616, paceSec: 410, pace: '6:50/km', hr: 152, maxHr: 172, elev: 40, cad: 173, watts: 220, cal: 418, load: 42, rpe: 3, eff: 1.45, z: [45.8, 51.2, 2.4, 0.6, 0.0], zSecs: [1198, 1340, 63, 16, 0] },
+        { id: 'i214762293', date: '2026-11-26', time: '8:31 AM', label: 'Nov 26', name: 'General Santos City Running', dist: 5.74, durSec: 2228, paceSec: 388, pace: '6:28/km', hr: 158, maxHr: 176, elev: 31, cad: 171, watts: 228, cal: 384, load: 40, rpe: 6, eff: 1.49, z: [18.8, 43.3, 35.9, 2.0, 0.0], zSecs: [418, 965, 800, 45, 0] },
+        { id: 'i214020588', date: '2026-11-24', time: '5:26 PM', label: 'Nov 24', name: 'Calamba - VO2', dist: 7.74, durSec: 2766, paceSec: 357, pace: '5:57/km', hr: 155, maxHr: 175, elev: 41, cad: 168, watts: 225, cal: 518, load: 57, rpe: 7, eff: 1.72, z: [42.6, 12.4, 34.3, 10.7, 0.0], zSecs: [1178, 344, 948, 296, 0] },
+        { id: 'i213147026', date: '2026-11-22', time: '4:57 PM', label: 'Nov 22', name: 'Calamba - Sunday Long Run', dist: 18.02, durSec: 6825, paceSec: 379, pace: '6:19/km', hr: 152, maxHr: 167, elev: 110, cad: 169, watts: 240, cal: 1137, load: 127, rpe: 6, eff: 1.60, z: [67.1, 21.2, 11.7, 0.0, 0.0], zSecs: [4582, 1445, 798, 0, 0] },
+        { id: 'i212746906', date: '2026-11-21', time: '5:40 PM', label: 'Nov 21', name: 'Calamba Running', dist: 4.51, durSec: 1942, paceSec: 431, pace: '7:11/km', hr: 141, maxHr: 148, elev: 12, cad: 168, watts: 212, cal: 289, load: 28, rpe: 2, eff: 1.50, z: [100.0, 0.0, 0.0, 0.0, 0.0], zSecs: [1942, 0, 0, 0, 0] },
+        { id: 'i212408713', date: '2026-11-20', time: '5:30 PM', label: 'Nov 20', name: 'Calamba - Tempo', dist: 8.53, durSec: 3209, paceSec: 376, pace: '6:16/km', hr: 153, maxHr: 167, elev: 43, cad: 169, watts: 236, cal: 555, load: 61, rpe: 6, eff: 1.62, z: [45.6, 8.9, 45.6, 0.0, 0.0], zSecs: [1462, 285, 1462, 0, 0] },
+        { id: 'i212002985', date: '2026-11-19', time: '5:34 PM', label: 'Nov 19', name: 'Calamba Running', dist: 10.02, durSec: 4110, paceSec: 410, pace: '6:50/km', hr: 145, maxHr: 153, elev: 38, cad: 170, watts: 222, cal: 644, load: 65, rpe: 4, eff: 1.54, z: [99.6, 0.4, 0.0, 0.0, 0.0], zSecs: [4096, 15, 0, 0, 0] }
       ]
     };
 
@@ -474,56 +592,57 @@
       document.getElementById('kpi-mileage').textContent = `${currentKm.toFixed(2)} km`;
       document.getElementById('kpi-mileage-bar').style.width = `${pct}%`;
       document.getElementById('kpi-mileage-sub').textContent = `${pct}% of ${STATE.weeklyGoal} km goal · ${rem.toFixed(1)} km left`;
-      document.getElementById('badge-daily-total').textContent = `${currentKm.toFixed(2)} km total`;
+      if (STATE.mileageMode === 'daily') document.getElementById('badge-mileage').textContent = `${currentKm.toFixed(2)} km total`;
     }
 
     function renderCharts() {
       const p = palette();
       Chart.defaults.font.family = "'Inter', system-ui, sans-serif";
 
-      // 1. Daily Mileage
-      if (charts.daily) charts.daily.destroy();
-      const dOpts = baseOpts(' km');
-      dOpts.scales.y.beginAtZero = true;
-      dOpts.plugins.tooltip.callbacks = {
-        label: ctx => ` ${ctx.parsed.y} km (${STATE.dailyWeek[ctx.dataIndex].note})`
-      };
-      charts.daily = new Chart(document.getElementById('chart-daily-mileage'), {
-        type: 'bar',
-        data: {
-          labels: STATE.dailyWeek.map(d => d.label),
-          datasets: [{
-            data: STATE.dailyWeek.map(d => d.km),
-            backgroundColor: STATE.dailyWeek.map(d => d.km > 0 ? '#2563eb' : (STATE.dark ? '#334155' : '#e2e8f0')),
-            borderRadius: 8,
-            maxBarThickness: 36
-          }]
-        },
-        options: dOpts
-      });
+      // 1. Unified Running Mileage (Daily / Weekly / Monthly / Yearly)
+      if (charts.mileage) charts.mileage.destroy();
+      const mMode = STATE.mileageMode;
+      const mOpts = baseOpts(' km');
+      mOpts.scales.y.beginAtZero = true;
+      let mLabels = [], mData = [], mColors = [];
+      const subEl = document.getElementById('sub-mileage');
+      const badgeEl = document.getElementById('badge-mileage');
 
-      // 2. Weekly Mileage
-      if (charts.weekly) charts.weekly.destroy();
-      const wOpts = baseOpts(' km');
-      wOpts.scales.y.beginAtZero = true;
-      wOpts.plugins.tooltip.callbacks = {
-        label: ctx => {
-          const w = STATE.weeklyMileage[ctx.dataIndex];
-          return ` ${w.km} km (${w.runs} runs · Load ${w.load})`;
-        }
-      };
-      charts.weekly = new Chart(document.getElementById('chart-weekly-mileage'), {
+      if (mMode === 'daily') {
+        const tot = STATE.dailyWeek.reduce((a, b) => a + b.km, 0);
+        subEl.textContent = 'Present week (Mon Nov 30 – Sun Dec 6)';
+        badgeEl.textContent = `${tot.toFixed(2)} km total`;
+        mLabels = STATE.dailyWeek.map(d => d.label);
+        mData = STATE.dailyWeek.map(d => d.km);
+        mColors = STATE.dailyWeek.map(d => d.km > 0 ? '#2563eb' : (STATE.dark ? '#334155' : '#e2e8f0'));
+        mOpts.plugins.tooltip.callbacks = {
+          label: ctx => ` ${ctx.parsed.y} km (${STATE.dailyWeek[ctx.dataIndex].note})`
+        };
+      } else {
+        const src = mMode === 'weekly' ? STATE.weeklyMileage : (mMode === 'monthly' ? STATE.monthlyMileage : STATE.yearlyMileage);
+        const peak = Math.max(...src.map(x => x.km), 0);
+        subEl.textContent = mMode === 'weekly'
+          ? 'Monday–Sunday totals (last 8 weeks)'
+          : (mMode === 'monthly' ? 'Monthly totals (last 12 active months)' : 'Annual running volume (2024–2026)');
+        badgeEl.textContent = `Peak: ${peak.toFixed(1)} km`;
+        mLabels = src.map(x => x.label);
+        mData = src.map(x => x.km);
+        mColors = src.map((_, i) => i === src.length - 1 ? '#2563eb' : '#64748b');
+        mOpts.plugins.tooltip.callbacks = {
+          label: ctx => {
+            const x = src[ctx.dataIndex];
+            return ` ${x.km} km (${x.runs} runs · Load ${x.load})`;
+          }
+        };
+      }
+
+      charts.mileage = new Chart(document.getElementById('chart-mileage'), {
         type: 'bar',
         data: {
-          labels: STATE.weeklyMileage.map(w => w.label),
-          datasets: [{
-            data: STATE.weeklyMileage.map(w => w.km),
-            backgroundColor: STATE.weeklyMileage.map((_, i) => i === STATE.weeklyMileage.length - 1 ? '#2563eb' : '#64748b'),
-            borderRadius: 8,
-            maxBarThickness: 34
-          }]
+          labels: mLabels,
+          datasets: [{ data: mData, backgroundColor: mColors, borderRadius: 8, maxBarThickness: 40 }]
         },
-        options: wOpts
+        options: mOpts
       });
 
       const slice = STATE.wellness.slice(-STATE.timeframe);
@@ -756,10 +875,212 @@
       }
     }
 
+    function fmtFullDate(iso) {
+      const parts = iso.split('-');
+      if (parts.length !== 3) return iso;
+      const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+      return d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+    }
+
+    function fmtDur(sec) {
+      const s = Math.round(sec || 0);
+      const h = Math.floor(s / 3600);
+      const m = Math.floor((s % 3600) / 60);
+      const r = s % 60;
+      return h > 0 ? `${h}h ${String(m).padStart(2, '0')}m ${String(r).padStart(2, '0')}s` : `${m}m ${String(r).padStart(2, '0')}s`;
+    }
+
+    function openRunDetail(idx) {
+      const r = STATE.runs[idx];
+      if (!r) return;
+      document.getElementById('rm-title').textContent = r.name;
+      document.getElementById('rm-date').textContent = `${fmtFullDate(r.date)}${r.time ? ' · ' + r.time : ''}`;
+      const dur = r.durSec || Math.round((r.dist || 0) * (r.paceSec || 360));
+      const stats = [
+        ['Distance', `${r.dist.toFixed(2)} km`],
+        ['Duration', fmtDur(dur)],
+        ['Avg Pace', r.pace],
+        ['Avg / Max HR', `${r.hr}${r.maxHr ? ' / ' + r.maxHr : ''} bpm`],
+        ['Elevation', r.elev != null ? `${r.elev} m` : '—'],
+        ['Cadence', r.cad ? `${r.cad} spm` : '—'],
+        ['Avg Power', r.watts ? `${r.watts} W` : '—'],
+        ['Load / RPE', `${r.load}${r.rpe ? ' · RPE ' + r.rpe : ''}`]
+      ];
+      document.getElementById('rm-stats').innerHTML = stats.map(([k, v]) => `
+        <div class="rounded-xl p-2.5 bg-slate-50 border border-slate-200/70 goal-pill">
+          <div class="text-[11px] text-slate-500 theme-muted">${k}</div>
+          <div class="text-sm font-bold theme-text mt-0.5">${v}</div>
+        </div>
+      `).join('');
+
+      const link = document.getElementById('rm-intervals-link');
+      link.href = r.id ? `https://intervals.icu/activities/${r.id}` : 'https://intervals.icu';
+
+      if (charts.runZones) charts.runZones.destroy();
+      const zColors = ['#94a3b8', '#3b82f6', '#10b981', '#f59e0b', '#ef4444'];
+      const zNames = ['Z1 Easy', 'Z2 Aerobic', 'Z3 Tempo', 'Z4 Threshold', 'Z5 VO2'];
+      const opts = baseOpts('');
+      opts.indexAxis = 'y';
+      opts.scales.x.beginAtZero = true;
+      opts.scales.x.max = 100;
+      opts.scales.x.ticks.callback = v => `${v}%`;
+      opts.scales.y.grid = { display: false };
+      opts.scales.y.ticks.callback = function(val) { return this.getLabelForValue(val); };
+      opts.plugins.tooltip.callbacks = {
+        label: ctx => {
+          const sec = r.zSecs ? r.zSecs[ctx.dataIndex] : Math.round((ctx.parsed.x / 100) * dur);
+          const m = Math.floor(sec / 60), rs = sec % 60;
+          return ` ${ctx.parsed.x}% (${m}:${String(rs).padStart(2, '0')})`;
+        }
+      };
+      charts.runZones = new Chart(document.getElementById('chart-run-zones'), {
+        type: 'bar',
+        data: {
+          labels: zNames,
+          datasets: [{ data: r.z || [0,0,0,0,0], backgroundColor: zColors, borderRadius: 6, maxBarThickness: 18 }]
+        },
+        options: opts
+      });
+
+      document.getElementById('run-modal').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+      loadRunStreams(r.id);
+    }
+
+    let runMap = null;
+    async function loadRunStreams(activityId) {
+      const statusEl = document.getElementById('rm-stream-status');
+      const mapWrap = document.getElementById('rm-map-wrap');
+      const streamWrap = document.getElementById('rm-stream-wrap');
+      mapWrap.classList.add('hidden');
+      streamWrap.classList.add('hidden');
+
+      const syncUrl = document.getElementById('apps-script-url').value.trim();
+      if (!activityId || !syncUrl) {
+        statusEl.textContent = 'Connect your Apps Script Web App URL to load GPS & Pace/HR streams.';
+        statusEl.classList.remove('hidden');
+        return;
+      }
+
+      statusEl.textContent = 'Loading GPS route & Pace/HR streams...';
+      statusEl.classList.remove('hidden');
+
+      try {
+        const res = await fetch(`${syncUrl}?activityId=${encodeURIComponent(activityId)}`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        if (!data.streams) throw new Error('Update doGet(e) in Apps Script to return activity streams.');
+
+        const st = data.streams;
+        statusEl.classList.add('hidden');
+
+        // Render GPS Route with Leaflet
+        if (Array.isArray(st.latlng) && st.latlng.length > 1 && window.L) {
+          mapWrap.classList.remove('hidden');
+          if (runMap) { runMap.remove(); runMap = null; }
+          runMap = L.map('rm-map', { zoomControl: true, attributionControl: false });
+          L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}', {
+            maxZoom: 18
+          }).addTo(runMap);
+          const poly = L.polyline(st.latlng, { color: '#2563eb', weight: 4, opacity: 0.9 }).addTo(runMap);
+          L.circleMarker(st.latlng[0], { radius: 5, color: '#16a34a', fillColor: '#16a34a', fillOpacity: 1 }).addTo(runMap);
+          L.circleMarker(st.latlng[st.latlng.length - 1], { radius: 5, color: '#dc2626', fillColor: '#dc2626', fillOpacity: 1 }).addTo(runMap);
+          setTimeout(() => {
+            runMap.invalidateSize();
+            runMap.fitBounds(poly.getBounds(), { padding: [16, 16] });
+          }, 80);
+        }
+
+        // Render Pace & HR Chart
+        if (Array.isArray(st.distKm) && st.distKm.length > 1) {
+          streamWrap.classList.remove('hidden');
+          if (charts.runStreams) charts.runStreams.destroy();
+          const p = palette();
+          charts.runStreams = new Chart(document.getElementById('chart-run-streams'), {
+            type: 'line',
+            data: {
+              labels: st.distKm.map(d => `${d} km`),
+              datasets: [
+                {
+                  label: 'Heart Rate (bpm)',
+                  data: st.hr,
+                  yAxisID: 'y',
+                  borderColor: '#ef4444',
+                  borderWidth: 2,
+                  pointRadius: 0,
+                  tension: 0.25
+                },
+                {
+                  label: 'Pace (min/km)',
+                  data: st.paceMin || st.pace,
+                  spanGaps: true,
+                  yAxisID: 'y1',
+                  borderColor: '#2563eb',
+                  borderWidth: 2,
+                  pointRadius: 0,
+                  tension: 0.25
+                }
+              ]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              interaction: { mode: 'index', intersect: false },
+              plugins: {
+                legend: { display: true, labels: { color: p.muted, boxWidth: 10, font: { size: 11 } } },
+                tooltip: {
+                  backgroundColor: p.tipBg,
+                  titleColor: p.text,
+                  bodyColor: p.muted,
+                  borderColor: p.tipBorder,
+                  borderWidth: 1,
+                  callbacks: {
+                    label: ctx => {
+                      if (ctx.datasetIndex === 0) return ` HR: ${ctx.parsed.y} bpm`;
+                      const mins = Math.floor(ctx.parsed.y);
+                      const secs = Math.round((ctx.parsed.y - mins) * 60);
+                      return ` Pace: ${mins}:${String(secs).padStart(2, '0')}/km`;
+                    }
+                  }
+                }
+              },
+              scales: {
+                x: { grid: { display: false }, ticks: { color: p.muted, font: { size: 10 }, maxTicksLimit: 6, maxRotation: 0 } },
+                y: {
+                  position: 'left',
+                  grid: { color: p.grid },
+                  ticks: { color: p.muted, font: { size: 10 }, maxTicksLimit: 5, callback: v => `${v} bpm` }
+                },
+                y1: {
+                  position: 'right',
+                  reverse: true,
+                  grid: { drawOnChartArea: false },
+                  ticks: {
+                    color: p.muted,
+                    font: { size: 10 },
+                    maxTicksLimit: 5,
+                    callback: v => {
+                      const m = Math.floor(v);
+                      const sec = Math.round((v - m) * 60);
+                      return `${m}:${String(sec).padStart(2, '0')}`;
+                    }
+                  }
+                }
+              }
+            }
+          });
+        }
+      } catch (err) {
+        statusEl.textContent = err.message;
+        statusEl.classList.remove('hidden');
+      }
+    }
+
     function renderRunsTable() {
       const q = STATE.search.trim().toLowerCase();
       const filtered = STATE.runs
-        .filter(r => !q || r.name.toLowerCase().includes(q) || r.date.includes(q))
+        .map((r, i) => ({ ...r, _idx: i }))
+        .filter(r => !q || r.name.toLowerCase().includes(q) || fmtFullDate(r.date).toLowerCase().includes(q) || r.date.includes(q))
         .sort((a, b) => {
           const v1 = a[STATE.sortCol], v2 = b[STATE.sortCol];
           if (v1 < v2) return STATE.sortAsc ? -1 : 1;
@@ -770,8 +1091,12 @@
       const tbody = document.getElementById('runs-tbody');
       tbody.innerHTML = filtered.map(r => `
         <tr class="hover:bg-slate-50/80 transition">
-          <td class="py-3 pr-4 whitespace-nowrap text-slate-500 theme-muted">${r.date}</td>
-          <td class="py-3 pr-4 font-medium">${r.name}</td>
+          <td class="py-3 pr-4 whitespace-nowrap text-slate-500 theme-muted">${fmtFullDate(r.date)}</td>
+          <td class="py-3 pr-4 font-medium">
+            <button type="button" data-run-idx="${r._idx}" class="text-left text-blue-600 hover:underline font-medium inline-flex items-center gap-1">
+              <span>${r.name}</span>
+            </button>
+          </td>
           <td class="py-3 pr-4 text-right font-semibold">${r.dist.toFixed(2)} km</td>
           <td class="py-3 pr-4 text-right">${r.pace}</td>
           <td class="py-3 pr-4 text-right">${r.hr} bpm</td>
@@ -800,10 +1125,23 @@
       if (Array.isArray(payload.weeklyMileage) && payload.weeklyMileage.length) {
         STATE.weeklyMileage = payload.weeklyMileage;
       }
+      if (Array.isArray(payload.pbs) && payload.pbs.some(p => p.label !== 'Longest Run' && p.time && p.time !== '—')) {
+        STATE.pbs = payload.pbs;
+        const pbSub = document.getElementById('pb-subtitle');
+        if (pbSub) pbSub.textContent = 'Best split efforts synced live from Intervals.icu (click to view activity)';
+      }
+      if (Array.isArray(payload.fitness90d) && payload.fitness90d.length) {
+        STATE.fitness90d = payload.fitness90d;
+      }
+      if (payload.vo2max) {
+        const vo2El = document.getElementById('badge-vo2');
+        if (vo2El) vo2El.textContent = `VO2 Max: ${payload.vo2max}`;
+      }
       document.getElementById('sync-subtitle').textContent = `Live synced from Google Sheets · ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
       updateGoalUI();
       renderCharts();
       renderRunsTable();
+      if (window.renderPerformance) window.renderPerformance();
     }
 
     async function syncFromAppsScript(url) {
@@ -902,27 +1240,102 @@
         updateGoalUI();
       });
 
+      function renderPerformance() {
+        const filterWrap = document.getElementById('pb-filters');
+        const allActive = STATE.pbFilter.length === 0;
+        const chips = ['All', ...STATE.pbs.map(p => p.label)];
+        filterWrap.innerHTML = chips.map(lbl => {
+          const active = lbl === 'All' ? allActive : STATE.pbFilter.includes(lbl);
+          const cls = active
+            ? 'bg-blue-600 text-white border-blue-600'
+            : 'bg-slate-100 text-slate-600 border-slate-200 hover:border-slate-300 goal-pill';
+          return `<button type="button" data-pb-filter="${lbl}" class="px-2.5 py-1 rounded-full text-xs font-medium border transition ${cls}">${lbl}</button>`;
+        }).join('');
+
+        const visiblePbs = allActive ? STATE.pbs : STATE.pbs.filter(p => STATE.pbFilter.includes(p.label));
+        const pbGrid = document.getElementById('pb-grid');
+        pbGrid.innerHTML = visiblePbs.map(pb => {
+          const subLine = pb.date ? `${fmtFullDate(pb.date)} · ${pb.dist} km` : 'Log a run at this distance to unlock';
+          const tag = pb.id ? 'a' : 'div';
+          const hrefAttr = pb.id ? `href="https://intervals.icu/activities/${pb.id}" target="_blank" rel="noopener noreferrer"` : '';
+          return `
+          <${tag} ${hrefAttr} class="block rounded-xl p-4 bg-slate-50 border border-slate-200/70 ${pb.id ? 'hover:border-blue-400' : 'opacity-75'} transition goal-pill">
+            <div class="flex items-center justify-between text-xs font-semibold text-blue-600">
+              <span>${pb.label}</span>
+              <span>${pb.pace}</span>
+            </div>
+            <div class="mt-1.5 text-2xl font-bold theme-text">${pb.time}</div>
+            <div class="mt-1 text-xs text-slate-500 theme-muted truncate">${pb.name}</div>
+            <div class="mt-0.5 text-[11px] text-slate-400">${subLine}</div>
+          </${tag}>`;
+        }).join('');
+
+        if (charts.fitness90d) charts.fitness90d.destroy();
+        const p = palette();
+        const opts = baseOpts('');
+        opts.plugins.legend = { display: true, labels: { color: p.muted, boxWidth: 10, font: { size: 11 } } };
+        opts.scales.y.position = 'left';
+        opts.scales.y.ticks.callback = v => `${v}`;
+        opts.scales.y1 = {
+          position: 'right',
+          grid: { drawOnChartArea: false },
+          ticks: { color: p.muted, font: { size: 11 }, maxTicksLimit: 5, callback: v => `${v} W` }
+        };
+        charts.fitness90d = new Chart(document.getElementById('chart-fitness-90d'), {
+          type: 'line',
+          data: {
+            labels: STATE.fitness90d.map(d => d.date),
+            datasets: [
+              { label: 'Fitness (CTL)', data: STATE.fitness90d.map(d => d.ctl), yAxisID: 'y', borderColor: '#2563eb', backgroundColor: 'rgba(37,99,235,0.10)', fill: true, borderWidth: 2.5, pointRadius: 2.5, tension: 0.3 },
+              { label: 'Run eFTP (W)', data: STATE.fitness90d.map(d => d.eftp), yAxisID: 'y1', borderColor: '#059669', borderWidth: 2, pointRadius: 2, tension: 0.3 }
+            ]
+          },
+          options: opts
+        });
+      }
+      window.renderPerformance = renderPerformance;
+
       const tabOverview = document.getElementById('tab-overview');
       const tabRuns = document.getElementById('tab-runs');
+      const tabPerf = document.getElementById('tab-perf');
       const viewOverview = document.getElementById('view-overview');
       const viewRuns = document.getElementById('view-runs');
+      const viewPerf = document.getElementById('view-perf');
 
       function setView(view) {
-        const isOv = view === 'overview';
-        viewOverview.classList.toggle('hidden', !isOv);
-        viewRuns.classList.toggle('hidden', isOv);
-        tabOverview.classList.toggle('bg-white', isOv);
-        tabOverview.classList.toggle('text-slate-900', isOv);
-        tabOverview.classList.toggle('shadow-sm', isOv);
-        tabOverview.classList.toggle('text-slate-600', !isOv);
-        tabRuns.classList.toggle('bg-white', !isOv);
-        tabRuns.classList.toggle('text-slate-900', !isOv);
-        tabRuns.classList.toggle('shadow-sm', !isOv);
-        tabRuns.classList.toggle('text-slate-600', isOv);
+        const views = { overview: [viewOverview, tabOverview], runs: [viewRuns, tabRuns], perf: [viewPerf, tabPerf] };
+        Object.entries(views).forEach(([k, [vEl, tEl]]) => {
+          const active = k === view;
+          vEl.classList.toggle('hidden', !active);
+          tEl.classList.toggle('bg-white', active);
+          tEl.classList.toggle('text-slate-900', active);
+          tEl.classList.toggle('shadow-sm', active);
+          tEl.classList.toggle('text-slate-600', !active);
+        });
+        if (view === 'perf') renderPerformance();
       }
 
       tabOverview.addEventListener('click', () => setView('overview'));
       tabRuns.addEventListener('click', () => setView('runs'));
+      tabPerf.addEventListener('click', () => setView('perf'));
+      try {
+        const savedFilter = JSON.parse(localStorage.getItem('running_pb_filter') || '[]');
+        if (Array.isArray(savedFilter)) STATE.pbFilter = savedFilter;
+      } catch (_) {}
+      document.getElementById('pb-filters').addEventListener('click', e => {
+        const btn = e.target.closest('button[data-pb-filter]');
+        if (!btn) return;
+        const lbl = btn.dataset.pbFilter;
+        if (lbl === 'All') {
+          STATE.pbFilter = [];
+        } else {
+          const i = STATE.pbFilter.indexOf(lbl);
+          if (i >= 0) STATE.pbFilter.splice(i, 1);
+          else STATE.pbFilter.push(lbl);
+        }
+        try { localStorage.setItem('running_pb_filter', JSON.stringify(STATE.pbFilter)); } catch (_) {}
+        renderPerformance();
+      });
 
       const btn7 = document.getElementById('range-7d');
       const btn14 = document.getElementById('range-14d');
@@ -939,6 +1352,26 @@
       }
       btn7.addEventListener('click', () => setRange(7));
       btn14.addEventListener('click', () => setRange(14));
+
+      const mileageBtns = {
+        daily: document.getElementById('mileage-mode-daily'),
+        weekly: document.getElementById('mileage-mode-weekly'),
+        monthly: document.getElementById('mileage-mode-monthly'),
+        yearly: document.getElementById('mileage-mode-yearly')
+      };
+      Object.entries(mileageBtns).forEach(([mode, btn]) => {
+        btn.addEventListener('click', () => {
+          STATE.mileageMode = mode;
+          Object.entries(mileageBtns).forEach(([k, b]) => {
+            const on = k === mode;
+            b.classList.toggle('bg-white', on);
+            b.classList.toggle('text-slate-900', on);
+            b.classList.toggle('shadow-sm', on);
+            b.classList.toggle('text-slate-600', !on);
+          });
+          renderCharts();
+        });
+      });
 
       const btnTsb = document.getElementById('form-mode-tsb');
       const btnCtl = document.getElementById('form-mode-ctl');
@@ -987,6 +1420,17 @@
           else { STATE.sortCol = col; STATE.sortAsc = false; }
           renderRunsTable();
         });
+      });
+
+      document.getElementById('runs-tbody').addEventListener('click', e => {
+        const btn = e.target.closest('button[data-run-idx]');
+        if (btn) openRunDetail(parseInt(btn.dataset.runIdx, 10));
+      });
+      document.getElementById('btn-close-run').addEventListener('click', () => {
+        document.getElementById('run-modal').classList.add('hidden');
+      });
+      document.getElementById('run-modal').addEventListener('click', e => {
+        if (e.target.id === 'run-modal') e.target.classList.add('hidden');
       });
 
       const modal = document.getElementById('import-modal');
