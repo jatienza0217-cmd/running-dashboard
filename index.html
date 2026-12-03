@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Running AI · Training &amp; Recovery Dashboard</title>
+  <title>STRIDE · Alpine Performance Journal</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
@@ -11,298 +11,320 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
-    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    :root {
+      --bg: #101D2B;
+      --surface: #192A3A;
+      --elevated: #263B4D;
+      --border: #263B4D;
+      --ink: #E8F0F3;
+      --muted: #A7B8C5;
+      --accent: #79BCE0;
+      --pos: #49A98B;
+      --load: #E7A65D;
+      --warn: #D97979;
+      --neutral: #A7C6B2;
+    }
+    body {
+      font-family: 'Manrope', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg);
+      color: var(--ink);
+    }
+    body.light-mode {
+      --bg: #F3F5F6;
+      --surface: #E7ECEF;
+      --elevated: #D7E0E5;
+      --border: #CBD6DC;
+      --ink: #101D2B;
+      --muted: #4A5E70;
+      --accent: #1E75A8;
+      --pos: #2B8A6E;
+      --load: #C67D2E;
+      --warn: #B94E4E;
+      --neutral: #4B745D;
+    }
+    .font-mono-num { font-family: 'IBM Plex Mono', ui-monospace, monospace; font-variant-numeric: tabular-nums; }
     .tabular-nums { font-variant-numeric: tabular-nums; }
-    body.dark-mode .theme-text { color: #f1f5f9 !important; }
-    body.dark-mode .theme-muted { color: #94a3b8 !important; }
-    body.dark-mode #seiler-strip { background-color: #1e293b !important; border-color: #334155 !important; }
-    body.dark-mode #seiler-strip .text-slate-900 { color: #f8fafc !important; }
-    body.dark-mode #seiler-strip .text-slate-500 { color: #94a3b8 !important; }
-    body.dark-mode #weekly-goal-input { color: #f8fafc !important; }
-    body.dark-mode .goal-pill { background-color: #1e293b !important; color: #cbd5e1 !important; }
-    body.dark-mode .theme-pill-bg .bg-white { background-color: #334155 !important; color: #f8fafc !important; }
-    body.dark-mode .theme-input { background-color: #1e293b !important; border-color: #334155 !important; color: #f1f5f9 !important; }
+    .ed-rule { border-color: var(--border); }
+    .ed-surface { background-color: var(--surface); border-color: var(--border); }
+    .ed-muted { color: var(--muted); }
+    .ed-accent { color: var(--accent); }
+    .ed-pos { color: var(--pos); }
+    .ed-load { color: var(--load); }
+    .ed-warn { color: var(--warn); }
+    .ed-neutral { color: var(--neutral); }
+    .ed-ink { color: var(--ink); }
+    .ed-hover-ink:hover { color: var(--ink) !important; }
+    .ed-row-hover:hover { background-color: var(--surface) !important; }
+    .ed-mobile-nav { background-color: var(--bg); border-color: var(--border); }
+    .ed-tab-active { color: var(--ink) !important; border-bottom: 2px solid var(--accent) !important; }
+    .ed-seg-active { background-color: var(--accent) !important; color: #101D2B !important; font-weight: 600; }
+    body.light-mode .ed-seg-active { color: #FFFFFF !important; }
+    .theme-card { background-color: var(--surface) !important; border-color: var(--border) !important; }
+    .theme-text { color: var(--ink) !important; }
+    .theme-muted { color: var(--muted) !important; }
+    .theme-input { background-color: var(--bg) !important; border-color: var(--border) !important; color: var(--ink) !important; }
+    #weekly-goal-input { color: var(--ink) !important; }
+    #seiler-strip { background-color: transparent !important; border-color: var(--border) !important; }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-900 transition-colors duration-200 min-h-screen">
+<body class="min-h-screen pb-20 md:pb-8 transition-colors duration-200">
   <div id="app-shell" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-    <!-- Top Header -->
-    <header class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 pb-6 border-b border-slate-200 dark-border">
+    <!-- HEADER -->
+    <header class="pb-5 border-b ed-rule flex flex-col md:flex-row md:items-end md:justify-between gap-4">
       <div>
-        <div class="flex items-center gap-2.5">
-          <span class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-blue-600 text-white shadow-sm shrink-0">
-            <i data-lucide="activity" class="w-5 h-5"></i>
-          </span>
-          <div>
-            <h1 class="text-xl sm:text-2xl font-bold tracking-tight">Running AI Dashboard</h1>
-            <p id="sync-subtitle" class="text-xs sm:text-sm text-slate-500 theme-muted">Synced from Intervals.icu · Updated Thu, Dec 3, 2026</p>
-          </div>
+        <div class="flex items-center gap-3">
+          <span class="text-xl sm:text-2xl font-extrabold tracking-[0.14em] uppercase">STRIDE</span>
+          <span class="font-mono-num text-[11px] uppercase tracking-[0.16em] ed-muted hidden sm:inline">// Alpine Performance Journal</span>
         </div>
+        <p id="sync-subtitle" class="font-mono-num text-xs ed-muted mt-1">Synced from Intervals.icu · Updated Thu, Dec 3, 2026</p>
       </div>
 
-      <div class="flex flex-wrap items-center gap-2">
-        <!-- View Switcher -->
-        <div class="inline-flex rounded-xl bg-slate-200/70 p-1 theme-pill-bg" role="tablist">
-          <button type="button" id="tab-overview" class="px-3 py-1.5 text-xs sm:text-sm font-medium rounded-lg bg-white text-slate-900 shadow-sm transition whitespace-nowrap">Overview</button>
-          <button type="button" id="tab-runs" class="px-3 py-1.5 text-xs sm:text-sm font-medium rounded-lg text-slate-600 hover:text-slate-900 transition whitespace-nowrap">Run Log</button>
-          <button type="button" id="tab-perf" class="px-3 py-1.5 text-xs sm:text-sm font-medium rounded-lg text-slate-600 hover:text-slate-900 transition whitespace-nowrap">Performance</button>
+      <div class="flex flex-wrap items-center gap-4 sm:gap-6">
+        <nav class="hidden md:flex items-center gap-6" role="tablist">
+          <button type="button" id="tab-overview" class="ed-tab-active pb-1.5 text-xs font-mono-num uppercase tracking-wider transition whitespace-nowrap">Overview</button>
+          <button type="button" id="tab-runs" class="pb-1.5 text-xs font-mono-num uppercase tracking-wider ed-muted ed-hover-ink border-b-2 border-transparent transition whitespace-nowrap">Run Log</button>
+          <button type="button" id="tab-perf" class="pb-1.5 text-xs font-mono-num uppercase tracking-wider ed-muted ed-hover-ink border-b-2 border-transparent transition whitespace-nowrap">Performance</button>
+        </nav>
+
+        <div class="flex items-center gap-2">
+          <div class="inline-flex border ed-rule" role="group" aria-label="Timeframe">
+            <button type="button" id="range-7d" class="px-2.5 py-1 text-[11px] font-mono-num uppercase ed-muted transition">7D</button>
+            <button type="button" id="range-14d" class="px-2.5 py-1 text-[11px] font-mono-num uppercase ed-seg-active transition">14D</button>
+          </div>
+          <button type="button" id="btn-open-import" class="hidden sm:inline-flex items-center px-3 py-1 border ed-rule text-[11px] font-mono-num uppercase tracking-wider ed-muted ed-hover-ink transition whitespace-nowrap">Sync</button>
+          <button type="button" id="btn-theme" aria-label="Toggle theme" class="px-2.5 py-1 border ed-rule text-[11px] font-mono-num uppercase ed-muted ed-hover-ink transition">Light</button>
         </div>
-
-        <!-- Timeframe Toggle -->
-        <div class="inline-flex rounded-xl bg-slate-200/70 p-1 theme-pill-bg" role="group" aria-label="Timeframe">
-          <button type="button" id="range-7d" class="px-2.5 py-1.5 text-xs font-medium rounded-lg text-slate-600 hover:text-slate-900 transition">7D</button>
-          <button type="button" id="range-14d" class="px-2.5 py-1.5 text-xs font-medium rounded-lg bg-white text-slate-900 shadow-sm transition">14D</button>
-        </div>
-
-        <!-- Sync / Import Button -->
-        <button type="button" id="btn-open-import" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 shadow-sm transition theme-card whitespace-nowrap">
-          <i data-lucide="refresh-cw" class="w-4 h-4"></i>
-          <span>Sync Data</span>
-        </button>
-
-        <!-- Theme Toggle -->
-        <button type="button" id="btn-theme" aria-label="Toggle dark mode" class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 shadow-sm transition theme-card">
-          <i data-lucide="moon" class="w-4 h-4"></i>
-        </button>
       </div>
     </header>
 
     <!-- OVERVIEW VIEW -->
-    <main id="view-overview" class="mt-6 space-y-6">
-      <!-- KPI Strip -->
-      <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm theme-card">
-          <div class="flex items-center justify-between text-xs font-medium text-slate-500 theme-muted">
-            <span>This Week Mileage</span>
-            <label class="goal-pill inline-flex items-center gap-1 text-xs bg-slate-100 text-slate-700 rounded-md px-1.5 py-0.5">
-              <span>Goal:</span>
-              <input id="weekly-goal-input" type="number" min="1" max="500" step="1" value="40" aria-label="Weekly mileage goal in km" class="w-10 bg-transparent text-slate-900 font-semibold text-right focus:outline-none tabular-nums">
-              <span>km</span>
-            </label>
+    <main id="view-overview" class="mt-7 space-y-12">
+      <!-- INTRODUCTION & HERO SECTION -->
+      <section class="pb-8 border-b ed-rule">
+        <div class="flex flex-wrap items-baseline justify-between gap-2 mb-6">
+          <div>
+            <span class="font-mono-num text-[11px] uppercase tracking-[0.18em] ed-accent">Week 49 · Nov 30 – Dec 06, 2026</span>
+            <h1 class="text-xl sm:text-2xl font-bold tracking-tight mt-1">Steady aerobic build with strong autonomic rebound.</h1>
           </div>
-          <div id="kpi-mileage" class="mt-2 text-2xl sm:text-3xl font-bold tabular-nums">22.23 km</div>
-          <div class="mt-2 w-full bg-slate-100 rounded-full h-1.5 overflow-hidden">
-            <div id="kpi-mileage-bar" class="bg-blue-600 h-1.5 rounded-full transition-all duration-300" style="width: 56%;"></div>
-          </div>
-          <div id="kpi-mileage-sub" class="mt-1.5 text-xs text-slate-500 theme-muted tabular-nums">56% of 40 km goal · 17.8 km left</div>
+          <span class="font-mono-num text-xs ed-muted">2 SESSIONS LOGGED · LOAD 161</span>
         </div>
 
-        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm theme-card">
-          <div class="flex items-center justify-between text-xs font-medium text-slate-500 theme-muted">
-            <span>Avg HRV (This Week)</span>
-            <i data-lucide="heart-pulse" class="w-4 h-4 text-indigo-600"></i>
-          </div>
-          <div id="kpi-hrv" class="mt-2 text-2xl sm:text-3xl font-bold tabular-nums">99.8 ms</div>
-          <div id="kpi-hrv-sub" class="mt-1 text-xs text-emerald-600 font-medium">+6.4 ms vs last wk · Today 98 ms</div>
-        </div>
-
-        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm theme-card">
-          <div class="flex items-center justify-between text-xs font-medium text-slate-500 theme-muted">
-            <span>Resting HR</span>
-            <i data-lucide="heart" class="w-4 h-4 text-emerald-600"></i>
-          </div>
-          <div id="kpi-rhr" class="mt-2 text-2xl sm:text-3xl font-bold tabular-nums">42 bpm</div>
-          <div id="kpi-rhr-sub" class="mt-1 text-xs text-slate-500 theme-muted">Wk avg 42.2 bpm · Steady</div>
-        </div>
-
-        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm theme-card">
-          <div class="flex items-center justify-between text-xs font-medium text-slate-500 theme-muted">
-            <span>Form (TSB)</span>
-            <i data-lucide="gauge" class="w-4 h-4 text-violet-600"></i>
-          </div>
-          <div id="kpi-tsb" class="mt-2 text-2xl sm:text-3xl font-bold tabular-nums">+1.1</div>
-          <div id="kpi-tsb-sub" class="mt-1 text-xs text-slate-500 theme-muted">Neutral · CTL 43.1 · ATL 42.1</div>
-        </div>
-      </section>
-
-      <!-- Mileage Chart -->
-      <section>
-        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm theme-card">
-          <div class="flex flex-wrap items-start justify-between gap-3 mb-4">
-            <div>
-              <div class="flex items-center gap-2">
-                <h2 id="title-mileage" class="text-base font-semibold">Running Mileage</h2>
-                <span id="badge-mileage" class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-50 text-blue-700 whitespace-nowrap">22.24 km total</span>
-              </div>
-              <p id="sub-mileage" class="text-xs text-slate-500 theme-muted mt-0.5">Present week (Mon Nov 30 – Sun Dec 6)</p>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
+          <div class="lg:col-span-7 lg:pr-8 lg:border-r ed-rule">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <span class="font-mono-num text-[11px] uppercase tracking-[0.16em] ed-muted">Weekly Mileage</span>
+              <label class="inline-flex items-center gap-1.5 font-mono-num text-[11px] uppercase ed-muted border-b ed-rule pb-0.5">
+                <span>Target</span>
+                <input id="weekly-goal-input" type="number" min="1" max="500" step="1" value="40" aria-label="Weekly mileage goal in km" class="w-9 bg-transparent font-semibold text-right focus:outline-none">
+                <span>km</span>
+              </label>
             </div>
-            <div class="inline-flex rounded-lg bg-slate-100 p-0.5 theme-pill-bg shrink-0">
-              <button type="button" id="mileage-mode-daily" class="px-2.5 py-1 text-xs font-medium rounded-md bg-white text-slate-900 shadow-sm whitespace-nowrap">Daily</button>
-              <button type="button" id="mileage-mode-weekly" class="px-2.5 py-1 text-xs font-medium rounded-md text-slate-600 whitespace-nowrap">Weekly</button>
-              <button type="button" id="mileage-mode-monthly" class="px-2.5 py-1 text-xs font-medium rounded-md text-slate-600 whitespace-nowrap">Monthly</button>
-              <button type="button" id="mileage-mode-yearly" class="px-2.5 py-1 text-xs font-medium rounded-md text-slate-600 whitespace-nowrap">Yearly</button>
+            <div class="flex items-baseline gap-4 mt-2">
+              <div id="kpi-mileage" class="font-mono-num text-5xl sm:text-6xl font-semibold tracking-tight">22.24 km</div>
+              <span id="badge-mileage" class="font-mono-num text-xs ed-accent">22.24 km total</span>
             </div>
+            <div class="mt-4 w-full bg-[#192A3A] h-1.5 overflow-hidden">
+              <div id="kpi-mileage-bar" class="bg-[#79BCE0] h-1.5 transition-all duration-300" style="width: 56%;"></div>
+            </div>
+            <div id="kpi-mileage-sub" class="mt-2 font-mono-num text-xs ed-muted">56% of 40 km target · 17.8 km remaining</div>
           </div>
-          <div class="relative h-64">
-            <canvas id="chart-mileage"></canvas>
+
+          <div class="lg:col-span-5 grid grid-cols-3 gap-4 pt-2 lg:pt-0">
+            <div class="border-l ed-rule pl-4">
+              <div class="font-mono-num text-[10px] uppercase tracking-[0.14em] ed-muted">Avg HRV</div>
+              <div id="kpi-hrv" class="font-mono-num text-2xl sm:text-3xl font-semibold mt-1">99.8 ms</div>
+              <div id="kpi-hrv-sub" class="font-mono-num text-[11px] ed-pos mt-1">+6.4 ms · Today 98</div>
+            </div>
+            <div class="border-l ed-rule pl-4">
+              <div class="font-mono-num text-[10px] uppercase tracking-[0.14em] ed-muted">Resting HR</div>
+              <div id="kpi-rhr" class="font-mono-num text-2xl sm:text-3xl font-semibold mt-1">42 bpm</div>
+              <div id="kpi-rhr-sub" class="font-mono-num text-[11px] ed-muted mt-1">Wk avg 42.2 bpm</div>
+            </div>
+            <div class="border-l ed-rule pl-4">
+              <div class="font-mono-num text-[10px] uppercase tracking-[0.14em] ed-muted">Form (TSB)</div>
+              <div id="kpi-tsb" class="font-mono-num text-2xl sm:text-3xl font-semibold mt-1">+1.1</div>
+              <div id="kpi-tsb-sub" class="font-mono-num text-[11px] ed-neutral mt-1">CTL 43.1 · ATL 42.1</div>
+            </div>
           </div>
         </div>
       </section>
 
-      <!-- Recovery & Form Charts Row -->
-      <section class="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
-        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm theme-card">
-          <div class="flex items-start justify-between gap-2 mb-4">
-            <div>
-              <h2 class="text-base font-semibold">HRV Trend</h2>
-              <p id="sub-hrv" class="text-xs text-slate-500 theme-muted">Last 14 days (ms)</p>
-            </div>
-            <span id="badge-hrv-today" class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-indigo-50 text-indigo-700 whitespace-nowrap shrink-0">Today: 98 ms</span>
+      <!-- SECTION 01 — TRAINING VOLUME -->
+      <section class="pb-8 border-b ed-rule">
+        <div class="flex flex-wrap items-end justify-between gap-4 mb-5">
+          <div>
+            <span class="font-mono-num text-[11px] uppercase tracking-[0.16em] ed-accent">Section 01 // Training Volume</span>
+            <h2 class="text-lg font-bold tracking-tight mt-0.5">Distance &amp; Running Frequency</h2>
+            <p id="sub-mileage" class="font-mono-num text-xs ed-muted mt-0.5">Present week · Mon Nov 30 – Sun Dec 06</p>
           </div>
-          <div class="relative h-56">
-            <canvas id="chart-hrv"></canvas>
-          </div>
-        </div>
-
-        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm theme-card">
-          <div class="flex items-start justify-between gap-2 mb-4">
-            <div>
-              <h2 class="text-base font-semibold">Resting Heart Rate</h2>
-              <p id="sub-rhr" class="text-xs text-slate-500 theme-muted">Last 14 days (bpm)</p>
-            </div>
-            <span id="badge-rhr-today" class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 whitespace-nowrap shrink-0">Today: 42 bpm</span>
-          </div>
-          <div class="relative h-56">
-            <canvas id="chart-rhr"></canvas>
+          <div class="inline-flex border ed-rule">
+            <button type="button" id="mileage-mode-daily" class="px-2.5 py-1 text-[11px] font-mono-num uppercase ed-seg-active transition">Daily</button>
+            <button type="button" id="mileage-mode-weekly" class="px-2.5 py-1 text-[11px] font-mono-num uppercase ed-muted transition">Weekly</button>
+            <button type="button" id="mileage-mode-monthly" class="px-2.5 py-1 text-[11px] font-mono-num uppercase ed-muted transition">Monthly</button>
+            <button type="button" id="mileage-mode-yearly" class="px-2.5 py-1 text-[11px] font-mono-num uppercase ed-muted transition">Yearly</button>
           </div>
         </div>
+        <div class="relative h-64">
+          <canvas id="chart-mileage"></canvas>
+        </div>
+      </section>
 
-        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm theme-card">
-          <div class="flex items-start justify-between gap-2 mb-3">
-            <div>
-              <h2 id="title-form" class="text-base font-semibold">Form (TSB)</h2>
-              <p id="sub-form" class="text-xs text-slate-500 theme-muted">Fitness − Fatigue</p>
+      <!-- SECTION 02 — RECOVERY -->
+      <section class="pb-8 border-b ed-rule">
+        <div class="mb-6">
+          <span class="font-mono-num text-[11px] uppercase tracking-[0.16em] ed-pos">Section 02 // Recovery</span>
+          <h2 class="text-lg font-bold tracking-tight mt-0.5">Autonomic &amp; Sleep Telemetry</h2>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+          <div class="lg:col-span-4 lg:pr-6 lg:border-r ed-rule">
+            <div class="flex items-baseline justify-between mb-3">
+              <div>
+                <h3 class="text-sm font-semibold">HRV Trend</h3>
+                <p id="sub-hrv" class="font-mono-num text-[11px] ed-muted">Last 14 days (ms)</p>
+              </div>
+              <span id="badge-hrv-today" class="font-mono-num text-xs ed-pos">Today: 98 ms</span>
             </div>
-            <div class="inline-flex rounded-lg bg-slate-100 p-0.5 theme-pill-bg shrink-0">
-              <button type="button" id="form-mode-tsb" class="px-2 py-1 text-xs font-medium rounded-md bg-white text-slate-900 shadow-sm whitespace-nowrap">TSB</button>
-              <button type="button" id="form-mode-ctl" class="px-2 py-1 text-xs font-medium rounded-md text-slate-600 whitespace-nowrap">CTL/ATL</button>
+            <div class="relative h-52">
+              <canvas id="chart-hrv"></canvas>
             </div>
           </div>
-          <div class="relative h-56">
-            <canvas id="chart-form"></canvas>
+
+          <div class="lg:col-span-4 lg:pr-6 lg:border-r ed-rule">
+            <div class="flex items-baseline justify-between mb-3">
+              <div>
+                <h3 class="text-sm font-semibold">Resting Heart Rate</h3>
+                <p id="sub-rhr" class="font-mono-num text-[11px] ed-muted">Last 14 days (bpm)</p>
+              </div>
+              <span id="badge-rhr-today" class="font-mono-num text-xs ed-muted">Today: 42 bpm</span>
+            </div>
+            <div class="relative h-52">
+              <canvas id="chart-rhr"></canvas>
+            </div>
+          </div>
+
+          <div class="lg:col-span-4">
+            <div class="flex items-baseline justify-between mb-3">
+              <div>
+                <h3 class="text-sm font-semibold">Sleep Duration &amp; Score</h3>
+                <p id="sub-sleep" class="font-mono-num text-[11px] ed-muted">Last 14 days · 7.5h target</p>
+              </div>
+              <span id="badge-sleep-avg" class="font-mono-num text-xs ed-muted">Wk avg: 6h 40m</span>
+            </div>
+            <div class="relative h-52">
+              <canvas id="chart-sleep"></canvas>
+            </div>
           </div>
         </div>
       </section>
 
-      <!-- Sleep & Aerobic Efficiency / HR Zones Row -->
-      <section class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
-        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm theme-card">
-          <div class="flex items-start justify-between gap-2 mb-4">
-            <div>
-              <h2 class="text-base font-semibold">Sleep Duration &amp; Score</h2>
-              <p id="sub-sleep" class="text-xs text-slate-500 theme-muted">Last 14 days · Dashed line = 7.5h target</p>
-            </div>
-            <span id="badge-sleep-avg" class="px-2.5 py-1 rounded-full text-xs font-medium bg-sky-50 text-sky-700 whitespace-nowrap shrink-0">Wk avg: 6h 40m</span>
-          </div>
-          <div class="relative h-60">
-            <canvas id="chart-sleep"></canvas>
-          </div>
+      <!-- SECTION 03 — TRAINING LOAD -->
+      <section class="pb-8 border-b ed-rule">
+        <div class="mb-6">
+          <span class="font-mono-num text-[11px] uppercase tracking-[0.16em] ed-load">Section 03 // Training Load</span>
+          <h2 class="text-lg font-bold tracking-tight mt-0.5">Fitness, Fatigue &amp; Intensity Distribution</h2>
         </div>
 
-        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm theme-card">
-          <div class="flex items-start justify-between gap-2 mb-3">
-            <div>
-              <h2 class="text-base font-semibold">Heart Rate Zone Split</h2>
-              <p id="sub-zones" class="text-xs text-slate-500 theme-muted">Time &amp; % in S1–S3 and Z1–Z5</p>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+          <div class="lg:col-span-5 lg:pr-8 lg:border-r ed-rule">
+            <div class="flex items-start justify-between gap-2 mb-3">
+              <div>
+                <h3 id="title-form" class="text-sm font-semibold">Form (TSB)</h3>
+                <p id="sub-form" class="font-mono-num text-[11px] ed-muted">Fitness − Fatigue</p>
+              </div>
+              <div class="inline-flex border ed-rule shrink-0">
+                <button type="button" id="form-mode-tsb" class="px-2 py-0.5 text-[11px] font-mono-num uppercase ed-seg-active">TSB</button>
+                <button type="button" id="form-mode-ctl" class="px-2 py-0.5 text-[11px] font-mono-num uppercase ed-muted">CTL/ATL</button>
+              </div>
             </div>
-            <div class="inline-flex rounded-lg bg-slate-100 p-0.5 theme-pill-bg shrink-0">
-              <button type="button" id="zone-mode-summary" class="px-2 py-1 text-xs font-medium rounded-md bg-white text-slate-900 shadow-sm whitespace-nowrap">This Week</button>
-              <button type="button" id="zone-mode-runs" class="px-2 py-1 text-xs font-medium rounded-md text-slate-600 whitespace-nowrap">By Run</button>
-            </div>
-          </div>
-          <div id="seiler-strip" class="grid grid-cols-3 gap-2 mb-3 p-2.5 rounded-xl bg-slate-50 border border-slate-200/70 text-center tabular-nums">
-            <div>
-              <div class="text-[11px] font-medium text-slate-500">S1 (Z1–Z2 Easy)</div>
-              <div id="s1-time" class="text-sm font-bold text-slate-900">1:54:11</div>
-              <div id="s1-pct" class="text-[11px] text-blue-600 font-medium">82.9%</div>
-            </div>
-            <div>
-              <div class="text-[11px] font-medium text-slate-500">S2 (Z3 Tempo)</div>
-              <div id="s2-time" class="text-sm font-bold text-slate-900">23:37</div>
-              <div id="s2-pct" class="text-[11px] text-emerald-600 font-medium">17.1%</div>
-            </div>
-            <div>
-              <div class="text-[11px] font-medium text-slate-500">S3 (Z4–Z5 Hard)</div>
-              <div id="s3-time" class="text-sm font-bold text-slate-900">0:00</div>
-              <div id="s3-pct" class="text-[11px] text-amber-600 font-medium">0.0%</div>
+            <div class="relative h-56">
+              <canvas id="chart-form"></canvas>
             </div>
           </div>
-          <div class="relative h-48">
-            <canvas id="chart-eff"></canvas>
+
+          <div class="lg:col-span-7">
+            <div class="flex items-start justify-between gap-2 mb-3">
+              <div>
+                <h3 class="text-sm font-semibold">Heart Rate Zone Split</h3>
+                <p id="sub-zones" class="font-mono-num text-[11px] ed-muted">Time &amp; % in S1–S3 and Z1–Z5</p>
+              </div>
+              <div class="inline-flex border ed-rule shrink-0">
+                <button type="button" id="zone-mode-summary" class="px-2 py-0.5 text-[11px] font-mono-num uppercase ed-seg-active">This Week</button>
+                <button type="button" id="zone-mode-runs" class="px-2 py-0.5 text-[11px] font-mono-num uppercase ed-muted">By Run</button>
+              </div>
+            </div>
+
+            <div id="seiler-strip" class="grid grid-cols-3 border-y ed-rule py-3 mb-4 tabular-nums">
+              <div class="pr-3 border-r ed-rule">
+                <div class="font-mono-num text-[10px] uppercase tracking-wider ed-muted">S1 · Z1–Z2 Easy</div>
+                <div class="flex items-baseline gap-2 mt-1">
+                  <span id="s1-time" class="font-mono-num text-base font-semibold">1:54:11</span>
+                  <span id="s1-pct" class="font-mono-num text-xs ed-accent">82.9%</span>
+                </div>
+              </div>
+              <div class="px-3 border-r ed-rule">
+                <div class="font-mono-num text-[10px] uppercase tracking-wider ed-muted">S2 · Z3 Tempo</div>
+                <div class="flex items-baseline gap-2 mt-1">
+                  <span id="s2-time" class="font-mono-num text-base font-semibold">23:37</span>
+                  <span id="s2-pct" class="font-mono-num text-xs ed-load">17.1%</span>
+                </div>
+              </div>
+              <div class="pl-3">
+                <div class="font-mono-num text-[10px] uppercase tracking-wider ed-muted">S3 · Z4–Z5 Hard</div>
+                <div class="flex items-baseline gap-2 mt-1">
+                  <span id="s3-time" class="font-mono-num text-base font-semibold">0:00</span>
+                  <span id="s3-pct" class="font-mono-num text-xs ed-muted">0.0%</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="relative h-44">
+              <canvas id="chart-eff"></canvas>
+            </div>
           </div>
         </div>
       </section>
 
-      <!-- Summaries & Insights Section -->
-      <section class="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
-        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm theme-card">
-          <div class="flex items-center gap-2 mb-3">
-            <span class="w-7 h-7 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
-              <i data-lucide="trending-up" class="w-4 h-4"></i>
-            </span>
-            <h3 class="text-base font-semibold">This Week's Summary</h3>
+      <!-- SECTION 04 — COACH'S JOURNAL -->
+      <section class="pb-4">
+        <div class="flex items-baseline justify-between mb-6">
+          <div>
+            <span class="font-mono-num text-[11px] uppercase tracking-[0.16em] ed-neutral">Section 04 // Coach's Journal</span>
+            <h2 class="text-lg font-bold tracking-tight mt-0.5">Training Interpretation &amp; Next Session</h2>
           </div>
-          <ul class="space-y-2.5 text-sm text-slate-600 theme-muted">
-            <li><strong class="text-slate-900 theme-text">Strong volume start:</strong> 22.23 km across 2 runs (Load 161) puts you at 88% of last week's total with 3 days left.</li>
-            <li><strong class="text-slate-900 theme-text">Efficiency gain:</strong> Today's 12.02 km run (6:04/km, 157 bpm) was 17 sec/km faster than Tuesday's 10.22 km (6:21/km, 154 bpm) for only +3 bpm HR, lifting efficiency from <strong class="text-slate-900 theme-text">1.56 to 1.60</strong>.</li>
-            <li><strong class="text-slate-900 theme-text">HRV rebound:</strong> Averaging 99.8 ms this week (+6.4 ms vs last week's 93.4 ms).</li>
-          </ul>
+          <span id="journal-date" class="font-mono-num text-[11px] ed-muted hidden sm:inline">LIVE EDITION</span>
         </div>
 
-        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm theme-card">
-          <div class="flex items-center gap-2 mb-3">
-            <span class="w-7 h-7 rounded-lg bg-violet-50 text-violet-600 flex items-center justify-center shrink-0">
-              <i data-lucide="compass" class="w-4 h-4"></i>
-            </span>
-            <h3 class="text-base font-semibold">Understanding Your Form (+1.1)</h3>
-          </div>
-          <div class="space-y-2.5 text-sm text-slate-600 theme-muted">
-            <p><strong class="text-slate-900 theme-text">Neutral / Grey Zone (-10 to +5):</strong> Balanced maintenance or light building. At <strong class="text-slate-900 theme-text">+1.1</strong>, you're absorbing training without digging a fatigue hole.</p>
-            <div class="grid grid-cols-3 gap-1.5 text-xs pt-1">
-              <div class="rounded-lg bg-amber-50 text-amber-800 p-2 text-center">
-                <div class="font-semibold">-30 to -10</div>
-                <div>Optimal Build</div>
-              </div>
-              <div class="rounded-lg bg-slate-100 text-slate-800 p-2 text-center border border-slate-300">
-                <div class="font-semibold">-10 to +5</div>
-                <div>Neutral (Now)</div>
-              </div>
-              <div class="rounded-lg bg-emerald-50 text-emerald-800 p-2 text-center">
-                <div class="font-semibold">+5 to +25</div>
-                <div>Fresh / Race</div>
-              </div>
-            </div>
-            <p class="pt-1"><strong class="text-slate-900 theme-text">Are you improving?</strong> Yes—base CTL eased from 46.3 to 43.1 during last week's race cutback, while aerobic efficiency and HRV both rose.</p>
-          </div>
-        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          <article class="border-l-2 border-[#79BCE0] pl-4 py-0.5">
+            <div id="journal-summary-title" class="font-mono-num text-[10px] uppercase tracking-[0.18em] ed-accent mb-2">Weekly Summary · Efficiency</div>
+            <p id="journal-summary" class="text-sm leading-relaxed ed-muted"></p>
+          </article>
 
-        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm theme-card">
-          <div class="flex items-center gap-2 mb-3">
-            <span class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
-              <i data-lucide="check-circle-2" class="w-4 h-4"></i>
-            </span>
-            <h3 class="text-base font-semibold">Next 48 Hours</h3>
-          </div>
-          <ul class="space-y-2.5 text-sm text-slate-600 theme-muted">
-            <li><strong class="text-slate-900 theme-text">Prioritize sleep tonight:</strong> Last night dropped to 5h 55m (Score 76) ahead of your 6:06 AM 12 km run. Aim for 7.5+ hours tonight.</li>
-            <li><strong class="text-slate-900 theme-text">Keep Friday easy:</strong> Take a rest day or short Zone 1/2 shakeout tomorrow to absorb today's 89-load effort.</li>
-            <li><strong class="text-slate-900 theme-text">Weekend long run:</strong> With Form near +1 and HRV strong, you're set up well for a steady aerobic long run on Saturday or Sunday.</li>
-          </ul>
+          <article class="border-l-2 border-[#49A98B] pl-4 py-0.5">
+            <div id="journal-rec-title" class="font-mono-num text-[10px] uppercase tracking-[0.18em] ed-pos mb-2">Form · Recommendation</div>
+            <p id="journal-rec" class="text-sm leading-relaxed ed-muted"></p>
+          </article>
+
+          <article class="border-l-2 border-[#D97979] pl-4 py-0.5">
+            <div id="journal-warn-title" class="font-mono-num text-[10px] uppercase tracking-[0.18em] ed-warn mb-2">Recovery Watch</div>
+            <p id="journal-warn" class="text-sm leading-relaxed ed-muted"></p>
+          </article>
         </div>
       </section>
     </main>
 
     <!-- RUN LOG VIEW -->
-    <section id="view-runs" class="hidden mt-6 space-y-4">
-      <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm theme-card">
+    <section id="view-runs" class="hidden mt-8 space-y-6">
+      <div class="py-2">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
           <div>
             <h2 class="text-base font-semibold">Recent Runs</h2>
             <p class="text-xs text-slate-500 theme-muted">Click any column header to sort · Nov 19 – Dec 3, 2026</p>
           </div>
-          <input id="run-search" type="text" placeholder="Filter by location or session..." class="px-3 py-1.5 text-sm rounded-xl border border-slate-200 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-500 w-full sm:w-64 theme-input">
+          <input id="run-search" type="text" placeholder="Filter by location or session..." class="px-0 py-1.5 text-sm bg-transparent border-b ed-rule focus:outline-none focus:border-[#79BCE0] w-full sm:w-64 ed-ink placeholder:opacity-60">
         </div>
         <div class="overflow-x-auto">
           <table class="w-full text-left text-sm border-collapse">
@@ -324,34 +346,34 @@
     </section>
 
     <!-- PERFORMANCE VIEW -->
-    <section id="view-perf" class="hidden mt-6 space-y-6">
-      <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm theme-card">
+    <section id="view-perf" class="hidden mt-8 space-y-10">
+      <div class="py-2">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
           <div>
             <h2 class="text-base font-semibold">Personal Bests</h2>
             <p id="pb-subtitle" class="text-xs text-slate-500 theme-muted">Best estimated times from your 425 logged runs (click to view activity)</p>
           </div>
-          <span id="badge-vo2" class="px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 whitespace-nowrap">VO2 Max: 48 (+4 since Sep)</span>
+          <span id="badge-vo2" class="font-mono-num text-xs uppercase tracking-wider ed-pos whitespace-nowrap">VO2 Max: 48 (+4 since Sep)</span>
         </div>
         <div id="pb-filters" class="flex flex-wrap gap-1.5 mb-4"></div>
-        <div id="pb-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 tabular-nums"></div>
+        <div id="pb-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-2 tabular-nums"></div>
       </div>
 
-      <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm theme-card">
+      <div class="py-2">
         <div class="flex flex-wrap items-start justify-between gap-3 mb-4">
           <div>
             <div class="flex flex-wrap items-center gap-2">
               <h2 id="title-fitness" class="text-base font-semibold">Overall Fitness Score Over Time (90 Days)</h2>
-              <span id="badge-fitness-peak" class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-50 text-blue-700 whitespace-nowrap">Peak CTL: 46.3</span>
+              <span id="badge-fitness-peak" class="font-mono-num text-xs uppercase tracking-wider ed-accent whitespace-nowrap">Peak CTL: 46.3</span>
             </div>
             <p id="sub-fitness" class="text-xs text-slate-500 theme-muted mt-0.5">Fitness (CTL: 29.8 → 43.1) &amp; Run eFTP (283.7 W → 293.8 W)</p>
           </div>
           <div class="inline-flex rounded-lg bg-slate-100 p-0.5 theme-pill-bg shrink-0">
-            <button type="button" data-fit-range="30" class="fit-range-btn px-2 py-1 text-xs font-medium rounded-md text-slate-600 whitespace-nowrap">30D</button>
-            <button type="button" data-fit-range="60" class="fit-range-btn px-2 py-1 text-xs font-medium rounded-md text-slate-600 whitespace-nowrap">60D</button>
-            <button type="button" data-fit-range="90" class="fit-range-btn px-2 py-1 text-xs font-medium rounded-md bg-white text-slate-900 shadow-sm whitespace-nowrap">90D</button>
-            <button type="button" data-fit-range="180" class="fit-range-btn px-2 py-1 text-xs font-medium rounded-md text-slate-600 whitespace-nowrap">6M</button>
-            <button type="button" data-fit-range="365" class="fit-range-btn px-2 py-1 text-xs font-medium rounded-md text-slate-600 whitespace-nowrap">1Y</button>
+            <button type="button" data-fit-range="30" class="fit-range-btn px-2 py-1 text-[11px] font-mono-num uppercase ed-muted whitespace-nowrap">30D</button>
+            <button type="button" data-fit-range="60" class="fit-range-btn px-2 py-1 text-[11px] font-mono-num uppercase ed-muted whitespace-nowrap">60D</button>
+            <button type="button" data-fit-range="90" class="fit-range-btn px-2 py-1 text-[11px] font-mono-num uppercase ed-seg-active whitespace-nowrap">90D</button>
+            <button type="button" data-fit-range="180" class="fit-range-btn px-2 py-1 text-[11px] font-mono-num uppercase ed-muted whitespace-nowrap">6M</button>
+            <button type="button" data-fit-range="365" class="fit-range-btn px-2 py-1 text-[11px] font-mono-num uppercase ed-muted whitespace-nowrap">1Y</button>
           </div>
         </div>
         <div class="relative h-72">
@@ -455,7 +477,7 @@
       formMode: 'tsb',
       zoneMode: 'summary',
       weeklyGoal: 40,
-      dark: false,
+      dark: true,
       sortCol: 'date',
       sortAsc: false,
       search: '',
@@ -547,8 +569,8 @@
 
     function palette() {
       return STATE.dark
-        ? { text: '#e2e8f0', muted: '#94a3b8', grid: 'rgba(148,163,184,0.14)', tipBg: '#1e293b', tipBorder: '#334155' }
-        : { text: '#0f172a', muted: '#64748b', grid: 'rgba(15,23,42,0.08)', tipBg: '#ffffff', tipBorder: '#e2e8f0' };
+        ? { text: '#E8F0F3', muted: '#A7B8C5', grid: 'rgba(232,240,243,0.06)', tipBg: '#192A3A', tipBorder: '#263B4D', accent: '#79BCE0', barIdle: '#263B4D', inkLine: '#A7C6B2', pos: '#49A98B', load: '#E7A65D', warn: '#D97979' }
+        : { text: '#101D2B', muted: '#4A5E70', grid: 'rgba(16,29,43,0.07)', tipBg: '#F3F5F6', tipBorder: '#CBD6DC', accent: '#1E75A8', barIdle: '#D7E0E5', inkLine: '#4B745D', pos: '#2B8A6E', load: '#C67D2E', warn: '#B94E4E' };
     }
 
     function baseOpts(unitSuffix) {
@@ -589,13 +611,14 @@
       const rem = Math.max(0, STATE.weeklyGoal - currentKm);
       document.getElementById('kpi-mileage').textContent = `${currentKm.toFixed(2)} km`;
       document.getElementById('kpi-mileage-bar').style.width = `${pct}%`;
+
       document.getElementById('kpi-mileage-sub').textContent = `${pct}% of ${STATE.weeklyGoal} km goal · ${rem.toFixed(1)} km left`;
       if (STATE.mileageMode === 'daily') document.getElementById('badge-mileage').textContent = `${currentKm.toFixed(2)} km total`;
     }
 
     function renderCharts() {
       const p = palette();
-      Chart.defaults.font.family = "'Inter', system-ui, sans-serif";
+      Chart.defaults.font.family = "'IBM Plex Mono', 'Manrope', sans-serif";
 
       // 1. Unified Running Mileage (Daily / Weekly / Monthly / Yearly)
       if (charts.mileage) charts.mileage.destroy();
@@ -612,7 +635,7 @@
         badgeEl.textContent = `${tot.toFixed(2)} km total`;
         mLabels = STATE.dailyWeek.map(d => d.label);
         mData = STATE.dailyWeek.map(d => d.km);
-        mColors = STATE.dailyWeek.map(d => d.km > 0 ? '#2563eb' : (STATE.dark ? '#334155' : '#e2e8f0'));
+        mColors = STATE.dailyWeek.map(d => d.km > 0 ? p.accent : p.barIdle);
         mOpts.plugins.tooltip.callbacks = {
           label: ctx => ` ${ctx.parsed.y} km (${STATE.dailyWeek[ctx.dataIndex].note})`
         };
@@ -625,7 +648,7 @@
         badgeEl.textContent = `Peak: ${peak.toFixed(1)} km`;
         mLabels = src.map(x => x.label);
         mData = src.map(x => x.km);
-        mColors = src.map((_, i) => i === src.length - 1 ? '#2563eb' : '#64748b');
+        mColors = src.map((_, i) => i === src.length - 1 ? p.accent : p.barIdle);
         mOpts.plugins.tooltip.callbacks = {
           label: ctx => {
             const x = src[ctx.dataIndex];
@@ -638,7 +661,7 @@
         type: 'bar',
         data: {
           labels: mLabels,
-          datasets: [{ data: mData, backgroundColor: mColors, borderRadius: 8, maxBarThickness: 40 }]
+          datasets: [{ data: mData, backgroundColor: mColors, borderRadius: 2, maxBarThickness: 36 }]
         },
         options: mOpts
       });
@@ -662,9 +685,8 @@
           labels: slice.map(d => d.date),
           datasets: [{
             data: slice.map(d => d.hrv),
-            borderColor: '#4f46e5',
-            backgroundColor: 'rgba(79,70,229,0.12)',
-            fill: true,
+            borderColor: p.pos,
+            fill: false,
             borderWidth: 2.5,
             pointRadius: 3.5,
             tension: 0.3
@@ -684,9 +706,8 @@
           labels: slice.map(d => d.date),
           datasets: [{
             data: slice.map(d => d.rhr),
-            borderColor: '#059669',
-            backgroundColor: 'rgba(5,150,105,0.10)',
-            fill: true,
+            borderColor: p.inkLine,
+            fill: false,
             borderWidth: 2.5,
             pointRadius: 3.5,
             tension: 0.3
@@ -713,9 +734,8 @@
             labels: slice.map(d => d.date),
             datasets: [{
               data: slice.map(d => d.tsb),
-              borderColor: '#7c3aed',
-              backgroundColor: 'rgba(124,58,237,0.12)',
-              fill: true,
+              borderColor: p.inkLine,
+              fill: false,
               borderWidth: 2.5,
               pointRadius: 3.5,
               tension: 0.3
@@ -732,8 +752,8 @@
           data: {
             labels: slice.map(d => d.date),
             datasets: [
-              { label: 'Fitness (CTL)', data: slice.map(d => d.ctl), borderColor: '#2563eb', borderWidth: 2.5, pointRadius: 2.5, tension: 0.3 },
-              { label: 'Fatigue (ATL)', data: slice.map(d => d.atl), borderColor: '#059669', borderWidth: 2.5, pointRadius: 2.5, tension: 0.3 }
+              { label: 'Fitness (CTL)', data: slice.map(d => d.ctl), borderColor: p.accent, borderWidth: 2.5, pointRadius: 2.5, tension: 0.3 },
+              { label: 'Fatigue (ATL)', data: slice.map(d => d.atl), borderColor: p.load, borderWidth: 2.5, pointRadius: 2.5, tension: 0.3 }
             ]
           },
           options: fOpts
@@ -761,14 +781,14 @@
             {
               type: 'bar',
               data: slice.map(d => Number(d.sleep.toFixed(2))),
-              backgroundColor: slice.map(d => d.sleep >= 7.0 ? '#0284c7' : '#f59e0b'),
-              borderRadius: 6,
+              backgroundColor: slice.map(d => d.sleep >= 7.0 ? p.accent : p.warn),
+              borderRadius: 2,
               maxBarThickness: 26
             },
             {
               type: 'line',
               data: slice.map(() => 7.5),
-              borderColor: '#64748b',
+              borderColor: p.accent,
               borderDash: [5, 5],
               borderWidth: 1.5,
               pointRadius: 0
@@ -815,7 +835,7 @@
       document.getElementById('s3-time').textContent = fmtHms(s3);
       document.getElementById('s3-pct').textContent = `${((s3 * 100) / totSec).toFixed(1)}%`;
 
-      const zColors = ['#94a3b8', '#3b82f6', '#10b981', '#f59e0b', '#ef4444'];
+      const zColors = ['#263B4D', '#79BCE0', '#E7A65D', '#D97979', '#E8F0F3'];
       const zNames = ['Z1 Easy', 'Z2 Aerobic', 'Z3 Tempo', 'Z4 Threshold', 'Z5 VO2'];
       const eOpts = baseOpts('');
 
@@ -837,7 +857,7 @@
             datasets: [{
               data: totZ.map(v => Number(((v * 100) / totSec).toFixed(1))),
               backgroundColor: zColors,
-              borderRadius: 6,
+              borderRadius: 2,
               maxBarThickness: 22
             }]
           },
@@ -905,7 +925,7 @@
         ['Load / RPE', `${r.load}${r.rpe ? ' · RPE ' + r.rpe : ''}`]
       ];
       document.getElementById('rm-stats').innerHTML = stats.map(([k, v]) => `
-        <div class="rounded-xl p-2.5 bg-slate-50 border border-slate-200/70 goal-pill">
+        <div class="p-2.5 border ed-rule ed-surface">
           <div class="text-[11px] text-slate-500 theme-muted">${k}</div>
           <div class="text-sm font-bold theme-text mt-0.5">${v}</div>
         </div>
@@ -915,7 +935,7 @@
       link.href = r.id ? `https://intervals.icu/activities/${r.id}` : 'https://intervals.icu';
 
       if (charts.runZones) charts.runZones.destroy();
-      const zColors = ['#94a3b8', '#3b82f6', '#10b981', '#f59e0b', '#ef4444'];
+      const zColors = ['#263B4D', '#79BCE0', '#E7A65D', '#D97979', '#E8F0F3'];
       const zNames = ['Z1 Easy', 'Z2 Aerobic', 'Z3 Tempo', 'Z4 Threshold', 'Z5 VO2'];
       const opts = baseOpts('');
       opts.indexAxis = 'y';
@@ -935,7 +955,7 @@
         type: 'bar',
         data: {
           labels: zNames,
-          datasets: [{ data: r.z || [0,0,0,0,0], backgroundColor: zColors, borderRadius: 6, maxBarThickness: 18 }]
+          datasets: [{ data: r.z || [0,0,0,0,0], backgroundColor: zColors, borderRadius: 2, maxBarThickness: 18 }]
         },
         options: opts
       });
@@ -1088,10 +1108,10 @@
 
       const tbody = document.getElementById('runs-tbody');
       tbody.innerHTML = filtered.map(r => `
-        <tr class="hover:bg-slate-50/80 transition">
+        <tr class="ed-row-hover transition">
           <td class="py-3 pr-4 whitespace-nowrap text-slate-500 theme-muted">${fmtFullDate(r.date)}</td>
           <td class="py-3 pr-4 font-medium">
-            <button type="button" data-run-idx="${r._idx}" class="text-left text-blue-600 hover:underline font-medium inline-flex items-center gap-1">
+            <button type="button" data-run-idx="${r._idx}" class="text-left ed-accent hover:underline font-medium inline-flex items-center gap-1">
               <span>${r.name}</span>
             </button>
           </td>
@@ -1102,6 +1122,73 @@
           <td class="py-3 text-right">${r.eff.toFixed(2)}</td>
         </tr>
       `).join('');
+    }
+
+    function renderCoachJournal() {
+      const now = new Date();
+      const hr = now.getHours();
+      const edition = hr < 12 ? 'MORNING BRIEF' : (hr >= 18 ? 'EVENING RECAP' : 'DAYTIME BRIEF');
+      const dStr = now.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: '2-digit', year: 'numeric' }).toUpperCase();
+      const jDateEl = document.getElementById('journal-date');
+      if (jDateEl) jDateEl.textContent = `${dStr} · ${edition}`;
+
+      const wArr = STATE.wellness || [];
+      const latestW = wArr[wArr.length - 1] || { hrv: 0, rhr: 0, ctl: 0, atl: 0, tsb: 0, sleep: 0, score: 0, date: '' };
+      const prev7W = wArr.slice(-7);
+      const avgHrv7 = prev7W.length ? (prev7W.reduce((a, b) => a + (b.hrv || 0), 0) / prev7W.length) : latestW.hrv;
+      const wkKm = (STATE.dailyWeek || []).reduce((a, b) => a + (b.km || 0), 0);
+      const mon = new Date(now); mon.setDate(now.getDate() - ((now.getDay() + 6) % 7));
+      const monIso = `${mon.getFullYear()}-${String(mon.getMonth() + 1).padStart(2, '0')}-${String(mon.getDate()).padStart(2, '0')}`;
+      const todayIso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+      const wkRuns = (STATE.runs || []).filter(r => r.date >= monIso);
+      const todayRuns = wkRuns.filter(r => r.date === todayIso);
+      const wkLoad = wkRuns.reduce((a, r) => a + (r.load || 0), 0);
+      const prevWk = STATE.weeklyMileage && STATE.weeklyMileage.length >= 2 ? STATE.weeklyMileage[STATE.weeklyMileage.length - 2] : null;
+      const pctPrev = prevWk && prevWk.km > 0 ? Math.round((wkKm / prevWk.km) * 100) : null;
+
+      const r0 = STATE.runs && STATE.runs[0];
+      const r1 = STATE.runs && STATE.runs[1];
+      let sumHtml = `<span class="ed-ink font-medium font-mono-num">${wkKm.toFixed(2)} km</span> across ${wkRuns.length} session${wkRuns.length === 1 ? '' : 's'} (Load ${wkLoad})`;
+      if (pctPrev !== null) sumHtml += ` puts you at ${pctPrev}% of last week's ${prevWk.km.toFixed(1)} km`;
+      sumHtml += '. ';
+      if (todayRuns.length) {
+        const tr = todayRuns[0];
+        sumHtml += `Today's <span class="font-mono-num ed-ink">${tr.dist.toFixed(2)} km</span> at ${tr.pace} (${tr.hr} bpm, Load ${tr.load}) logged an aerobic efficiency of <span class="font-mono-num ed-ink">${tr.eff.toFixed(2)}</span>.`;
+      } else if (r0 && r1) {
+        sumHtml += `Your latest session (${fmtFullDate(r0.date)}) covered <span class="font-mono-num ed-ink">${r0.dist.toFixed(2)} km</span> at ${r0.pace} (${r0.hr} bpm), lifting efficiency from <span class="font-mono-num ed-ink">${r1.eff.toFixed(2)} → ${r0.eff.toFixed(2)}</span>.`;
+      }
+      const sumEl = document.getElementById('journal-summary');
+      if (sumEl) sumEl.innerHTML = sumHtml;
+
+      const tsb = latestW.tsb || 0;
+      const formZone = tsb < -10 ? 'Optimal Build (-30 to -10)' : (tsb <= 5 ? 'Neutral (-10 to +5)' : 'Fresh / Race (+5 to +25)');
+      const recTitleEl = document.getElementById('journal-rec-title');
+      if (recTitleEl) recTitleEl.textContent = `Form (${tsb >= 0 ? '+' : ''}${tsb}) · Recommendation`;
+      let recHtml = `${formZone} with CTL <span class="font-mono-num ed-ink">${latestW.ctl}</span>, ATL <span class="font-mono-num ed-ink">${latestW.atl}</span>, and 7d HRV averaging <span class="font-mono-num ed-ink">${avgHrv7.toFixed(1)} ms</span>. `;
+      if (hr < 17) {
+        recHtml += todayRuns.length
+          ? `You've already logged today's session—shift focus to hydration, mobility, and protein recovery for the rest of the day.`
+          : (tsb < -5
+            ? `Keep today to a rest day or short Z1/Z2 shakeout to let acute fatigue clear before your next quality or long run.`
+            : `Readiness supports a steady aerobic session today; keep effort controlled in Z2/low Z3 to protect weekend volume.`);
+      } else {
+        recHtml += `Wind down tonight to lock in today's adaptation—${tsb < -5 ? 'favor an easy recovery day tomorrow' : 'you are well-positioned for a steady aerobic run tomorrow'}.`;
+      }
+      const recEl = document.getElementById('journal-rec');
+      if (recEl) recEl.innerHTML = recHtml;
+
+      const sl = latestW.sleep || 0;
+      const slH = Math.floor(sl), slM = Math.round((sl - slH) * 60);
+      const slStr = `${slH}h ${String(slM).padStart(2, '0')}m`;
+      const warnTitleEl = document.getElementById('journal-warn-title');
+      const warnEl = document.getElementById('journal-warn');
+      if (sl > 0 && sl < 7.0) {
+        if (warnTitleEl) warnTitleEl.textContent = 'Recovery Watch · Sleep Deficit';
+        if (warnEl) warnEl.innerHTML = `Latest sleep (${latestW.date}) logged <span class="font-mono-num ed-ink">${slStr}</span> (Score ${latestW.score}), below your 7.5h target. Prioritize <span class="font-mono-num ed-ink">7.5+ hours</span> tonight—HRV is <span class="font-mono-num ed-ink">${latestW.hrv} ms</span> and RHR is <span class="font-mono-num ed-ink">${latestW.rhr} bpm</span>, but stacked short nights will blunt endurance.`;
+      } else {
+        if (warnTitleEl) warnTitleEl.textContent = 'Recovery Watch · Green Light';
+        if (warnEl) warnEl.innerHTML = `Latest sleep (${latestW.date}) hit <span class="font-mono-num ed-ink">${slStr}</span> (Score ${latestW.score}) with HRV at <span class="font-mono-num ed-ink">${latestW.hrv} ms</span> and RHR at <span class="font-mono-num ed-ink">${latestW.rhr} bpm</span>. Keep the same bedtime consistency tonight.`;
+      }
     }
 
     function applyLivePayload(payload) {
@@ -1139,6 +1226,7 @@
       updateGoalUI();
       renderCharts();
       renderRunsTable();
+      renderCoachJournal();
       if (window.renderPerformance) window.renderPerformance();
     }
 
@@ -1162,18 +1250,11 @@
     }
 
     function applyTheme() {
-      document.body.classList.toggle('dark-mode', STATE.dark);
-      document.body.classList.toggle('bg-slate-950', STATE.dark);
-      document.body.classList.toggle('bg-slate-50', !STATE.dark);
-      document.body.classList.toggle('text-slate-100', STATE.dark);
-      document.body.classList.toggle('text-slate-900', !STATE.dark);
+      document.body.classList.toggle('light-mode', !STATE.dark);
+      const tBtn = document.getElementById('btn-theme');
+      if (tBtn) tBtn.textContent = STATE.dark ? 'Light' : 'Dark';
 
-      document.querySelectorAll('.theme-card').forEach(el => {
-        el.classList.toggle('bg-slate-900', STATE.dark);
-        el.classList.toggle('border-slate-800', STATE.dark);
-        el.classList.toggle('bg-white', !STATE.dark);
-        el.classList.toggle('border-slate-200/80', !STATE.dark);
-      });
+
       document.querySelectorAll('.theme-text').forEach(el => {
         el.classList.toggle('text-slate-100', STATE.dark);
         el.classList.toggle('text-slate-900', !STATE.dark);
@@ -1204,15 +1285,7 @@
     document.addEventListener('DOMContentLoaded', () => {
       if (window.lucide) lucide.createIcons();
 
-      const sysDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)');
-      if (sysDark) {
-        STATE.dark = sysDark.matches;
-        if (STATE.dark) applyTheme();
-        sysDark.addEventListener('change', e => {
-          STATE.dark = e.matches;
-          applyTheme();
-        });
-      }
+      applyTheme();
 
       try {
         const savedGoal = localStorage.getItem('running_weekly_goal');
@@ -1229,6 +1302,7 @@
       updateGoalUI();
       renderCharts();
       renderRunsTable();
+      renderCoachJournal();
 
       document.getElementById('weekly-goal-input').addEventListener('input', e => {
         const val = parseFloat(e.target.value);
@@ -1245,9 +1319,9 @@
         filterWrap.innerHTML = chips.map(lbl => {
           const active = lbl === 'All' ? allActive : STATE.pbFilter.includes(lbl);
           const cls = active
-            ? 'bg-blue-600 text-white border-blue-600'
-            : 'bg-slate-100 text-slate-600 border-slate-200 hover:border-slate-300 goal-pill';
-          return `<button type="button" data-pb-filter="${lbl}" class="px-2.5 py-1 rounded-full text-xs font-medium border transition ${cls}">${lbl}</button>`;
+            ? 'ed-seg-active border-[#79BCE0]'
+            : 'ed-muted ed-hover-ink';
+          return `<button type="button" data-pb-filter="${lbl}" class="px-2.5 py-1 text-xs font-mono-num uppercase px-2.5 py-1 border ed-rule transition ${cls}">${lbl}</button>`;
         }).join('');
 
         const visiblePbs = allActive ? STATE.pbs : STATE.pbs.filter(p => STATE.pbFilter.includes(p.label));
@@ -1257,14 +1331,14 @@
           const tag = pb.id ? 'a' : 'div';
           const hrefAttr = pb.id ? `href="https://intervals.icu/activities/${pb.id}" target="_blank" rel="noopener noreferrer"` : '';
           return `
-          <${tag} ${hrefAttr} class="block rounded-xl p-4 bg-slate-50 border border-slate-200/70 ${pb.id ? 'hover:border-blue-400' : 'opacity-75'} transition goal-pill">
-            <div class="flex items-center justify-between text-xs font-semibold text-blue-600">
-              <span>${pb.label}</span>
-              <span>${pb.pace}</span>
+          <${tag} ${hrefAttr} class="group block py-4 border-b ed-rule ${pb.id ? 'ed-row-hover px-2 -mx-2' : 'opacity-60'} transition">
+            <div class="flex items-baseline justify-between gap-3">
+              <span class="font-mono-num text-[11px] uppercase tracking-[0.14em] ed-accent font-semibold">${pb.label}</span>
+              <span class="font-mono-num text-xs ed-muted">${pb.pace}</span>
             </div>
-            <div class="mt-1.5 text-2xl font-bold theme-text">${pb.time}</div>
-            <div class="mt-1 text-xs text-slate-500 theme-muted truncate">${pb.name}</div>
-            <div class="mt-0.5 text-[11px] text-slate-400">${subLine}</div>
+            <div class="mt-1.5 font-mono-num text-3xl font-semibold tracking-tight ed-ink">${pb.time}</div>
+            <div class="mt-1 text-xs ed-muted truncate">${pb.name}</div>
+            <div class="mt-0.5 font-mono-num text-[11px] ed-muted opacity-80">${subLine}</div>
           </${tag}>`;
         }).join('');
 
@@ -1299,8 +1373,8 @@
           data: {
             labels: fitSlice.map(d => d.date),
             datasets: [
-              { label: 'Fitness (CTL)', data: fitSlice.map(d => d.ctl), yAxisID: 'y', borderColor: '#2563eb', backgroundColor: 'rgba(37,99,235,0.10)', fill: true, borderWidth: 2.5, pointRadius: ptRad, tension: 0.3 },
-              { label: 'Run eFTP (W)', data: fitSlice.map(d => d.eftp), yAxisID: 'y1', borderColor: '#059669', borderWidth: 2, pointRadius: ptRad > 1 ? 2 : 0, tension: 0.3 }
+              { label: 'Fitness (CTL)', data: fitSlice.map(d => d.ctl), yAxisID: 'y', borderColor: p.accent, fill: false, borderWidth: 2.5, pointRadius: ptRad, tension: 0.3 },
+              { label: 'Run eFTP (W)', data: fitSlice.map(d => d.eftp), yAxisID: 'y1', borderColor: p.inkLine, borderWidth: 2, pointRadius: ptRad > 1 ? 2 : 0, tension: 0.3 }
             ]
           },
           options: opts
@@ -1320,10 +1394,8 @@
         Object.entries(views).forEach(([k, [vEl, tEl]]) => {
           const active = k === view;
           vEl.classList.toggle('hidden', !active);
-          tEl.classList.toggle('bg-white', active);
-          tEl.classList.toggle('text-slate-900', active);
-          tEl.classList.toggle('shadow-sm', active);
-          tEl.classList.toggle('text-slate-600', !active);
+          tEl.classList.toggle('ed-tab-active', active);
+          tEl.classList.toggle('ed-muted', !active);
         });
         if (view === 'perf') renderPerformance();
       }
@@ -1331,6 +1403,19 @@
       tabOverview.addEventListener('click', () => setView('overview'));
       tabRuns.addEventListener('click', () => setView('runs'));
       tabPerf.addEventListener('click', () => setView('perf'));
+      document.querySelectorAll('#mobile-nav button[data-mnav]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const t = btn.dataset.mnav;
+          if (t === 'sync') { document.getElementById('btn-open-import').click(); return; }
+          setView(t);
+          document.querySelectorAll('#mobile-nav button[data-mnav]').forEach(b => {
+            const on = b.dataset.mnav === t;
+            b.classList.toggle('ed-accent', on);
+            b.classList.toggle('font-semibold', on);
+            b.classList.toggle('ed-muted', !on);
+          });
+        });
+      });
       try {
         const savedFilter = JSON.parse(localStorage.getItem('running_pb_filter') || '[]');
         if (Array.isArray(savedFilter)) STATE.pbFilter = savedFilter;
@@ -1340,10 +1425,8 @@
           STATE.fitnessRange = parseInt(btn.dataset.fitRange, 10) || 90;
           document.querySelectorAll('.fit-range-btn').forEach(b => {
             const on = parseInt(b.dataset.fitRange, 10) === STATE.fitnessRange;
-            b.classList.toggle('bg-white', on);
-            b.classList.toggle('text-slate-900', on);
-            b.classList.toggle('shadow-sm', on);
-            b.classList.toggle('text-slate-600', !on);
+            b.classList.toggle('ed-seg-active', on);
+            b.classList.toggle('ed-muted', !on);
           });
           renderPerformance();
         });
@@ -1369,12 +1452,10 @@
       function setRange(days) {
         STATE.timeframe = days;
         const is7 = days === 7;
-        btn7.classList.toggle('bg-white', is7);
-        btn7.classList.toggle('text-slate-900', is7);
-        btn7.classList.toggle('shadow-sm', is7);
-        btn14.classList.toggle('bg-white', !is7);
-        btn14.classList.toggle('text-slate-900', !is7);
-        btn14.classList.toggle('shadow-sm', !is7);
+        btn7.classList.toggle('ed-seg-active', is7);
+        btn7.classList.toggle('ed-muted', !is7);
+        btn14.classList.toggle('ed-seg-active', !is7);
+        btn14.classList.toggle('ed-muted', is7);
         renderCharts();
       }
       btn7.addEventListener('click', () => setRange(7));
@@ -1391,10 +1472,8 @@
           STATE.mileageMode = mode;
           Object.entries(mileageBtns).forEach(([k, b]) => {
             const on = k === mode;
-            b.classList.toggle('bg-white', on);
-            b.classList.toggle('text-slate-900', on);
-            b.classList.toggle('shadow-sm', on);
-            b.classList.toggle('text-slate-600', !on);
+            b.classList.toggle('ed-seg-active', on);
+            b.classList.toggle('ed-muted', !on);
           });
           renderCharts();
         });
@@ -1404,14 +1483,14 @@
       const btnCtl = document.getElementById('form-mode-ctl');
       btnTsb.addEventListener('click', () => {
         STATE.formMode = 'tsb';
-        btnTsb.classList.add('bg-white', 'text-slate-900', 'shadow-sm');
-        btnCtl.classList.remove('bg-white', 'text-slate-900', 'shadow-sm');
+        btnTsb.classList.add('ed-seg-active'); btnTsb.classList.remove('ed-muted');
+        btnCtl.classList.remove('ed-seg-active'); btnCtl.classList.add('ed-muted');
         renderCharts();
       });
       btnCtl.addEventListener('click', () => {
         STATE.formMode = 'ctl';
-        btnCtl.classList.add('bg-white', 'text-slate-900', 'shadow-sm');
-        btnTsb.classList.remove('bg-white', 'text-slate-900', 'shadow-sm');
+        btnCtl.classList.add('ed-seg-active'); btnCtl.classList.remove('ed-muted');
+        btnTsb.classList.remove('ed-seg-active'); btnTsb.classList.add('ed-muted');
         renderCharts();
       });
 
@@ -1419,14 +1498,14 @@
       const btnZoneRuns = document.getElementById('zone-mode-runs');
       btnZoneSummary.addEventListener('click', () => {
         STATE.zoneMode = 'summary';
-        btnZoneSummary.classList.add('bg-white', 'text-slate-900', 'shadow-sm');
-        btnZoneRuns.classList.remove('bg-white', 'text-slate-900', 'shadow-sm');
+        btnZoneSummary.classList.add('ed-seg-active'); btnZoneSummary.classList.remove('ed-muted');
+        btnZoneRuns.classList.remove('ed-seg-active'); btnZoneRuns.classList.add('ed-muted');
         renderCharts();
       });
       btnZoneRuns.addEventListener('click', () => {
         STATE.zoneMode = 'runs';
-        btnZoneRuns.classList.add('bg-white', 'text-slate-900', 'shadow-sm');
-        btnZoneSummary.classList.remove('bg-white', 'text-slate-900', 'shadow-sm');
+        btnZoneRuns.classList.add('ed-seg-active'); btnZoneRuns.classList.remove('ed-muted');
+        btnZoneSummary.classList.remove('ed-seg-active'); btnZoneSummary.classList.add('ed-muted');
         renderCharts();
       });
 
@@ -1537,5 +1616,13 @@
       });
     });
   </script>
+
+  <!-- Compact Mobile Bottom Navigation -->
+  <nav id="mobile-nav" class="md:hidden fixed bottom-0 inset-x-0 z-40 ed-mobile-nav border-t grid grid-cols-4 font-mono-num text-[10px] uppercase tracking-wider">
+    <button type="button" data-mnav="overview" class="py-3 text-center ed-accent font-semibold">Overview</button>
+    <button type="button" data-mnav="runs" class="py-3 text-center ed-muted">Run Log</button>
+    <button type="button" data-mnav="perf" class="py-3 text-center ed-muted">Perf</button>
+    <button type="button" data-mnav="sync" class="py-3 text-center ed-muted">Sync</button>
+  </nav>
 </body>
 </html>
