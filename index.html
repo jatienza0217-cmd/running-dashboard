@@ -21,12 +21,12 @@
     <header class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 pb-6 border-b border-slate-200 dark-border">
       <div>
         <div class="flex items-center gap-2.5">
-          <span class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-blue-600 text-white shadow-sm">
+          <span class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-blue-600 text-white shadow-sm shrink-0">
             <i data-lucide="activity" class="w-5 h-5"></i>
           </span>
           <div>
             <h1 class="text-xl sm:text-2xl font-bold tracking-tight">Running AI Dashboard</h1>
-            <p class="text-xs sm:text-sm text-slate-500 theme-muted">Synced from Intervals.icu · Updated Thu, Dec 3, 2026</p>
+            <p id="sync-subtitle" class="text-xs sm:text-sm text-slate-500 theme-muted">Synced from Intervals.icu · Updated Thu, Dec 3, 2026</p>
           </div>
         </div>
       </div>
@@ -34,8 +34,8 @@
       <div class="flex flex-wrap items-center gap-2">
         <!-- View Switcher -->
         <div class="inline-flex rounded-xl bg-slate-200/70 p-1 theme-pill-bg" role="tablist">
-          <button type="button" id="tab-overview" class="px-3 py-1.5 text-xs sm:text-sm font-medium rounded-lg bg-white text-slate-900 shadow-sm transition">Overview</button>
-          <button type="button" id="tab-runs" class="px-3 py-1.5 text-xs sm:text-sm font-medium rounded-lg text-slate-600 hover:text-slate-900 transition">Run Log</button>
+          <button type="button" id="tab-overview" class="px-3 py-1.5 text-xs sm:text-sm font-medium rounded-lg bg-white text-slate-900 shadow-sm transition whitespace-nowrap">Overview</button>
+          <button type="button" id="tab-runs" class="px-3 py-1.5 text-xs sm:text-sm font-medium rounded-lg text-slate-600 hover:text-slate-900 transition whitespace-nowrap">Run Log</button>
         </div>
 
         <!-- Timeframe Toggle -->
@@ -44,10 +44,10 @@
           <button type="button" id="range-14d" class="px-2.5 py-1.5 text-xs font-medium rounded-lg bg-white text-slate-900 shadow-sm transition">14D</button>
         </div>
 
-        <!-- Import CSV Button -->
-        <button type="button" id="btn-open-import" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 shadow-sm transition theme-card">
-          <i data-lucide="upload" class="w-4 h-4"></i>
-          <span>Update CSV</span>
+        <!-- Sync / Import Button -->
+        <button type="button" id="btn-open-import" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 shadow-sm transition theme-card whitespace-nowrap">
+          <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+          <span>Sync Data</span>
         </button>
 
         <!-- Theme Toggle -->
@@ -64,10 +64,17 @@
         <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm theme-card">
           <div class="flex items-center justify-between text-xs font-medium text-slate-500 theme-muted">
             <span>This Week Mileage</span>
-            <i data-lucide="footprints" class="w-4 h-4 text-blue-600"></i>
+            <label class="inline-flex items-center gap-1 text-xs bg-slate-100 text-slate-700 rounded-md px-1.5 py-0.5">
+              <span>Goal:</span>
+              <input id="weekly-goal-input" type="number" min="1" max="500" step="1" value="40" aria-label="Weekly mileage goal in km" class="w-10 bg-transparent text-slate-900 font-semibold text-right focus:outline-none tabular-nums">
+              <span>km</span>
+            </label>
           </div>
           <div id="kpi-mileage" class="mt-2 text-2xl sm:text-3xl font-bold tabular-nums">22.23 km</div>
-          <div id="kpi-mileage-sub" class="mt-1 text-xs text-slate-500 theme-muted">2 runs · 2h 18m · 88% of last wk</div>
+          <div class="mt-2 w-full bg-slate-100 rounded-full h-1.5 overflow-hidden">
+            <div id="kpi-mileage-bar" class="bg-blue-600 h-1.5 rounded-full transition-all duration-300" style="width: 56%;"></div>
+          </div>
+          <div id="kpi-mileage-sub" class="mt-1.5 text-xs text-slate-500 theme-muted tabular-nums">56% of 40 km goal · 17.8 km left</div>
         </div>
 
         <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm theme-card">
@@ -100,28 +107,26 @@
 
       <!-- Mileage Charts Row -->
       <section class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
-        <!-- Daily Mileage (Present Week) -->
         <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm theme-card">
           <div class="flex items-start justify-between gap-2 mb-4">
             <div>
               <h2 class="text-base font-semibold">Daily Running Mileage</h2>
               <p class="text-xs text-slate-500 theme-muted">Present week (Mon Nov 30 – Sun Dec 6)</p>
             </div>
-            <span class="px-2.5 py-1 rounded-full text-xs font-medium bg-blue-50 text-blue-700">22.23 km total</span>
+            <span id="badge-daily-total" class="px-2.5 py-1 rounded-full text-xs font-medium bg-blue-50 text-blue-700 whitespace-nowrap shrink-0">22.23 km total</span>
           </div>
           <div class="relative h-64">
             <canvas id="chart-daily-mileage"></canvas>
           </div>
         </div>
 
-        <!-- Weekly Total Mileage -->
         <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm theme-card">
           <div class="flex items-start justify-between gap-2 mb-4">
             <div>
               <h2 class="text-base font-semibold">Weekly Total Mileage</h2>
               <p class="text-xs text-slate-500 theme-muted">Monday–Sunday totals (Oct 12 – Nov 30)</p>
             </div>
-            <span class="px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-700">Peak: 58.2 km</span>
+            <span id="badge-weekly-peak" class="px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-700 whitespace-nowrap shrink-0">Peak: 58.2 km</span>
           </div>
           <div class="relative h-64">
             <canvas id="chart-weekly-mileage"></canvas>
@@ -131,44 +136,41 @@
 
       <!-- Recovery & Form Charts Row -->
       <section class="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
-        <!-- HRV -->
         <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm theme-card">
           <div class="flex items-start justify-between gap-2 mb-4">
             <div>
               <h2 class="text-base font-semibold">HRV Trend</h2>
               <p id="sub-hrv" class="text-xs text-slate-500 theme-muted">Last 14 days (ms)</p>
             </div>
-            <span class="px-2 py-0.5 rounded-full text-xs font-medium bg-indigo-50 text-indigo-700">Today: 98 ms</span>
+            <span id="badge-hrv-today" class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-indigo-50 text-indigo-700 whitespace-nowrap shrink-0">Today: 98 ms</span>
           </div>
           <div class="relative h-56">
             <canvas id="chart-hrv"></canvas>
           </div>
         </div>
 
-        <!-- Resting HR -->
         <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm theme-card">
           <div class="flex items-start justify-between gap-2 mb-4">
             <div>
               <h2 class="text-base font-semibold">Resting Heart Rate</h2>
               <p id="sub-rhr" class="text-xs text-slate-500 theme-muted">Last 14 days (bpm)</p>
             </div>
-            <span class="px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700">Today: 42 bpm</span>
+            <span id="badge-rhr-today" class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 whitespace-nowrap shrink-0">Today: 42 bpm</span>
           </div>
           <div class="relative h-56">
             <canvas id="chart-rhr"></canvas>
           </div>
         </div>
 
-        <!-- Form / CTL-ATL -->
         <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm theme-card">
           <div class="flex items-start justify-between gap-2 mb-3">
             <div>
               <h2 id="title-form" class="text-base font-semibold">Form (TSB)</h2>
               <p id="sub-form" class="text-xs text-slate-500 theme-muted">Fitness − Fatigue</p>
             </div>
-            <div class="inline-flex rounded-lg bg-slate-100 p-0.5 theme-pill-bg">
-              <button type="button" id="form-mode-tsb" class="px-2 py-1 text-xs font-medium rounded-md bg-white text-slate-900 shadow-sm">TSB</button>
-              <button type="button" id="form-mode-ctl" class="px-2 py-1 text-xs font-medium rounded-md text-slate-600">CTL/ATL</button>
+            <div class="inline-flex rounded-lg bg-slate-100 p-0.5 theme-pill-bg shrink-0">
+              <button type="button" id="form-mode-tsb" class="px-2 py-1 text-xs font-medium rounded-md bg-white text-slate-900 shadow-sm whitespace-nowrap">TSB</button>
+              <button type="button" id="form-mode-ctl" class="px-2 py-1 text-xs font-medium rounded-md text-slate-600 whitespace-nowrap">CTL/ATL</button>
             </div>
           </div>
           <div class="relative h-56">
@@ -177,12 +179,60 @@
         </div>
       </section>
 
+      <!-- Sleep & Aerobic Efficiency / HR Zones Row -->
+      <section class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
+        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm theme-card">
+          <div class="flex items-start justify-between gap-2 mb-4">
+            <div>
+              <h2 class="text-base font-semibold">Sleep Duration &amp; Score</h2>
+              <p id="sub-sleep" class="text-xs text-slate-500 theme-muted">Last 14 days · Dashed line = 7.5h target</p>
+            </div>
+            <span id="badge-sleep-avg" class="px-2.5 py-1 rounded-full text-xs font-medium bg-sky-50 text-sky-700 whitespace-nowrap shrink-0">Wk avg: 6h 40m</span>
+          </div>
+          <div class="relative h-60">
+            <canvas id="chart-sleep"></canvas>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm theme-card">
+          <div class="flex items-start justify-between gap-2 mb-3">
+            <div>
+              <h2 class="text-base font-semibold">Heart Rate Zone Split</h2>
+              <p id="sub-zones" class="text-xs text-slate-500 theme-muted">Time &amp; % in S1–S3 and Z1–Z5</p>
+            </div>
+            <div class="inline-flex rounded-lg bg-slate-100 p-0.5 theme-pill-bg shrink-0">
+              <button type="button" id="zone-mode-summary" class="px-2 py-1 text-xs font-medium rounded-md bg-white text-slate-900 shadow-sm whitespace-nowrap">This Week</button>
+              <button type="button" id="zone-mode-runs" class="px-2 py-1 text-xs font-medium rounded-md text-slate-600 whitespace-nowrap">By Run</button>
+            </div>
+          </div>
+          <div id="seiler-strip" class="grid grid-cols-3 gap-2 mb-3 p-2.5 rounded-xl bg-slate-50 border border-slate-200/70 text-center tabular-nums">
+            <div>
+              <div class="text-[11px] font-medium text-slate-500">S1 (Z1–Z2 Easy)</div>
+              <div id="s1-time" class="text-sm font-bold text-slate-900">1:54:11</div>
+              <div id="s1-pct" class="text-[11px] text-blue-600 font-medium">82.9%</div>
+            </div>
+            <div>
+              <div class="text-[11px] font-medium text-slate-500">S2 (Z3 Tempo)</div>
+              <div id="s2-time" class="text-sm font-bold text-slate-900">23:37</div>
+              <div id="s2-pct" class="text-[11px] text-emerald-600 font-medium">17.1%</div>
+            </div>
+            <div>
+              <div class="text-[11px] font-medium text-slate-500">S3 (Z4–Z5 Hard)</div>
+              <div id="s3-time" class="text-sm font-bold text-slate-900">0:00</div>
+              <div id="s3-pct" class="text-[11px] text-amber-600 font-medium">0.0%</div>
+            </div>
+          </div>
+          <div class="relative h-48">
+            <canvas id="chart-eff"></canvas>
+          </div>
+        </div>
+      </section>
+
       <!-- Summaries & Insights Section -->
       <section class="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
-        <!-- Weekly Summary -->
         <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm theme-card">
           <div class="flex items-center gap-2 mb-3">
-            <span class="w-7 h-7 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center">
+            <span class="w-7 h-7 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
               <i data-lucide="trending-up" class="w-4 h-4"></i>
             </span>
             <h3 class="text-base font-semibold">This Week's Summary</h3>
@@ -194,10 +244,9 @@
           </ul>
         </div>
 
-        <!-- Form & Improvement Explainer -->
         <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm theme-card">
           <div class="flex items-center gap-2 mb-3">
-            <span class="w-7 h-7 rounded-lg bg-violet-50 text-violet-600 flex items-center justify-center">
+            <span class="w-7 h-7 rounded-lg bg-violet-50 text-violet-600 flex items-center justify-center shrink-0">
               <i data-lucide="compass" class="w-4 h-4"></i>
             </span>
             <h3 class="text-base font-semibold">Understanding Your Form (+1.1)</h3>
@@ -222,10 +271,9 @@
           </div>
         </div>
 
-        <!-- Actionable Next Steps -->
         <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm theme-card">
           <div class="flex items-center gap-2 mb-3">
-            <span class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
+            <span class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
               <i data-lucide="check-circle-2" class="w-4 h-4"></i>
             </span>
             <h3 class="text-base font-semibold">Next 48 Hours</h3>
@@ -269,30 +317,44 @@
     </section>
   </div>
 
-  <!-- CSV IMPORT MODAL -->
+  <!-- SYNC / IMPORT MODAL -->
   <div id="import-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl border border-slate-200 theme-card">
       <div class="flex items-center justify-between mb-3">
-        <h3 class="text-lg font-semibold">Refresh Data from CSV</h3>
+        <h3 class="text-lg font-semibold">Live Google Sheets Sync &amp; CSV</h3>
         <button type="button" id="btn-close-import" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
-      <p class="text-xs text-slate-500 mb-4 theme-muted">Upload your exported <code>activities.csv</code> or <code>wellness.csv</code> from Intervals.icu / Google Sheets to update the dashboard charts in-memory.</p>
-      <div class="space-y-3">
-        <div>
-          <label class="block text-xs font-medium mb-1">Activities CSV (optional)</label>
-          <input id="file-activities" type="file" accept=".csv" class="block w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-medium file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100">
+
+      <div class="space-y-4">
+        <div class="p-3.5 rounded-xl bg-blue-50/70 border border-blue-100">
+          <label for="apps-script-url" class="block text-xs font-semibold text-blue-900 mb-1">Google Apps Script Web App URL (Auto-Sync)</label>
+          <input id="apps-script-url" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3 py-2 text-xs rounded-lg border border-blue-200 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500">
+          <div class="mt-2 flex items-center justify-between gap-2">
+            <span class="text-[11px] text-blue-700">Saved locally in your browser to auto-sync on load.</span>
+            <button type="button" id="btn-sync-live" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-blue-600 text-white hover:bg-blue-700 whitespace-nowrap">Sync Live Now</button>
+          </div>
         </div>
-        <div>
-          <label class="block text-xs font-medium mb-1">Wellness CSV (optional)</label>
-          <input id="file-wellness" type="file" accept=".csv" class="block w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-medium file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100">
+
+        <div class="border-t border-slate-200 pt-3 space-y-2.5">
+          <div class="text-xs font-semibold text-slate-700">Or upload CSV exports manually:</div>
+          <div>
+            <label class="block text-xs font-medium mb-1">Activities CSV</label>
+            <input id="file-activities" type="file" accept=".csv" class="block w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-medium file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200">
+          </div>
+          <div>
+            <label class="block text-xs font-medium mb-1">Wellness CSV</label>
+            <input id="file-wellness" type="file" accept=".csv" class="block w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-medium file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200">
+          </div>
         </div>
+
         <div id="import-status" class="text-xs text-emerald-600 hidden"></div>
       </div>
+
       <div class="mt-5 flex justify-end gap-2">
         <button type="button" id="btn-cancel-import" class="px-3.5 py-2 rounded-xl text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200">Close</button>
-        <button type="button" id="btn-apply-import" class="px-3.5 py-2 rounded-xl text-xs font-medium bg-blue-600 text-white hover:bg-blue-700">Apply Files</button>
+        <button type="button" id="btn-apply-import" class="px-3.5 py-2 rounded-xl text-xs font-medium bg-slate-800 text-white hover:bg-slate-900">Apply CSV Files</button>
       </div>
     </div>
   </div>
@@ -301,6 +363,8 @@
     const STATE = {
       timeframe: 14,
       formMode: 'tsb',
+      zoneMode: 'summary',
+      weeklyGoal: 40,
       dark: false,
       sortCol: 'date',
       sortAsc: false,
@@ -325,32 +389,32 @@
         { label: 'Nov 30', km: 22.23, runs: 2, load: 161 }
       ],
       wellness: [
-        { date: 'Nov 20', hrv: 105, rhr: 43, ctl: 44.8, atl: 56.2, tsb: -11.4, sleep: 6.47 },
-        { date: 'Nov 21', hrv: 104, rhr: 41, ctl: 44.4, atl: 52.4, tsb: -8.1, sleep: 6.78 },
-        { date: 'Nov 22', hrv: 105, rhr: 40, ctl: 46.3, atl: 62.4, tsb: -16.1, sleep: 8.70 },
-        { date: 'Nov 23', hrv: 102, rhr: 39, ctl: 45.2, atl: 54.1, tsb: -8.8, sleep: 6.26 },
-        { date: 'Nov 24', hrv: 93, rhr: 41, ctl: 45.6, atl: 54.9, tsb: -9.3, sleep: 6.60 },
-        { date: 'Nov 25', hrv: 93, rhr: 44, ctl: 44.5, atl: 47.5, tsb: -3.1, sleep: 3.88 },
-        { date: 'Nov 26', hrv: 104, rhr: 44, ctl: 44.4, atl: 46.5, tsb: -2.2, sleep: 7.80 },
-        { date: 'Nov 27', hrv: 85, rhr: 44, ctl: 44.3, atl: 45.9, tsb: -1.6, sleep: 7.57 },
-        { date: 'Nov 28', hrv: 89, rhr: 46, ctl: 43.3, atl: 39.8, tsb: 3.5, sleep: 6.58 },
-        { date: 'Nov 29', hrv: 88, rhr: 43, ctl: 43.4, atl: 40.8, tsb: 2.6, sleep: 3.97 },
-        { date: 'Nov 30', hrv: 101, rhr: 43, ctl: 42.4, atl: 35.4, tsb: 7.0, sleep: 7.02 },
-        { date: 'Dec 1', hrv: 105, rhr: 41, ctl: 43.1, atl: 40.2, tsb: 2.8, sleep: 6.42 },
-        { date: 'Dec 2', hrv: 95, rhr: 43, ctl: 42.0, atl: 34.9, tsb: 7.2, sleep: 7.28 },
-        { date: 'Dec 3', hrv: 98, rhr: 42, ctl: 43.1, atl: 42.1, tsb: 1.1, sleep: 5.92 }
+        { date: 'Nov 20', hrv: 105, rhr: 43, ctl: 44.8, atl: 56.2, tsb: -11.4, sleep: 6.47, score: 80 },
+        { date: 'Nov 21', hrv: 104, rhr: 41, ctl: 44.4, atl: 52.4, tsb: -8.1, sleep: 6.78, score: 83 },
+        { date: 'Nov 22', hrv: 105, rhr: 40, ctl: 46.3, atl: 62.4, tsb: -16.1, sleep: 8.70, score: 93 },
+        { date: 'Nov 23', hrv: 102, rhr: 39, ctl: 45.2, atl: 54.1, tsb: -8.8, sleep: 6.26, score: 77 },
+        { date: 'Nov 24', hrv: 93, rhr: 41, ctl: 45.6, atl: 54.9, tsb: -9.3, sleep: 6.60, score: 78 },
+        { date: 'Nov 25', hrv: 93, rhr: 44, ctl: 44.5, atl: 47.5, tsb: -3.1, sleep: 3.88, score: 51 },
+        { date: 'Nov 26', hrv: 104, rhr: 44, ctl: 44.4, atl: 46.5, tsb: -2.2, sleep: 7.80, score: 94 },
+        { date: 'Nov 27', hrv: 85, rhr: 44, ctl: 44.3, atl: 45.9, tsb: -1.6, sleep: 7.57, score: 76 },
+        { date: 'Nov 28', hrv: 89, rhr: 46, ctl: 43.3, atl: 39.8, tsb: 3.5, sleep: 6.58, score: 83 },
+        { date: 'Nov 29', hrv: 88, rhr: 43, ctl: 43.4, atl: 40.8, tsb: 2.6, sleep: 3.97, score: 52 },
+        { date: 'Nov 30', hrv: 101, rhr: 43, ctl: 42.4, atl: 35.4, tsb: 7.0, sleep: 7.02, score: 83 },
+        { date: 'Dec 1', hrv: 105, rhr: 41, ctl: 43.1, atl: 40.2, tsb: 2.8, sleep: 6.42, score: 82 },
+        { date: 'Dec 2', hrv: 95, rhr: 43, ctl: 42.0, atl: 34.9, tsb: 7.2, sleep: 7.28, score: 80 },
+        { date: 'Dec 3', hrv: 98, rhr: 42, ctl: 43.1, atl: 42.1, tsb: 1.1, sleep: 5.92, score: 76 }
       ],
       runs: [
-        { date: '2026-12-03', name: 'Calamba Running', dist: 12.02, paceSec: 364, pace: '6:04/km', hr: 157, load: 89, eff: 1.60 },
-        { date: '2026-12-01', name: 'Calamba Running', dist: 10.22, paceSec: 381, pace: '6:21/km', hr: 154, load: 72, eff: 1.56 },
-        { date: '2026-11-29', name: 'Angat Bayanihan Run Gensan', dist: 5.28, paceSec: 298, pace: '4:58/km', hr: 175, load: 47, eff: 1.74 },
-        { date: '2026-11-27', name: 'General Santos City Running', dist: 6.38, paceSec: 410, pace: '6:50/km', hr: 152, load: 42, eff: 1.45 },
-        { date: '2026-11-26', name: 'General Santos City Running', dist: 5.74, paceSec: 388, pace: '6:28/km', hr: 158, load: 40, eff: 1.49 },
-        { date: '2026-11-24', name: 'Calamba - VO2', dist: 7.74, paceSec: 357, pace: '5:57/km', hr: 155, load: 57, eff: 1.72 },
-        { date: '2026-11-22', name: 'Calamba - Sunday Long Run', dist: 18.02, paceSec: 379, pace: '6:19/km', hr: 152, load: 127, eff: 1.60 },
-        { date: '2026-11-21', name: 'Calamba Running', dist: 4.51, paceSec: 431, pace: '7:11/km', hr: 141, load: 28, eff: 1.50 },
-        { date: '2026-11-20', name: 'Calamba - Tempo', dist: 8.53, paceSec: 376, pace: '6:16/km', hr: 153, load: 61, eff: 1.62 },
-        { date: '2026-11-19', name: 'Calamba Running', dist: 10.02, paceSec: 410, pace: '6:50/km', hr: 145, load: 65, eff: 1.54 }
+        { date: '2026-12-03', label: 'Dec 3', name: 'Calamba Running', dist: 12.02, paceSec: 364, pace: '6:04/km', hr: 157, load: 89, eff: 1.60, z: [20.3, 49.0, 30.7, 0.0, 0.0], zSecs: [889, 2145, 1346, 0, 0] },
+        { date: '2026-12-01', label: 'Dec 1', name: 'Calamba Running', dist: 10.22, paceSec: 381, pace: '6:21/km', hr: 154, load: 72, eff: 1.56, z: [27.1, 71.1, 1.8, 0.0, 0.0], zSecs: [1054, 2763, 71, 0, 0] },
+        { date: '2026-11-29', label: 'Nov 29', name: 'Angat Bayanihan Run Gensan', dist: 5.28, paceSec: 298, pace: '4:58/km', hr: 175, load: 47, eff: 1.74, z: [1.5, 0.1, 18.5, 49.3, 30.6], zSecs: [23, 2, 286, 761, 472] },
+        { date: '2026-11-27', label: 'Nov 27', name: 'General Santos City Running', dist: 6.38, paceSec: 410, pace: '6:50/km', hr: 152, load: 42, eff: 1.45, z: [45.8, 51.2, 2.4, 0.6, 0.0], zSecs: [1198, 1340, 63, 16, 0] },
+        { date: '2026-11-26', label: 'Nov 26', name: 'General Santos City Running', dist: 5.74, paceSec: 388, pace: '6:28/km', hr: 158, load: 40, eff: 1.49, z: [18.8, 43.3, 35.9, 2.0, 0.0], zSecs: [418, 965, 800, 45, 0] },
+        { date: '2026-11-24', label: 'Nov 24', name: 'Calamba - VO2', dist: 7.74, paceSec: 357, pace: '5:57/km', hr: 155, load: 57, eff: 1.72, z: [42.6, 12.4, 34.3, 10.7, 0.0], zSecs: [1178, 344, 948, 296, 0] },
+        { date: '2026-11-22', label: 'Nov 22', name: 'Calamba - Sunday Long Run', dist: 18.02, paceSec: 379, pace: '6:19/km', hr: 152, load: 127, eff: 1.60, z: [67.1, 21.2, 11.7, 0.0, 0.0], zSecs: [4582, 1445, 798, 0, 0] },
+        { date: '2026-11-21', label: 'Nov 21', name: 'Calamba Running', dist: 4.51, paceSec: 431, pace: '7:11/km', hr: 141, load: 28, eff: 1.50, z: [100.0, 0.0, 0.0, 0.0, 0.0], zSecs: [1942, 0, 0, 0, 0] },
+        { date: '2026-11-20', label: 'Nov 20', name: 'Calamba - Tempo', dist: 8.53, paceSec: 376, pace: '6:16/km', hr: 153, load: 61, eff: 1.62, z: [45.6, 8.9, 45.6, 0.0, 0.0], zSecs: [1462, 285, 1462, 0, 0] },
+        { date: '2026-11-19', label: 'Nov 19', name: 'Calamba Running', dist: 10.02, paceSec: 410, pace: '6:50/km', hr: 145, load: 65, eff: 1.54, z: [99.6, 0.4, 0.0, 0.0, 0.0], zSecs: [4096, 15, 0, 0, 0] }
       ]
     };
 
@@ -362,7 +426,7 @@
         : { text: '#0f172a', muted: '#64748b', grid: 'rgba(15,23,42,0.08)', tipBg: '#ffffff', tipBorder: '#e2e8f0' };
     }
 
-    function baseOpts(yTitle, unitSuffix) {
+    function baseOpts(unitSuffix) {
       const p = palette();
       return {
         responsive: true,
@@ -394,13 +458,23 @@
       };
     }
 
+    function updateGoalUI() {
+      const currentKm = STATE.dailyWeek.reduce((s, d) => s + d.km, 0);
+      const pct = Math.min(100, Math.round((currentKm / STATE.weeklyGoal) * 100));
+      const rem = Math.max(0, STATE.weeklyGoal - currentKm);
+      document.getElementById('kpi-mileage').textContent = `${currentKm.toFixed(2)} km`;
+      document.getElementById('kpi-mileage-bar').style.width = `${pct}%`;
+      document.getElementById('kpi-mileage-sub').textContent = `${pct}% of ${STATE.weeklyGoal} km goal · ${rem.toFixed(1)} km left`;
+      document.getElementById('badge-daily-total').textContent = `${currentKm.toFixed(2)} km total`;
+    }
+
     function renderCharts() {
       const p = palette();
       Chart.defaults.font.family = "'Inter', system-ui, sans-serif";
 
       // 1. Daily Mileage
       if (charts.daily) charts.daily.destroy();
-      const dOpts = baseOpts('Distance', ' km');
+      const dOpts = baseOpts(' km');
       dOpts.scales.y.beginAtZero = true;
       dOpts.plugins.tooltip.callbacks = {
         label: ctx => ` ${ctx.parsed.y} km (${STATE.dailyWeek[ctx.dataIndex].note})`
@@ -421,7 +495,7 @@
 
       // 2. Weekly Mileage
       if (charts.weekly) charts.weekly.destroy();
-      const wOpts = baseOpts('Distance', ' km');
+      const wOpts = baseOpts(' km');
       wOpts.scales.y.beginAtZero = true;
       wOpts.plugins.tooltip.callbacks = {
         label: ctx => {
@@ -446,10 +520,11 @@
       const slice = STATE.wellness.slice(-STATE.timeframe);
       document.getElementById('sub-hrv').textContent = `Last ${STATE.timeframe} days (ms)`;
       document.getElementById('sub-rhr').textContent = `Last ${STATE.timeframe} days (bpm)`;
+      document.getElementById('sub-sleep').textContent = `Last ${STATE.timeframe} days · Dashed line = 7.5h target`;
 
       // 3. HRV
       if (charts.hrv) charts.hrv.destroy();
-      const hOpts = baseOpts('HRV', ' ms');
+      const hOpts = baseOpts(' ms');
       hOpts.scales.y.suggestedMin = 75;
       hOpts.scales.y.suggestedMax = 112;
       hOpts.plugins.tooltip.callbacks = {
@@ -474,7 +549,7 @@
 
       // 4. RHR
       if (charts.rhr) charts.rhr.destroy();
-      const rOpts = baseOpts('RHR', ' bpm');
+      const rOpts = baseOpts(' bpm');
       rOpts.scales.y.suggestedMin = 36;
       rOpts.scales.y.suggestedMax = 50;
       charts.rhr = new Chart(document.getElementById('chart-rhr'), {
@@ -496,7 +571,7 @@
 
       // 5. Form / CTL-ATL
       if (charts.form) charts.form.destroy();
-      const fOpts = baseOpts('Form', '');
+      const fOpts = baseOpts('');
       if (STATE.formMode === 'tsb') {
         document.getElementById('title-form').textContent = 'Form (TSB)';
         document.getElementById('sub-form').textContent = `Last ${STATE.timeframe} days (Fitness − Fatigue)`;
@@ -538,6 +613,133 @@
           options: fOpts
         });
       }
+
+      // 6. Sleep Duration & Target
+      if (charts.sleep) charts.sleep.destroy();
+      const sOpts = baseOpts('h');
+      sOpts.scales.y.beginAtZero = true;
+      sOpts.scales.y.suggestedMax = 9.5;
+      sOpts.plugins.tooltip.callbacks = {
+        label: ctx => {
+          if (ctx.datasetIndex === 1) return ' Target: 7.5h';
+          const d = slice[ctx.dataIndex];
+          const h = Math.floor(d.sleep);
+          const m = Math.round((d.sleep - h) * 60);
+          return ` Sleep: ${h}h ${String(m).padStart(2, '0')}m (Score ${d.score})`;
+        }
+      };
+      charts.sleep = new Chart(document.getElementById('chart-sleep'), {
+        data: {
+          labels: slice.map(d => d.date),
+          datasets: [
+            {
+              type: 'bar',
+              data: slice.map(d => Number(d.sleep.toFixed(2))),
+              backgroundColor: slice.map(d => d.sleep >= 7.0 ? '#0284c7' : '#f59e0b'),
+              borderRadius: 6,
+              maxBarThickness: 26
+            },
+            {
+              type: 'line',
+              data: slice.map(() => 7.5),
+              borderColor: '#64748b',
+              borderDash: [5, 5],
+              borderWidth: 1.5,
+              pointRadius: 0
+            }
+          ]
+        },
+        options: sOpts
+      });
+
+      // 7. Heart Rate Zone Split (Seiler S1/S2/S3 + Z1-Z5 horizontal or By Run)
+      function fmtHms(sec) {
+        const s = Math.round(sec);
+        const h = Math.floor(s / 3600);
+        const m = Math.floor((s % 3600) / 60);
+        const r = s % 60;
+        return h > 0 ? `${h}:${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}` : `${m}:${String(r).padStart(2, '0')}`;
+      }
+      function fmtRunDate(iso) {
+        const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+        const parts = iso.split('-');
+        if (parts.length !== 3) return iso;
+        return `${months[parseInt(parts[1], 10) - 1]} ${parseInt(parts[2], 10)}`;
+      }
+      if (charts.eff) charts.eff.destroy();
+      const runsChron = [...STATE.runs].reverse();
+      const thisWeekRuns = STATE.runs.filter(r => r.date >= '2026-11-30');
+      const scopeRuns = STATE.zoneMode === 'summary' && thisWeekRuns.length ? thisWeekRuns : STATE.runs;
+      const totZ = [0, 0, 0, 0, 0];
+      scopeRuns.forEach(r => {
+        const zs = r.zSecs || [0, 0, 0, 0, 0];
+        for (let i = 0; i < 5; i++) totZ[i] += zs[i];
+      });
+      const totSec = totZ.reduce((a, b) => a + b, 0) || 1;
+      const s1 = totZ[0] + totZ[1], s2 = totZ[2], s3 = totZ[3] + totZ[4];
+      document.getElementById('s1-time').textContent = fmtHms(s1);
+      document.getElementById('s1-pct').textContent = `${((s1 * 100) / totSec).toFixed(1)}%`;
+      document.getElementById('s2-time').textContent = fmtHms(s2);
+      document.getElementById('s2-pct').textContent = `${((s2 * 100) / totSec).toFixed(1)}%`;
+      document.getElementById('s3-time').textContent = fmtHms(s3);
+      document.getElementById('s3-pct').textContent = `${((s3 * 100) / totSec).toFixed(1)}%`;
+
+      const zColors = ['#94a3b8', '#3b82f6', '#10b981', '#f59e0b', '#ef4444'];
+      const zNames = ['Z1 Easy', 'Z2 Aerobic', 'Z3 Tempo', 'Z4 Threshold', 'Z5 VO2'];
+      const eOpts = baseOpts('');
+
+      if (STATE.zoneMode === 'summary') {
+        document.getElementById('sub-zones').textContent = 'This week total time & % per zone';
+        eOpts.indexAxis = 'y';
+        eOpts.scales.x.beginAtZero = true;
+        eOpts.scales.x.max = 100;
+        eOpts.scales.x.ticks.callback = v => `${v}%`;
+        eOpts.scales.y.grid = { display: false };
+        eOpts.scales.y.ticks.callback = function(val) { return this.getLabelForValue(val); };
+        eOpts.plugins.tooltip.callbacks = {
+          label: ctx => ` ${((totZ[ctx.dataIndex] * 100) / totSec).toFixed(1)}% (${fmtHms(totZ[ctx.dataIndex])})`
+        };
+        charts.eff = new Chart(document.getElementById('chart-eff'), {
+          type: 'bar',
+          data: {
+            labels: zNames,
+            datasets: [{
+              data: totZ.map(v => Number(((v * 100) / totSec).toFixed(1))),
+              backgroundColor: zColors,
+              borderRadius: 6,
+              maxBarThickness: 22
+            }]
+          },
+          options: eOpts
+        });
+      } else {
+        document.getElementById('sub-zones').textContent = '% of run time in Z1–Z5 (last 10 runs)';
+        eOpts.scales.x.stacked = true;
+        eOpts.scales.y.stacked = true;
+        eOpts.scales.y.max = 100;
+        eOpts.scales.y.ticks.callback = v => `${v}%`;
+        eOpts.plugins.legend = { display: true, labels: { color: p.muted, boxWidth: 10, font: { size: 11 } } };
+        eOpts.plugins.tooltip.callbacks = {
+          label: ctx => {
+            const r = runsChron[ctx.dataIndex];
+            const sec = r.zSecs ? r.zSecs[ctx.datasetIndex] : 0;
+            return ` ${ctx.dataset.label}: ${ctx.parsed.y}% (${fmtHms(sec)})`;
+          }
+        };
+        charts.eff = new Chart(document.getElementById('chart-eff'), {
+          type: 'bar',
+          data: {
+            labels: runsChron.map(r => r.label || fmtRunDate(r.date)),
+            datasets: zNames.map((name, zi) => ({
+              label: name,
+              data: runsChron.map(r => (r.z ? r.z[zi] : 0)),
+              backgroundColor: zColors[zi],
+              maxBarThickness: 28
+            }))
+          },
+          options: eOpts
+        });
+      }
     }
 
     function renderRunsTable() {
@@ -563,6 +765,50 @@
           <td class="py-3 text-right">${r.eff.toFixed(2)}</td>
         </tr>
       `).join('');
+    }
+
+    function applyLivePayload(payload) {
+      if (Array.isArray(payload.wellness) && payload.wellness.length) {
+        STATE.wellness = payload.wellness.slice(-14);
+        const latest = STATE.wellness[STATE.wellness.length - 1];
+        document.getElementById('kpi-rhr').textContent = `${latest.rhr} bpm`;
+        document.getElementById('kpi-tsb').textContent = `${latest.tsb >= 0 ? '+' : ''}${latest.tsb}`;
+        document.getElementById('kpi-tsb-sub').textContent = `CTL ${latest.ctl} · ATL ${latest.atl}`;
+        document.getElementById('badge-hrv-today').textContent = `Today: ${latest.hrv} ms`;
+        document.getElementById('badge-rhr-today').textContent = `Today: ${latest.rhr} bpm`;
+      }
+      if (Array.isArray(payload.runs) && payload.runs.length) {
+        STATE.runs = payload.runs;
+      }
+      if (Array.isArray(payload.dailyWeek) && payload.dailyWeek.length) {
+        STATE.dailyWeek = payload.dailyWeek;
+      }
+      if (Array.isArray(payload.weeklyMileage) && payload.weeklyMileage.length) {
+        STATE.weeklyMileage = payload.weeklyMileage;
+      }
+      document.getElementById('sync-subtitle').textContent = `Live synced from Google Sheets · ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+      updateGoalUI();
+      renderCharts();
+      renderRunsTable();
+    }
+
+    async function syncFromAppsScript(url) {
+      const statusEl = document.getElementById('import-status');
+      try {
+        statusEl.textContent = 'Syncing from Google Sheets...';
+        statusEl.className = 'text-xs text-blue-600';
+        statusEl.classList.remove('hidden');
+        const res = await fetch(url);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        applyLivePayload(data);
+        statusEl.textContent = 'Live sync complete!';
+        statusEl.className = 'text-xs text-emerald-600';
+      } catch (err) {
+        statusEl.textContent = `Sync failed: ${err.message}`;
+        statusEl.className = 'text-xs text-rose-600';
+        statusEl.classList.remove('hidden');
+      }
     }
 
     function applyTheme() {
@@ -602,8 +848,31 @@
 
     document.addEventListener('DOMContentLoaded', () => {
       if (window.lucide) lucide.createIcons();
+
+      try {
+        const savedGoal = localStorage.getItem('running_weekly_goal');
+        if (savedGoal) {
+          STATE.weeklyGoal = parseFloat(savedGoal) || 40;
+          document.getElementById('weekly-goal-input').value = String(STATE.weeklyGoal);
+        }
+        const savedUrl = localStorage.getItem('running_apps_script_url');
+        if (savedUrl) {
+          document.getElementById('apps-script-url').value = savedUrl;
+          syncFromAppsScript(savedUrl);
+        }
+      } catch (_) {}
+
+      updateGoalUI();
       renderCharts();
       renderRunsTable();
+
+      document.getElementById('weekly-goal-input').addEventListener('input', e => {
+        const val = parseFloat(e.target.value);
+        if (!val || val <= 0) return;
+        STATE.weeklyGoal = val;
+        try { localStorage.setItem('running_weekly_goal', String(STATE.weeklyGoal)); } catch (_) {}
+        updateGoalUI();
+      });
 
       const tabOverview = document.getElementById('tab-overview');
       const tabRuns = document.getElementById('tab-runs');
@@ -658,6 +927,21 @@
         renderCharts();
       });
 
+      const btnZoneSummary = document.getElementById('zone-mode-summary');
+      const btnZoneRuns = document.getElementById('zone-mode-runs');
+      btnZoneSummary.addEventListener('click', () => {
+        STATE.zoneMode = 'summary';
+        btnZoneSummary.classList.add('bg-white', 'text-slate-900', 'shadow-sm');
+        btnZoneRuns.classList.remove('bg-white', 'text-slate-900', 'shadow-sm');
+        renderCharts();
+      });
+      btnZoneRuns.addEventListener('click', () => {
+        STATE.zoneMode = 'runs';
+        btnZoneRuns.classList.add('bg-white', 'text-slate-900', 'shadow-sm');
+        btnZoneSummary.classList.remove('bg-white', 'text-slate-900', 'shadow-sm');
+        renderCharts();
+      });
+
       document.getElementById('btn-theme').addEventListener('click', () => {
         STATE.dark = !STATE.dark;
         applyTheme();
@@ -683,6 +967,13 @@
       document.getElementById('btn-close-import').addEventListener('click', () => toggleModal(false));
       document.getElementById('btn-cancel-import').addEventListener('click', () => toggleModal(false));
 
+      document.getElementById('btn-sync-live').addEventListener('click', () => {
+        const url = document.getElementById('apps-script-url').value.trim();
+        if (!url) return;
+        try { localStorage.setItem('running_apps_script_url', url); } catch (_) {}
+        syncFromAppsScript(url);
+      });
+
       document.getElementById('btn-apply-import').addEventListener('click', async () => {
         const wFile = document.getElementById('file-wellness').files[0];
         const aFile = document.getElementById('file-activities').files[0];
@@ -703,7 +994,8 @@
                 ctl: Number(ctl.toFixed(1)),
                 atl: Number(atl.toFixed(1)),
                 tsb: Number((ctl - atl).toFixed(1)),
-                sleep: (parseFloat(r.sleepSecs) || 0) / 3600
+                sleep: (parseFloat(r.sleepSecs) || 0) / 3600,
+                score: Math.round(parseFloat(r.sleepScore) || 0)
               };
             });
             updated.push('Wellness');
@@ -736,9 +1028,11 @@
           renderCharts();
           renderRunsTable();
           statusEl.textContent = `Updated ${updated.join(' & ')} from CSV.`;
+          statusEl.className = 'text-xs text-emerald-600';
           statusEl.classList.remove('hidden');
         } else {
           statusEl.textContent = 'Select a valid Intervals.icu CSV file first.';
+          statusEl.className = 'text-xs text-rose-600';
           statusEl.classList.remove('hidden');
         }
       });
