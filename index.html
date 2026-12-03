@@ -668,11 +668,16 @@
       }
       if (charts.eff) charts.eff.destroy();
       const runsChron = [...STATE.runs].reverse();
-      const thisWeekRuns = STATE.runs.filter(r => r.date >= '2026-11-30');
+      const _now = new Date();
+      const _mon = new Date(_now);
+      _mon.setDate(_now.getDate() - ((_now.getDay() + 6) % 7));
+      const _monIso = `${_mon.getFullYear()}-${String(_mon.getMonth() + 1).padStart(2, '0')}-${String(_mon.getDate()).padStart(2, '0')}`;
+      const thisWeekRuns = STATE.runs.filter(r => r.date >= _monIso);
       const scopeRuns = STATE.zoneMode === 'summary' && thisWeekRuns.length ? thisWeekRuns : STATE.runs;
       const totZ = [0, 0, 0, 0, 0];
       scopeRuns.forEach(r => {
-        const zs = r.zSecs || [0, 0, 0, 0, 0];
+        const estSec = (r.dist || 0) * (r.paceSec || 360);
+        const zs = r.zSecs || (r.z ? r.z.map(pct => Math.round((pct / 100) * estSec)) : [0, 0, 0, 0, 0]);
         for (let i = 0; i < 5; i++) totZ[i] += zs[i];
       });
       const totSec = totZ.reduce((a, b) => a + b, 0) || 1;
@@ -855,11 +860,10 @@
           STATE.weeklyGoal = parseFloat(savedGoal) || 40;
           document.getElementById('weekly-goal-input').value = String(STATE.weeklyGoal);
         }
-        const savedUrl = localStorage.getItem('running_apps_script_url');
-        if (savedUrl) {
-          document.getElementById('apps-script-url').value = savedUrl;
-          syncFromAppsScript(savedUrl);
-        }
+        const DEFAULT_SYNC_URL = 'https://script.google.com/macros/s/AKfycbwiKFI1UfDM31dZbuJv5wmqJJuxGbBNrqDscqxh4c1__lxXaCxkNJdgPlKzhpOhEvjKFQ/exec';
+        const savedUrl = localStorage.getItem('running_apps_script_url') || DEFAULT_SYNC_URL;
+        document.getElementById('apps-script-url').value = savedUrl;
+        syncFromAppsScript(savedUrl);
       } catch (_) {}
 
       updateGoalUI();
