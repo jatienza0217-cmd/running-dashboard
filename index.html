@@ -145,7 +145,7 @@
             <div class="border-l ed-rule pl-4">
               <div class="font-mono-num text-[10px] uppercase tracking-[0.14em] ed-muted">Form (TSB)</div>
               <div id="kpi-tsb" class="font-mono-num text-2xl sm:text-3xl font-semibold mt-1">+1.1</div>
-              <div id="kpi-tsb-sub" class="font-mono-num text-[11px] ed-neutral mt-1">CTL 43.1 · ATL 42.1</div>
+              <div id="kpi-tsb-sub" class="font-mono-num text-[11px] ed-neutral mt-1">CTL 43.1 · ATL 42.1 · Ramp -1.2/wk</div>
             </div>
           </div>
         </div>
@@ -237,6 +237,7 @@
               <div class="inline-flex border ed-rule shrink-0">
                 <button type="button" id="form-mode-tsb" class="px-2 py-0.5 text-[11px] font-mono-num uppercase ed-seg-active">TSB</button>
                 <button type="button" id="form-mode-ctl" class="px-2 py-0.5 text-[11px] font-mono-num uppercase ed-muted">CTL/ATL</button>
+                <button type="button" id="form-mode-ramp" class="px-2 py-0.5 text-[11px] font-mono-num uppercase ed-muted">RAMP</button>
               </div>
             </div>
             <div class="relative h-56">
@@ -521,20 +522,20 @@
         { label: '2026', km: 1268.45, runs: 162, load: 9502 }
       ],
       wellness: [
-        { date: 'Nov 20', hrv: 105, rhr: 43, ctl: 44.8, atl: 56.2, tsb: -11.4, sleep: 6.47, score: 80 },
-        { date: 'Nov 21', hrv: 104, rhr: 41, ctl: 44.4, atl: 52.4, tsb: -8.1, sleep: 6.78, score: 83 },
-        { date: 'Nov 22', hrv: 105, rhr: 40, ctl: 46.3, atl: 62.4, tsb: -16.1, sleep: 8.70, score: 93 },
-        { date: 'Nov 23', hrv: 102, rhr: 39, ctl: 45.2, atl: 54.1, tsb: -8.8, sleep: 6.26, score: 77 },
-        { date: 'Nov 24', hrv: 93, rhr: 41, ctl: 45.6, atl: 54.9, tsb: -9.3, sleep: 6.60, score: 78 },
-        { date: 'Nov 25', hrv: 93, rhr: 44, ctl: 44.5, atl: 47.5, tsb: -3.1, sleep: 3.88, score: 51 },
-        { date: 'Nov 26', hrv: 104, rhr: 44, ctl: 44.4, atl: 46.5, tsb: -2.2, sleep: 7.80, score: 94 },
-        { date: 'Nov 27', hrv: 85, rhr: 44, ctl: 44.3, atl: 45.9, tsb: -1.6, sleep: 7.57, score: 76 },
-        { date: 'Nov 28', hrv: 89, rhr: 46, ctl: 43.3, atl: 39.8, tsb: 3.5, sleep: 6.58, score: 83 },
-        { date: 'Nov 29', hrv: 88, rhr: 43, ctl: 43.4, atl: 40.8, tsb: 2.6, sleep: 3.97, score: 52 },
-        { date: 'Nov 30', hrv: 101, rhr: 43, ctl: 42.4, atl: 35.4, tsb: 7.0, sleep: 7.02, score: 83 },
-        { date: 'Dec 1', hrv: 105, rhr: 41, ctl: 43.1, atl: 40.2, tsb: 2.8, sleep: 6.42, score: 82 },
-        { date: 'Dec 2', hrv: 95, rhr: 43, ctl: 42.0, atl: 34.9, tsb: 7.2, sleep: 7.28, score: 80 },
-        { date: 'Dec 3', hrv: 98, rhr: 42, ctl: 43.1, atl: 42.1, tsb: 1.1, sleep: 5.92, score: 76 }
+        { date: 'Nov 20', hrv: 105, rhr: 43, ctl: 44.8, atl: 56.2, tsb: -11.4, sleep: 6.47, score: 80, ramp: 2.3 },
+        { date: 'Nov 21', hrv: 104, rhr: 41, ctl: 44.4, atl: 52.4, tsb: -8.1, sleep: 6.78, score: 83, ramp: 2.1 },
+        { date: 'Nov 22', hrv: 105, rhr: 40, ctl: 46.3, atl: 62.4, tsb: -16.1, sleep: 8.70, score: 93, ramp: 2.2 },
+        { date: 'Nov 23', hrv: 102, rhr: 39, ctl: 45.2, atl: 54.1, tsb: -8.8, sleep: 6.26, score: 77, ramp: 2.1 },
+        { date: 'Nov 24', hrv: 93, rhr: 41, ctl: 45.6, atl: 54.9, tsb: -9.3, sleep: 6.60, score: 78, ramp: 2.1 },
+        { date: 'Nov 25', hrv: 93, rhr: 44, ctl: 44.5, atl: 47.5, tsb: -3.1, sleep: 3.88, score: 51, ramp: 0.6 },
+        { date: 'Nov 26', hrv: 104, rhr: 44, ctl: 44.4, atl: 46.5, tsb: -2.2, sleep: 7.80, score: 94, ramp: 0.0 },
+        { date: 'Nov 27', hrv: 85, rhr: 44, ctl: 44.3, atl: 45.9, tsb: -1.6, sleep: 7.57, score: 76, ramp: -0.4 },
+        { date: 'Nov 28', hrv: 89, rhr: 46, ctl: 43.3, atl: 39.8, tsb: 3.5, sleep: 6.58, score: 83, ramp: -1.1 },
+        { date: 'Nov 29', hrv: 88, rhr: 43, ctl: 43.4, atl: 40.8, tsb: 2.6, sleep: 3.97, score: 52, ramp: -2.9 },
+        { date: 'Nov 30', hrv: 101, rhr: 43, ctl: 42.4, atl: 35.4, tsb: 7.0, sleep: 7.02, score: 83, ramp: -2.9 },
+        { date: 'Dec 1', hrv: 105, rhr: 41, ctl: 43.1, atl: 40.2, tsb: 2.8, sleep: 6.42, score: 82, ramp: -2.5 },
+        { date: 'Dec 2', hrv: 95, rhr: 43, ctl: 42.0, atl: 34.9, tsb: 7.2, sleep: 7.28, score: 80, ramp: -2.5 },
+        { date: 'Dec 3', hrv: 98, rhr: 42, ctl: 43.1, atl: 42.1, tsb: 1.1, sleep: 5.92, score: 76, ramp: -1.2 }
       ],
       pbFilter: [],
       pbs: [
@@ -743,9 +744,9 @@
           },
           options: fOpts
         });
-      } else {
+      } else if (STATE.formMode === 'ctl') {
         document.getElementById('title-form').textContent = 'Fitness (CTL) vs Fatigue (ATL)';
-        document.getElementById('sub-form').textContent = `Blue: CTL · Green: ATL (${STATE.timeframe}d)`;
+        document.getElementById('sub-form').textContent = `Glacier: CTL · Amber: ATL (${STATE.timeframe}d)`;
         fOpts.plugins.legend = { display: true, labels: { color: p.muted, boxWidth: 10, font: { size: 11 } } };
         charts.form = new Chart(document.getElementById('chart-form'), {
           type: 'line',
@@ -755,6 +756,29 @@
               { label: 'Fitness (CTL)', data: slice.map(d => d.ctl), borderColor: p.accent, borderWidth: 2.5, pointRadius: 2.5, tension: 0.3 },
               { label: 'Fatigue (ATL)', data: slice.map(d => d.atl), borderColor: p.load, borderWidth: 2.5, pointRadius: 2.5, tension: 0.3 }
             ]
+          },
+          options: fOpts
+        });
+      } else {
+        document.getElementById('title-form').textContent = 'Ramp Rate (CTL / wk)';
+        document.getElementById('sub-form').textContent = `Last ${STATE.timeframe} days (Safe build: 0 to +5/wk)`;
+        fOpts.plugins.tooltip.callbacks = {
+          label: ctx => {
+            const rv = ctx.parsed.y;
+            return ` Ramp: ${rv >= 0 ? '+' : ''}${rv} CTL/wk`;
+          }
+        };
+        const rData = slice.map(d => d.ramp != null ? d.ramp : 0);
+        charts.form = new Chart(document.getElementById('chart-form'), {
+          type: 'bar',
+          data: {
+            labels: slice.map(d => d.date),
+            datasets: [{
+              data: rData,
+              backgroundColor: rData.map(v => v > 7 ? p.warn : (v >= 0 ? p.pos : p.load)),
+              borderRadius: 2,
+              maxBarThickness: 24
+            }]
           },
           options: fOpts
         });
@@ -1197,7 +1221,7 @@
         const latest = STATE.wellness[STATE.wellness.length - 1];
         document.getElementById('kpi-rhr').textContent = `${latest.rhr} bpm`;
         document.getElementById('kpi-tsb').textContent = `${latest.tsb >= 0 ? '+' : ''}${latest.tsb}`;
-        document.getElementById('kpi-tsb-sub').textContent = `CTL ${latest.ctl} · ATL ${latest.atl}`;
+        document.getElementById('kpi-tsb-sub').textContent = `CTL ${latest.ctl} · ATL ${latest.atl}${latest.ramp != null ? ' · Ramp ' + (latest.ramp >= 0 ? '+' : '') + latest.ramp + '/wk' : ''}`;
         document.getElementById('badge-hrv-today').textContent = `Today: ${latest.hrv} ms`;
         document.getElementById('badge-rhr-today').textContent = `Today: ${latest.rhr} bpm`;
       }
@@ -1479,19 +1503,21 @@
         });
       });
 
-      const btnTsb = document.getElementById('form-mode-tsb');
-      const btnCtl = document.getElementById('form-mode-ctl');
-      btnTsb.addEventListener('click', () => {
-        STATE.formMode = 'tsb';
-        btnTsb.classList.add('ed-seg-active'); btnTsb.classList.remove('ed-muted');
-        btnCtl.classList.remove('ed-seg-active'); btnCtl.classList.add('ed-muted');
-        renderCharts();
-      });
-      btnCtl.addEventListener('click', () => {
-        STATE.formMode = 'ctl';
-        btnCtl.classList.add('ed-seg-active'); btnCtl.classList.remove('ed-muted');
-        btnTsb.classList.remove('ed-seg-active'); btnTsb.classList.add('ed-muted');
-        renderCharts();
+      const formBtns = {
+        tsb: document.getElementById('form-mode-tsb'),
+        ctl: document.getElementById('form-mode-ctl'),
+        ramp: document.getElementById('form-mode-ramp')
+      };
+      Object.entries(formBtns).forEach(([mode, btn]) => {
+        btn.addEventListener('click', () => {
+          STATE.formMode = mode;
+          Object.entries(formBtns).forEach(([k, b]) => {
+            const on = k === mode;
+            b.classList.toggle('ed-seg-active', on);
+            b.classList.toggle('ed-muted', !on);
+          });
+          renderCharts();
+        });
       });
 
       const btnZoneSummary = document.getElementById('zone-mode-summary');
