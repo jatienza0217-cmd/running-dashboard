@@ -338,12 +338,21 @@
       </div>
 
       <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm theme-card">
-        <div class="flex flex-wrap items-start justify-between gap-2 mb-4">
+        <div class="flex flex-wrap items-start justify-between gap-3 mb-4">
           <div>
-            <h2 class="text-base font-semibold">Overall Fitness Score Over Time (90 Days)</h2>
-            <p class="text-xs text-slate-500 theme-muted">Fitness (CTL: 29.8 → 43.1) &amp; Run eFTP (283.7 W → 293.8 W)</p>
+            <div class="flex flex-wrap items-center gap-2">
+              <h2 id="title-fitness" class="text-base font-semibold">Overall Fitness Score Over Time (90 Days)</h2>
+              <span id="badge-fitness-peak" class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-50 text-blue-700 whitespace-nowrap">Peak CTL: 46.3</span>
+            </div>
+            <p id="sub-fitness" class="text-xs text-slate-500 theme-muted mt-0.5">Fitness (CTL: 29.8 → 43.1) &amp; Run eFTP (283.7 W → 293.8 W)</p>
           </div>
-          <span class="px-2.5 py-1 rounded-full text-xs font-medium bg-blue-50 text-blue-700 whitespace-nowrap">Peak CTL: 46.3</span>
+          <div class="inline-flex rounded-lg bg-slate-100 p-0.5 theme-pill-bg shrink-0">
+            <button type="button" data-fit-range="30" class="fit-range-btn px-2 py-1 text-xs font-medium rounded-md text-slate-600 whitespace-nowrap">30D</button>
+            <button type="button" data-fit-range="60" class="fit-range-btn px-2 py-1 text-xs font-medium rounded-md text-slate-600 whitespace-nowrap">60D</button>
+            <button type="button" data-fit-range="90" class="fit-range-btn px-2 py-1 text-xs font-medium rounded-md bg-white text-slate-900 shadow-sm whitespace-nowrap">90D</button>
+            <button type="button" data-fit-range="180" class="fit-range-btn px-2 py-1 text-xs font-medium rounded-md text-slate-600 whitespace-nowrap">6M</button>
+            <button type="button" data-fit-range="365" class="fit-range-btn px-2 py-1 text-xs font-medium rounded-md text-slate-600 whitespace-nowrap">1Y</button>
+          </div>
         </div>
         <div class="relative h-72">
           <canvas id="chart-fitness-90d"></canvas>
@@ -518,19 +527,8 @@
         { label: 'Marathon', time: '—', pace: 'Target: 42.2 km', date: '', name: 'Not logged yet', dist: null, id: '' },
         { label: 'Longest Run', time: '21.22 km', pace: '6:21/km', date: '2025-12-21', name: 'Xinyi District Running', dist: 21.22, id: 'i206406654' }
       ],
-      fitness90d: [
-        { date: 'Sep 5', ctl: 29.8, eftp: 283.7 }, { date: 'Sep 8', ctl: 31.7, eftp: 283.7 }, { date: 'Sep 11', ctl: 33.4, eftp: 283.7 },
-        { date: 'Sep 14', ctl: 34.5, eftp: 283.7 }, { date: 'Sep 17', ctl: 35.4, eftp: 283.7 }, { date: 'Sep 20', ctl: 38.0, eftp: 283.7 },
-        { date: 'Sep 23', ctl: 36.9, eftp: 283.7 }, { date: 'Sep 26', ctl: 38.6, eftp: 283.7 }, { date: 'Sep 29', ctl: 39.9, eftp: 283.7 },
-        { date: 'Oct 2', ctl: 37.9, eftp: 283.4 }, { date: 'Oct 5', ctl: 36.1, eftp: 299.4 }, { date: 'Oct 8', ctl: 36.7, eftp: 298.5 },
-        { date: 'Oct 11', ctl: 39.3, eftp: 297.9 }, { date: 'Oct 14', ctl: 39.4, eftp: 297.9 }, { date: 'Oct 17', ctl: 39.8, eftp: 297.9 },
-        { date: 'Oct 20', ctl: 40.3, eftp: 297.9 }, { date: 'Oct 23', ctl: 39.6, eftp: 297.6 }, { date: 'Oct 26', ctl: 39.1, eftp: 296.7 },
-        { date: 'Oct 29', ctl: 39.9, eftp: 295.8 }, { date: 'Nov 1', ctl: 40.2, eftp: 295.8 }, { date: 'Nov 4', ctl: 40.0, eftp: 295.8 },
-        { date: 'Nov 7', ctl: 40.3, eftp: 295.8 }, { date: 'Nov 10', ctl: 41.1, eftp: 295.8 }, { date: 'Nov 13', ctl: 42.4, eftp: 295.8 },
-        { date: 'Nov 16', ctl: 43.1, eftp: 295.8 }, { date: 'Nov 19', ctl: 44.4, eftp: 295.8 }, { date: 'Nov 22', ctl: 46.3, eftp: 295.8 },
-        { date: 'Nov 25', ctl: 44.5, eftp: 295.8 }, { date: 'Nov 28', ctl: 43.3, eftp: 295.2 }, { date: 'Dec 1', ctl: 43.1, eftp: 294.4 },
-        { date: 'Dec 3', ctl: 43.1, eftp: 293.8 }
-      ],
+      fitnessRange: 90,
+      fitnessHistory: [{"iso": "2025-12-03", "date": "Dec 3, 25", "ctl": 29.5, "eftp": 275.2}, {"iso": "2025-12-06", "date": "Dec 6, 25", "ctl": 30.4, "eftp": 274.3}, {"iso": "2025-12-09", "date": "Dec 9, 25", "ctl": 30.0, "eftp": 273.5}, {"iso": "2025-12-12", "date": "Dec 12, 25", "ctl": 29.7, "eftp": 273.2}, {"iso": "2025-12-15", "date": "Dec 15, 25", "ctl": 27.7, "eftp": 272.4}, {"iso": "2025-12-18", "date": "Dec 18, 25", "ctl": 25.8, "eftp": 271.6}, {"iso": "2025-12-21", "date": "Dec 21, 25", "ctl": 29.3, "eftp": 271.1}, {"iso": "2025-12-24", "date": "Dec 24, 25", "ctl": 27.3, "eftp": 271.1}, {"iso": "2025-12-27", "date": "Dec 27, 25", "ctl": 25.4, "eftp": 271.1}, {"iso": "2025-12-30", "date": "Dec 30, 25", "ctl": 23.6, "eftp": 270.2}, {"iso": "2026-01-02", "date": "Jan 2", "ctl": 22.0, "eftp": 269.4}, {"iso": "2026-01-05", "date": "Jan 5", "ctl": 20.5, "eftp": 268.6}, {"iso": "2026-01-08", "date": "Jan 8", "ctl": 20.9, "eftp": 267.8}, {"iso": "2026-01-11", "date": "Jan 11", "ctl": 21.4, "eftp": 267.6}, {"iso": "2026-01-14", "date": "Jan 14", "ctl": 20.8, "eftp": 267.0}, {"iso": "2026-01-17", "date": "Jan 17", "ctl": 19.4, "eftp": 266.2}, {"iso": "2026-01-20", "date": "Jan 20", "ctl": 18.1, "eftp": 265.4}, {"iso": "2026-01-23", "date": "Jan 23", "ctl": 16.8, "eftp": 264.6}, {"iso": "2026-01-26", "date": "Jan 26", "ctl": 15.7, "eftp": 263.8}, {"iso": "2026-01-29", "date": "Jan 29", "ctl": 15.7, "eftp": 263.0}, {"iso": "2026-02-01", "date": "Feb 1", "ctl": 15.8, "eftp": 262.3}, {"iso": "2026-02-04", "date": "Feb 4", "ctl": 18.6, "eftp": 262.0}, {"iso": "2026-02-07", "date": "Feb 7", "ctl": 18.6, "eftp": 262.0}, {"iso": "2026-02-10", "date": "Feb 10", "ctl": 20.4, "eftp": 262.0}, {"iso": "2026-02-13", "date": "Feb 13", "ctl": 21.9, "eftp": 262.0}, {"iso": "2026-02-16", "date": "Feb 16", "ctl": 20.4, "eftp": 262.0}, {"iso": "2026-02-19", "date": "Feb 19", "ctl": 20.1, "eftp": 261.2}, {"iso": "2026-02-22", "date": "Feb 22", "ctl": 19.7, "eftp": 260.4}, {"iso": "2026-02-25", "date": "Feb 25", "ctl": 22.7, "eftp": 260.2}, {"iso": "2026-02-28", "date": "Feb 28", "ctl": 23.4, "eftp": 260.2}, {"iso": "2026-03-03", "date": "Mar 3", "ctl": 26.6, "eftp": 260.2}, {"iso": "2026-03-06", "date": "Mar 6", "ctl": 28.0, "eftp": 260.2}, {"iso": "2026-03-09", "date": "Mar 9", "ctl": 29.9, "eftp": 260.2}, {"iso": "2026-03-12", "date": "Mar 12", "ctl": 31.1, "eftp": 260.2}, {"iso": "2026-03-15", "date": "Mar 15", "ctl": 33.7, "eftp": 260.2}, {"iso": "2026-03-18", "date": "Mar 18", "ctl": 34.8, "eftp": 260.2}, {"iso": "2026-03-21", "date": "Mar 21", "ctl": 35.0, "eftp": 260.2}, {"iso": "2026-03-24", "date": "Mar 24", "ctl": 37.0, "eftp": 260.2}, {"iso": "2026-03-27", "date": "Mar 27", "ctl": 38.1, "eftp": 260.2}, {"iso": "2026-03-30", "date": "Mar 30", "ctl": 36.9, "eftp": 260.2}, {"iso": "2026-04-02", "date": "Apr 2", "ctl": 37.6, "eftp": 260.2}, {"iso": "2026-04-05", "date": "Apr 5", "ctl": 37.6, "eftp": 259.9}, {"iso": "2026-04-08", "date": "Apr 8", "ctl": 38.4, "eftp": 259.1}, {"iso": "2026-04-11", "date": "Apr 11", "ctl": 37.8, "eftp": 264.7}, {"iso": "2026-04-14", "date": "Apr 14", "ctl": 38.9, "eftp": 264.7}, {"iso": "2026-04-17", "date": "Apr 17", "ctl": 36.3, "eftp": 263.9}, {"iso": "2026-04-20", "date": "Apr 20", "ctl": 33.8, "eftp": 263.2}, {"iso": "2026-04-23", "date": "Apr 23", "ctl": 31.4, "eftp": 262.4}, {"iso": "2026-04-26", "date": "Apr 26", "ctl": 29.3, "eftp": 261.6}, {"iso": "2026-04-29", "date": "Apr 29", "ctl": 27.2, "eftp": 260.8}, {"iso": "2026-05-02", "date": "May 2", "ctl": 25.4, "eftp": 260.0}, {"iso": "2026-05-05", "date": "May 5", "ctl": 23.6, "eftp": 259.2}, {"iso": "2026-05-08", "date": "May 8", "ctl": 22.0, "eftp": 258.5}, {"iso": "2026-05-11", "date": "May 11", "ctl": 20.5, "eftp": 257.7}, {"iso": "2026-05-14", "date": "May 14", "ctl": 19.1, "eftp": 256.9}, {"iso": "2026-05-17", "date": "May 17", "ctl": 17.8, "eftp": 256.1}, {"iso": "2026-05-20", "date": "May 20", "ctl": 16.5, "eftp": 255.4}, {"iso": "2026-05-23", "date": "May 23", "ctl": 15.4, "eftp": 254.6}, {"iso": "2026-05-26", "date": "May 26", "ctl": 14.3, "eftp": 253.8}, {"iso": "2026-05-29", "date": "May 29", "ctl": 13.3, "eftp": 253.1}, {"iso": "2026-06-01", "date": "Jun 1", "ctl": 12.4, "eftp": 252.3}, {"iso": "2026-06-04", "date": "Jun 4", "ctl": 11.6, "eftp": 251.6}, {"iso": "2026-06-07", "date": "Jun 7", "ctl": 11.8, "eftp": 250.8}, {"iso": "2026-06-10", "date": "Jun 10", "ctl": 12.1, "eftp": 250.6}, {"iso": "2026-06-13", "date": "Jun 13", "ctl": 12.2, "eftp": 250.6}, {"iso": "2026-06-16", "date": "Jun 16", "ctl": 11.3, "eftp": 250.3}, {"iso": "2026-06-19", "date": "Jun 19", "ctl": 11.6, "eftp": 250.3}, {"iso": "2026-06-22", "date": "Jun 22", "ctl": 10.8, "eftp": 249.6}, {"iso": "2026-06-25", "date": "Jun 25", "ctl": 10.1, "eftp": 248.8}, {"iso": "2026-06-28", "date": "Jun 28", "ctl": 9.4, "eftp": 248.1}, {"iso": "2026-07-01", "date": "Jul 1", "ctl": 8.7, "eftp": 247.3}, {"iso": "2026-07-04", "date": "Jul 4", "ctl": 9.2, "eftp": 246.6}, {"iso": "2026-07-07", "date": "Jul 7", "ctl": 9.9, "eftp": 284.0}, {"iso": "2026-07-10", "date": "Jul 10", "ctl": 9.2, "eftp": 283.4}, {"iso": "2026-07-13", "date": "Jul 13", "ctl": 8.6, "eftp": 282.6}, {"iso": "2026-07-16", "date": "Jul 16", "ctl": 8.0, "eftp": 281.7}, {"iso": "2026-07-19", "date": "Jul 19", "ctl": 8.4, "eftp": 280.9}, {"iso": "2026-07-22", "date": "Jul 22", "ctl": 9.8, "eftp": 280.6}, {"iso": "2026-07-25", "date": "Jul 25", "ctl": 11.6, "eftp": 280.6}, {"iso": "2026-07-28", "date": "Jul 28", "ctl": 13.8, "eftp": 280.6}, {"iso": "2026-07-31", "date": "Jul 31", "ctl": 15.5, "eftp": 280.6}, {"iso": "2026-08-03", "date": "Aug 3", "ctl": 17.7, "eftp": 280.6}, {"iso": "2026-08-06", "date": "Aug 6", "ctl": 19.6, "eftp": 280.6}, {"iso": "2026-08-09", "date": "Aug 9", "ctl": 22.2, "eftp": 280.6}, {"iso": "2026-08-12", "date": "Aug 12", "ctl": 23.3, "eftp": 280.6}, {"iso": "2026-08-15", "date": "Aug 15", "ctl": 23.3, "eftp": 280.6}, {"iso": "2026-08-18", "date": "Aug 18", "ctl": 22.8, "eftp": 284.0}, {"iso": "2026-08-21", "date": "Aug 21", "ctl": 25.6, "eftp": 284.0}, {"iso": "2026-08-24", "date": "Aug 24", "ctl": 27.0, "eftp": 284.0}, {"iso": "2026-08-27", "date": "Aug 27", "ctl": 28.9, "eftp": 284.0}, {"iso": "2026-08-30", "date": "Aug 30", "ctl": 31.8, "eftp": 284.0}, {"iso": "2026-09-02", "date": "Sep 2", "ctl": 30.8, "eftp": 284.0}, {"iso": "2026-09-05", "date": "Sep 5", "ctl": 29.8, "eftp": 283.7}, {"iso": "2026-09-08", "date": "Sep 8", "ctl": 31.7, "eftp": 283.7}, {"iso": "2026-09-11", "date": "Sep 11", "ctl": 33.4, "eftp": 283.7}, {"iso": "2026-09-14", "date": "Sep 14", "ctl": 34.5, "eftp": 283.7}, {"iso": "2026-09-17", "date": "Sep 17", "ctl": 35.4, "eftp": 283.7}, {"iso": "2026-09-20", "date": "Sep 20", "ctl": 38.0, "eftp": 283.7}, {"iso": "2026-09-23", "date": "Sep 23", "ctl": 36.9, "eftp": 283.7}, {"iso": "2026-09-26", "date": "Sep 26", "ctl": 38.6, "eftp": 283.7}, {"iso": "2026-09-29", "date": "Sep 29", "ctl": 39.9, "eftp": 283.7}, {"iso": "2026-10-02", "date": "Oct 2", "ctl": 37.9, "eftp": 283.4}, {"iso": "2026-10-05", "date": "Oct 5", "ctl": 36.1, "eftp": 299.4}, {"iso": "2026-10-08", "date": "Oct 8", "ctl": 36.7, "eftp": 298.5}, {"iso": "2026-10-11", "date": "Oct 11", "ctl": 39.3, "eftp": 297.9}, {"iso": "2026-10-14", "date": "Oct 14", "ctl": 39.4, "eftp": 297.9}, {"iso": "2026-10-17", "date": "Oct 17", "ctl": 39.8, "eftp": 297.9}, {"iso": "2026-10-20", "date": "Oct 20", "ctl": 40.3, "eftp": 297.9}, {"iso": "2026-10-23", "date": "Oct 23", "ctl": 39.6, "eftp": 297.6}, {"iso": "2026-10-26", "date": "Oct 26", "ctl": 39.1, "eftp": 296.7}, {"iso": "2026-10-29", "date": "Oct 29", "ctl": 39.9, "eftp": 295.8}, {"iso": "2026-11-01", "date": "Nov 1", "ctl": 40.2, "eftp": 295.8}, {"iso": "2026-11-04", "date": "Nov 4", "ctl": 40.0, "eftp": 295.8}, {"iso": "2026-11-07", "date": "Nov 7", "ctl": 40.3, "eftp": 295.8}, {"iso": "2026-11-10", "date": "Nov 10", "ctl": 41.1, "eftp": 295.8}, {"iso": "2026-11-13", "date": "Nov 13", "ctl": 42.4, "eftp": 295.8}, {"iso": "2026-11-16", "date": "Nov 16", "ctl": 43.1, "eftp": 295.8}, {"iso": "2026-11-19", "date": "Nov 19", "ctl": 44.4, "eftp": 295.8}, {"iso": "2026-11-22", "date": "Nov 22", "ctl": 46.3, "eftp": 295.8}, {"iso": "2026-11-25", "date": "Nov 25", "ctl": 44.5, "eftp": 295.8}, {"iso": "2026-11-28", "date": "Nov 28", "ctl": 43.3, "eftp": 295.2}, {"iso": "2026-12-01", "date": "Dec 1", "ctl": 43.1, "eftp": 294.4}, {"iso": "2026-12-03", "date": "Dec 3", "ctl": 43.1, "eftp": 293.8}],
       runs: [
         { id: 'i217589442', date: '2026-12-03', time: '6:06 AM', label: 'Dec 3', name: 'Calamba Running', dist: 12.02, durSec: 4379, paceSec: 364, pace: '6:04/km', hr: 157, maxHr: 169, elev: 86, cad: 174, watts: 250, cal: 781, load: 89, rpe: 5, eff: 1.60, z: [20.3, 49.0, 30.7, 0.0, 0.0], zSecs: [889, 2145, 1346, 0, 0] },
         { id: 'i216869218', date: '2026-12-01', time: '5:25 PM', label: 'Dec 1', name: 'Calamba Running', dist: 10.22, durSec: 3887, paceSec: 381, pace: '6:21/km', hr: 154, maxHr: 164, elev: 64, cad: 169, watts: 240, cal: 671, load: 72, rpe: 3, eff: 1.56, z: [27.1, 71.1, 1.8, 0.0, 0.0], zSecs: [1054, 2763, 71, 0, 0] },
@@ -1130,8 +1128,8 @@
         const pbSub = document.getElementById('pb-subtitle');
         if (pbSub) pbSub.textContent = 'Best split efforts synced live from Intervals.icu (click to view activity)';
       }
-      if (Array.isArray(payload.fitness90d) && payload.fitness90d.length) {
-        STATE.fitness90d = payload.fitness90d;
+      if (Array.isArray(payload.fitnessHistory) && payload.fitnessHistory.length) {
+        STATE.fitnessHistory = payload.fitnessHistory;
       }
       if (payload.vo2max) {
         const vo2El = document.getElementById('badge-vo2');
@@ -1270,6 +1268,20 @@
           </${tag}>`;
         }).join('');
 
+        const days = STATE.fitnessRange || 90;
+        const allHist = STATE.fitnessHistory || [];
+        const lastIso = allHist.length ? allHist[allHist.length - 1].iso : '2026-12-03';
+        const cutoffMs = new Date(lastIso).getTime() - days * 86400000;
+        const fitSlice = allHist.filter(d => !d.iso || new Date(d.iso).getTime() >= cutoffMs);
+        const labelMap = { 30: '30 Days', 60: '60 Days', 90: '90 Days', 180: '6 Months', 365: '1 Year' };
+        document.getElementById('title-fitness').textContent = `Overall Fitness Score Over Time (${labelMap[days] || days + ' Days'})`;
+        if (fitSlice.length) {
+          const f0 = fitSlice[0], f1 = fitSlice[fitSlice.length - 1];
+          const peakCtl = Math.max(...fitSlice.map(d => d.ctl));
+          document.getElementById('sub-fitness').textContent = `Fitness (CTL: ${f0.ctl} → ${f1.ctl}) & Run eFTP (${f0.eftp} W → ${f1.eftp} W)`;
+          document.getElementById('badge-fitness-peak').textContent = `Peak CTL: ${peakCtl.toFixed(1)}`;
+        }
+
         if (charts.fitness90d) charts.fitness90d.destroy();
         const p = palette();
         const opts = baseOpts('');
@@ -1281,13 +1293,14 @@
           grid: { drawOnChartArea: false },
           ticks: { color: p.muted, font: { size: 11 }, maxTicksLimit: 5, callback: v => `${v} W` }
         };
+        const ptRad = days > 90 ? 1 : 2.5;
         charts.fitness90d = new Chart(document.getElementById('chart-fitness-90d'), {
           type: 'line',
           data: {
-            labels: STATE.fitness90d.map(d => d.date),
+            labels: fitSlice.map(d => d.date),
             datasets: [
-              { label: 'Fitness (CTL)', data: STATE.fitness90d.map(d => d.ctl), yAxisID: 'y', borderColor: '#2563eb', backgroundColor: 'rgba(37,99,235,0.10)', fill: true, borderWidth: 2.5, pointRadius: 2.5, tension: 0.3 },
-              { label: 'Run eFTP (W)', data: STATE.fitness90d.map(d => d.eftp), yAxisID: 'y1', borderColor: '#059669', borderWidth: 2, pointRadius: 2, tension: 0.3 }
+              { label: 'Fitness (CTL)', data: fitSlice.map(d => d.ctl), yAxisID: 'y', borderColor: '#2563eb', backgroundColor: 'rgba(37,99,235,0.10)', fill: true, borderWidth: 2.5, pointRadius: ptRad, tension: 0.3 },
+              { label: 'Run eFTP (W)', data: fitSlice.map(d => d.eftp), yAxisID: 'y1', borderColor: '#059669', borderWidth: 2, pointRadius: ptRad > 1 ? 2 : 0, tension: 0.3 }
             ]
           },
           options: opts
@@ -1322,6 +1335,20 @@
         const savedFilter = JSON.parse(localStorage.getItem('running_pb_filter') || '[]');
         if (Array.isArray(savedFilter)) STATE.pbFilter = savedFilter;
       } catch (_) {}
+      document.querySelectorAll('.fit-range-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          STATE.fitnessRange = parseInt(btn.dataset.fitRange, 10) || 90;
+          document.querySelectorAll('.fit-range-btn').forEach(b => {
+            const on = parseInt(b.dataset.fitRange, 10) === STATE.fitnessRange;
+            b.classList.toggle('bg-white', on);
+            b.classList.toggle('text-slate-900', on);
+            b.classList.toggle('shadow-sm', on);
+            b.classList.toggle('text-slate-600', !on);
+          });
+          renderPerformance();
+        });
+      });
+
       document.getElementById('pb-filters').addEventListener('click', e => {
         const btn = e.target.closest('button[data-pb-filter]');
         if (!btn) return;
