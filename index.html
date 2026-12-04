@@ -1716,37 +1716,56 @@
         const q = question.trim();
         if (!q) return;
         appendCoachMsg('user', q);
+        const ctx = {
+          weeklyGoalKm: STATE.weeklyGoal,
+          dailyWeek: STATE.dailyWeek,
+          latestWellness: (STATE.wellness || []).slice(-7),
+          recentRuns: (STATE.runs || []).slice(0, 5),
+          pbs: (STATE.pbs || []).filter(p => p.time !== '—')
+        };
+        const syncUrl = document.getElementById('apps-script-url').value.trim();
         const apiKey = coachKeyEl.value.trim();
-        if (!apiKey) {
-          appendCoachMsg('coach', buildLocalCoachReply(q));
-          return;
-        }
+
         appendCoachMsg('coach', 'Thinking with live training data...');
         const placeholder = coachMsgs.lastElementChild.querySelector('div:last-child');
-        try {
-          const ctx = {
-            weeklyGoalKm: STATE.weeklyGoal,
-            dailyWeek: STATE.dailyWeek,
-            latestWellness: (STATE.wellness || []).slice(-7),
-            recentRuns: (STATE.runs || []).slice(0, 5),
-            pbs: (STATE.pbs || []).filter(p => p.time !== '—')
-          };
-          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              contents: [{ parts: [{ text: `You are STRIDE, a concise, data-driven running coach. Ground every number strictly in this athlete JSON:
+
+        if (syncUrl) {
+          try {
+            const res = await fetch(syncUrl, {
+              method: 'POST',
+              headers: { 'Content-Type': 'text/plain' },
+              body: JSON.stringify({ coach: q, ctx })
+            });
+            const data = await res.json();
+            if (data && data.reply) {
+              placeholder.textContent = data.reply;
+              return;
+            }
+          } catch (_) {}
+        }
+
+        if (apiKey) {
+          try {
+            const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                contents: [{ parts: [{ text: `You are STRIDE, a concise, data-driven running coach. Ground every number strictly in this athlete JSON:
 ${JSON.stringify(ctx)}
 
 Athlete question: ${q}` }] }]
-            })
-          });
-          const data = await res.json();
-          const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-          placeholder.textContent = txt || buildLocalCoachReply(q);
-        } catch (_) {
-          placeholder.textContent = buildLocalCoachReply(q);
+              })
+            });
+            const data = await res.json();
+            const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+            if (txt) {
+              placeholder.textContent = txt;
+              return;
+            }
+          } catch (_) {}
         }
+
+        placeholder.textContent = buildLocalCoachReply(q);
       }
 
       const openCoach = () => {
