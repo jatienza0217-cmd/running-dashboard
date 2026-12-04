@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>STRIDE · Alpine Performance Journal</title>
+  <title>STRIDE · Running Log</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
@@ -30,8 +30,10 @@
       font-family: 'Manrope', system-ui, -apple-system, sans-serif;
       background-color: var(--bg);
       color: var(--ink);
+      color-scheme: dark;
     }
     body.light-mode {
+      color-scheme: light;
       --bg: #F3F5F6;
       --surface: #E7ECEF;
       --elevated: #D7E0E5;
@@ -76,7 +78,7 @@
       <div>
         <div class="flex items-center gap-3">
           <span class="text-xl sm:text-2xl font-extrabold tracking-[0.14em] uppercase">STRIDE</span>
-          <span class="font-mono-num text-[11px] uppercase tracking-[0.16em] ed-muted hidden sm:inline">// Alpine Performance Journal</span>
+          <span class="font-mono-num text-[11px] uppercase tracking-[0.16em] ed-muted hidden sm:inline">Training &amp; Recovery</span>
         </div>
         <p id="sync-subtitle" class="font-mono-num text-xs ed-muted mt-1">Synced from Intervals.icu · Updated Thu, Dec 3, 2026</p>
       </div>
@@ -93,6 +95,7 @@
             <button type="button" id="range-7d" class="px-2.5 py-1 text-[11px] font-mono-num uppercase ed-muted transition">7D</button>
             <button type="button" id="range-14d" class="px-2.5 py-1 text-[11px] font-mono-num uppercase ed-seg-active transition">14D</button>
           </div>
+          <button type="button" id="btn-open-coach" class="inline-flex items-center px-3 py-1 border ed-rule text-[11px] font-mono-num uppercase tracking-wider ed-accent ed-hover-ink transition whitespace-nowrap">Ask Coach</button>
           <button type="button" id="btn-open-import" class="hidden sm:inline-flex items-center px-3 py-1 border ed-rule text-[11px] font-mono-num uppercase tracking-wider ed-muted ed-hover-ink transition whitespace-nowrap">Sync</button>
           <button type="button" id="btn-theme" aria-label="Toggle theme" class="px-2.5 py-1 border ed-rule text-[11px] font-mono-num uppercase ed-muted ed-hover-ink transition">Light</button>
         </div>
@@ -125,8 +128,8 @@
               <div id="kpi-mileage" class="font-mono-num text-5xl sm:text-6xl font-semibold tracking-tight">22.24 km</div>
               <span id="badge-mileage" class="font-mono-num text-xs ed-accent">22.24 km total</span>
             </div>
-            <div class="mt-4 w-full bg-[#192A3A] h-1.5 overflow-hidden">
-              <div id="kpi-mileage-bar" class="bg-[#79BCE0] h-1.5 transition-all duration-300" style="width: 56%;"></div>
+            <div class="mt-4 w-full h-1.5 overflow-hidden" style="background-color: var(--elevated);">
+              <div id="kpi-mileage-bar" class="h-1.5 transition-all duration-300" style="width: 56%; background-color: var(--accent);"></div>
             </div>
             <div id="kpi-mileage-sub" class="mt-2 font-mono-num text-xs ed-muted">56% of 40 km target · 17.8 km remaining</div>
           </div>
@@ -1185,10 +1188,19 @@
       if (sumEl) sumEl.innerHTML = sumHtml;
 
       const tsb = latestW.tsb || 0;
+      const ramp = latestW.ramp != null ? latestW.ramp : null;
       const formZone = tsb < -10 ? 'Optimal Build (-30 to -10)' : (tsb <= 5 ? 'Neutral (-10 to +5)' : 'Fresh / Race (+5 to +25)');
       const recTitleEl = document.getElementById('journal-rec-title');
-      if (recTitleEl) recTitleEl.textContent = `Form (${tsb >= 0 ? '+' : ''}${tsb}) · Recommendation`;
-      let recHtml = `${formZone} with CTL <span class="font-mono-num ed-ink">${latestW.ctl}</span>, ATL <span class="font-mono-num ed-ink">${latestW.atl}</span>, and 7d HRV averaging <span class="font-mono-num ed-ink">${avgHrv7.toFixed(1)} ms</span>. `;
+      if (recTitleEl) recTitleEl.textContent = `Form (${tsb >= 0 ? '+' : ''}${tsb})${ramp !== null ? ' · Ramp ' + (ramp >= 0 ? '+' : '') + ramp + '/wk' : ''}`;
+      let rampNote = '';
+      if (ramp !== null) {
+        const rSign = `${ramp >= 0 ? '+' : ''}${ramp}`;
+        if (ramp > 7) rampNote = ` Ramp Rate is <span class="font-mono-num ed-ink">${rSign}/wk</span> (aggressive spike above +7/wk—watch fatigue closely).`;
+        else if (ramp >= 3) rampNote = ` Ramp Rate is <span class="font-mono-num ed-ink">${rSign}/wk</span> (progressive build inside the +3 to +5/wk sweet spot).`;
+        else if (ramp >= 0) rampNote = ` Ramp Rate is <span class="font-mono-num ed-ink">${rSign}/wk</span> (steady maintenance pace).`;
+        else rampNote = ` Ramp Rate is <span class="font-mono-num ed-ink">${rSign}/wk</span> (controlled taper/absorption phase, leaving plenty of headroom to build safely).`;
+      }
+      let recHtml = `${formZone} with CTL <span class="font-mono-num ed-ink">${latestW.ctl}</span>, ATL <span class="font-mono-num ed-ink">${latestW.atl}</span>, and 7d HRV averaging <span class="font-mono-num ed-ink">${avgHrv7.toFixed(1)} ms</span>.${rampNote} `;
       if (hr < 17) {
         recHtml += todayRuns.length
           ? `You've already logged today's session—shift focus to hydration, mobility, and protein recovery for the rest of the day.`
@@ -1640,8 +1652,158 @@
           statusEl.classList.remove('hidden');
         }
       });
+
+      // Built-in AI Coach Chat Drawer
+      const coachDrawer = document.getElementById('coach-drawer');
+      const coachMsgs = document.getElementById('coach-messages');
+      const coachInput = document.getElementById('coach-input');
+      const coachKeyEl = document.getElementById('coach-api-key');
+
+      try {
+        const savedKey = localStorage.getItem('stride_gemini_key') || '';
+        if (savedKey) coachKeyEl.value = savedKey;
+      } catch (_) {}
+      coachKeyEl.addEventListener('change', () => {
+        try { localStorage.setItem('stride_gemini_key', coachKeyEl.value.trim()); } catch (_) {}
+      });
+
+      function appendCoachMsg(role, text) {
+        const wrap = document.createElement('div');
+        wrap.className = role === 'user'
+          ? 'ml-8 p-3 border ed-rule ed-surface text-xs ed-ink'
+          : 'mr-4 border-l-2 border-[#79BCE0] pl-3 py-0.5 text-sm leading-relaxed ed-muted';
+        wrap.innerHTML = `<div class="font-mono-num text-[10px] uppercase tracking-wider mb-1 ${role === 'user' ? 'ed-muted' : 'ed-accent'}">${role === 'user' ? 'You' : 'STRIDE Coach'}</div><div class="whitespace-pre-line">${text.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</div>`;
+        coachMsgs.appendChild(wrap);
+        coachMsgs.scrollTop = coachMsgs.scrollHeight;
+      }
+
+      function buildLocalCoachReply(qRaw) {
+        const q = qRaw.toLowerCase();
+        const w = STATE.wellness || [];
+        const latest = w[w.length - 1] || {};
+        const wkKm = (STATE.dailyWeek || []).reduce((a, b) => a + (b.km || 0), 0);
+        const r0 = (STATE.runs || [])[0];
+        const avgHrv = w.slice(-7).reduce((a, b) => a + (b.hrv || 0), 0) / Math.max(1, w.slice(-7).length);
+        const ramp = latest.ramp != null ? latest.ramp : 0;
+
+        if (/ramp|form|tsb|ctl|atl|load|fatigue/.test(q)) {
+          return `Form (TSB) is ${latest.tsb >= 0 ? '+' : ''}${latest.tsb} (CTL ${latest.ctl}, ATL ${latest.atl}), and Ramp Rate is ${ramp >= 0 ? '+' : ''}${ramp} CTL/wk.\n\n` +
+            (ramp < 0 ? 'You are in a controlled absorption/taper phase—fatigue is clearing faster than fitness, giving you safe room to build volume.' :
+             ramp <= 5 ? 'You are building fitness steadily inside the optimal 0 to +5 CTL/wk zone.' :
+             'Your ramp rate is aggressive (> +5/wk)—keep easy days truly easy to avoid overreaching.');
+        }
+        if (/today|rest|workout|run\?|should i/.test(q)) {
+          const slH = Math.floor(latest.sleep || 0), slM = Math.round(((latest.sleep || 0) - slH) * 60);
+          return `Readiness snapshot: HRV ${latest.hrv} ms (7d avg ${avgHrv.toFixed(1)} ms), RHR ${latest.rhr} bpm, Sleep ${slH}h ${String(slM).padStart(2, '0')}m (Score ${latest.score}), TSB ${latest.tsb >= 0 ? '+' : ''}${latest.tsb}.\n\n` +
+            (latest.tsb < -8 || (latest.sleep || 0) < 6 ? 'Recommendation: Favor a rest day or short Z1/Z2 shakeout today, and prioritize 7.5+ hours of sleep tonight.' :
+             'Recommendation: Readiness is solid for a controlled Z2/low-Z3 aerobic run—keep intensity in check to protect your weekend long run.');
+        }
+        if (/last|latest|recent|yesterday/.test(q) && r0) {
+          return `Latest run (${fmtFullDate(r0.date)}): ${r0.name} — ${r0.dist.toFixed(2)} km at ${r0.pace}, Avg HR ${r0.hr} bpm${r0.maxHr ? ' (Max ' + r0.maxHr + ')' : ''}, Load ${r0.load}, Efficiency ${r0.eff.toFixed(2)}.`;
+        }
+        if (/predict|race|5k|10k|half|marathon|pb|best/.test(q)) {
+          const pbs = (STATE.pbs || []).filter(p => p.time && p.time !== '—').slice(0, 5).map(p => `${p.label}: ${p.time} (${p.pace})`).join('\n');
+          return `Current Personal Bests:\n${pbs}\n\nRiegel race projection from your 5K (24:46): 10K ~51:38 (5:10/km) · Half Marathon ~1:53:56 (5:24/km) · Marathon ~3:57:32 (5:38/km).`;
+        }
+        if (/sleep|hrv|rhr|recover/.test(q)) {
+          const slH = Math.floor(latest.sleep || 0), slM = Math.round(((latest.sleep || 0) - slH) * 60);
+          return `Recovery snapshot (${latest.date}): HRV ${latest.hrv} ms (7d avg ${avgHrv.toFixed(1)} ms), RHR ${latest.rhr} bpm, Sleep ${slH}h ${String(slM).padStart(2, '0')}m (Score ${latest.score}). Aim for 7.5+ hours tonight if sleep dipped below 7h.`;
+        }
+        return `This week: ${wkKm.toFixed(2)} / ${STATE.weeklyGoal} km (${Math.round((wkKm / STATE.weeklyGoal) * 100)}%). HRV ${latest.hrv} ms · RHR ${latest.rhr} bpm · TSB ${latest.tsb >= 0 ? '+' : ''}${latest.tsb} · Ramp ${ramp >= 0 ? '+' : ''}${ramp}/wk.\n\nAsk me about running today, your ramp rate & form, your last run, sleep recovery, or race predictions.`;
+      }
+
+      async function handleCoachAsk(question) {
+        const q = question.trim();
+        if (!q) return;
+        appendCoachMsg('user', q);
+        const apiKey = coachKeyEl.value.trim();
+        if (!apiKey) {
+          appendCoachMsg('coach', buildLocalCoachReply(q));
+          return;
+        }
+        appendCoachMsg('coach', 'Thinking with live training data...');
+        const placeholder = coachMsgs.lastElementChild.querySelector('div:last-child');
+        try {
+          const ctx = {
+            weeklyGoalKm: STATE.weeklyGoal,
+            dailyWeek: STATE.dailyWeek,
+            latestWellness: (STATE.wellness || []).slice(-7),
+            recentRuns: (STATE.runs || []).slice(0, 5),
+            pbs: (STATE.pbs || []).filter(p => p.time !== '—')
+          };
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: `You are STRIDE, a concise, data-driven running coach. Ground every number strictly in this athlete JSON:
+${JSON.stringify(ctx)}
+
+Athlete question: ${q}` }] }]
+            })
+          });
+          const data = await res.json();
+          const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          placeholder.textContent = txt || buildLocalCoachReply(q);
+        } catch (_) {
+          placeholder.textContent = buildLocalCoachReply(q);
+        }
+      }
+
+      const openCoach = () => {
+        coachDrawer.classList.remove('hidden');
+        if (!coachMsgs.children.length) {
+          appendCoachMsg('coach', 'Ready. I am connected to your live Running AI metrics—ask about today\'s readiness, ramp rate, mileage, last run, or race predictions.');
+        }
+        coachInput.focus();
+      };
+      document.getElementById('btn-open-coach').addEventListener('click', openCoach);
+      document.getElementById('btn-close-coach').addEventListener('click', () => coachDrawer.classList.add('hidden'));
+      coachDrawer.addEventListener('click', e => { if (e.target === coachDrawer) coachDrawer.classList.add('hidden'); });
+      document.getElementById('coach-form').addEventListener('submit', e => {
+        e.preventDefault();
+        const v = coachInput.value;
+        coachInput.value = '';
+        handleCoachAsk(v);
+      });
+      document.querySelectorAll('button[data-coach-q]').forEach(b => {
+        b.addEventListener('click', () => handleCoachAsk(b.dataset.coachQ));
+      });
     });
   </script>
+
+
+  <!-- BUILT-IN AI COACH CHAT DRAWER -->
+  <div id="coach-drawer" class="hidden fixed inset-0 z-50 bg-[#101D2B]/70 backdrop-blur-sm flex justify-end">
+    <div class="w-full max-w-md h-full ed-surface border-l ed-rule flex flex-col" style="background-color: var(--bg);">
+      <div class="px-5 py-4 border-b ed-rule flex items-center justify-between gap-3">
+        <div>
+          <div class="font-mono-num text-[10px] uppercase tracking-[0.18em] ed-accent">STRIDE // AI Coach</div>
+          <h3 class="text-base font-bold mt-0.5">Live Data Assistant</h3>
+        </div>
+        <button type="button" id="btn-close-coach" class="px-2 py-1 border ed-rule font-mono-num text-xs ed-muted ed-hover-ink">ESC</button>
+      </div>
+
+      <div class="px-5 py-2.5 border-b ed-rule flex flex-wrap gap-1.5">
+        <button type="button" data-coach-q="Should I run today or rest?" class="px-2 py-1 border ed-rule font-mono-num text-[10px] uppercase ed-muted ed-hover-ink">Run today?</button>
+        <button type="button" data-coach-q="How is my ramp rate and form?" class="px-2 py-1 border ed-rule font-mono-num text-[10px] uppercase ed-muted ed-hover-ink">Ramp &amp; Form</button>
+        <button type="button" data-coach-q="Analyze my last run" class="px-2 py-1 border ed-rule font-mono-num text-[10px] uppercase ed-muted ed-hover-ink">Last run</button>
+        <button type="button" data-coach-q="What are my race predictions?" class="px-2 py-1 border ed-rule font-mono-num text-[10px] uppercase ed-muted ed-hover-ink">Predictions</button>
+      </div>
+
+      <div id="coach-messages" class="flex-1 overflow-y-auto px-5 py-4 space-y-4 text-sm"></div>
+
+      <div class="px-5 py-3 border-t ed-rule space-y-2.5">
+        <details class="text-xs ed-muted">
+          <summary class="cursor-pointer font-mono-num text-[10px] uppercase tracking-wider ed-muted ed-hover-ink">Optional: Gemini API Key (Local Only)</summary>
+          <input id="coach-api-key" type="password" placeholder="Paste Gemini API key for full LLM mode..." class="mt-2 w-full px-2.5 py-1.5 text-xs border ed-rule bg-transparent ed-ink focus:outline-none">
+        </details>
+        <form id="coach-form" class="flex gap-2">
+          <input id="coach-input" type="text" placeholder="Ask about your HRV, ramp, mileage, PBs..." class="flex-1 px-3 py-2 text-sm border ed-rule bg-transparent ed-ink focus:outline-none focus:border-[#79BCE0]">
+          <button type="submit" class="px-4 py-2 ed-seg-active font-mono-num text-xs uppercase tracking-wider">Send</button>
+        </form>
+      </div>
+    </div>
+  </div>
 
   <!-- Compact Mobile Bottom Navigation -->
   <nav id="mobile-nav" class="md:hidden fixed bottom-0 inset-x-0 z-40 ed-mobile-nav border-t grid grid-cols-4 font-mono-num text-[10px] uppercase tracking-wider">
