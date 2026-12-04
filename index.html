@@ -1878,7 +1878,9 @@
               const coachUrl = `${syncUrl}?coach=${encodeURIComponent(q)}&ctx=${encodeURIComponent(JSON.stringify(ctx))}&hist=${encodeURIComponent(JSON.stringify(hist.map(h => ({ role: h.role, text: h.text }))))}`;
               res = await fetch(coachUrl);
             }
-            const data = await res.json();
+            const raw = await res.text();
+            let data = null;
+            try { data = JSON.parse(raw); } catch (_) {}
             if (data && data.reply) {
               saveTurn(data.reply);
               placeholder.textContent = data.reply;
@@ -1888,9 +1890,13 @@
               placeholder.textContent = `Gemini error: ${data.error}`;
               return;
             }
-          } catch (_) {
             if (atts.length && !apiKey) {
-              placeholder.textContent = 'Attachment upload needs doPost(e) added to your Google Apps Script (or a local Gemini API key).';
+              placeholder.textContent = `Server returned no reply (${raw.slice(0, 180)}). Make sure doPost(e) is saved and deployed as a New version.`;
+              return;
+            }
+          } catch (err) {
+            if (atts.length && !apiKey) {
+              placeholder.textContent = `Attachment request failed (${err && err.message ? err.message : 'network error'}). Make sure doPost(e) is deployed as a New version.`;
               return;
             }
           }
