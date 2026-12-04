@@ -70,6 +70,7 @@
     #weekly-goal-input { color: var(--ink) !important; }
     #seiler-strip { background-color: transparent !important; border-color: var(--border) !important; }
     body { overscroll-behavior-y: contain; }
+    .tab-pane-inactive { height: 0 !important; overflow: hidden !important; opacity: 0 !important; pointer-events: none !important; margin-top: 0 !important; }
   </style>
 </head>
 <body class="min-h-screen pb-20 md:pb-8 transition-colors duration-200">
@@ -108,8 +109,10 @@
       </div>
     </header>
 
+    <div id="tab-viewport" class="overflow-x-hidden">
+      <div id="tab-track" class="flex items-start w-full will-change-transform" style="transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);">
     <!-- OVERVIEW VIEW -->
-    <main id="view-overview" class="mt-7 space-y-12">
+    <main id="view-overview" class="w-full shrink-0 mt-7 space-y-12">
       <!-- INTRODUCTION & HERO SECTION -->
       <section class="pb-8 border-b ed-rule">
         <div class="flex flex-wrap items-baseline justify-between gap-2 mb-6">
@@ -327,7 +330,7 @@
     </main>
 
     <!-- RUN LOG VIEW -->
-    <section id="view-runs" class="hidden mt-8 space-y-6">
+    <section id="view-runs" class="w-full shrink-0 tab-pane-inactive mt-8 space-y-6">
       <div class="py-2">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
           <div>
@@ -393,7 +396,7 @@
     </section>
 
     <!-- ATHLETE PROFILE VIEW -->
-    <section id="view-athlete" class="hidden mt-8 space-y-10">
+    <section id="view-athlete" class="w-full shrink-0 tab-pane-inactive mt-8 space-y-10">
       <!-- Race Countdown & Profile Hero -->
       <div class="pb-7 border-b ed-rule flex flex-col lg:flex-row lg:items-end justify-between gap-6">
         <div>
@@ -537,6 +540,8 @@
         </div>
       </div>
     </section>
+      </div>
+    </div>
   </div>
 
   <!-- RUN DETAIL MODAL -->
@@ -1873,20 +1878,26 @@
       const viewAthlete = document.getElementById('view-athlete');
 
       const TAB_ORDER = ['overview', 'runs', 'perf', 'athlete'];
+      const tabTrack = document.getElementById('tab-track');
       STATE.activeView = 'overview';
+      let slideTimer = null;
 
-      function setView(view) {
+      function setView(view, opts = {}) {
         if (!TAB_ORDER.includes(view)) return;
+        const prevView = STATE.activeView;
         STATE.activeView = view;
+        const idx = TAB_ORDER.indexOf(view);
         const views = {
           overview: [viewOverview, tabOverview],
           runs: [viewRuns, tabRuns],
           perf: [viewPerf, tabPerf],
           athlete: [viewAthlete, tabAthlete]
         };
+        if (slideTimer) { clearTimeout(slideTimer); slideTimer = null; }
         Object.entries(views).forEach(([k, [vEl, tEl]]) => {
           const active = k === view;
-          vEl.classList.toggle('hidden', !active);
+          const keepForSlide = !opts.instant && k === prevView && prevView !== view;
+          vEl.classList.toggle('tab-pane-inactive', !active && !keepForSlide);
           tEl.classList.toggle('ed-tab-active', active);
           tEl.classList.toggle('ed-muted', !active);
         });
@@ -1898,6 +1909,15 @@
         });
         if (view === 'perf') renderPerformance();
         if (view === 'athlete') renderAthlete();
+        tabTrack.style.transition = opts.instant ? 'none' : 'transform 280ms cubic-bezier(0.22, 1, 0.36, 1)';
+        tabTrack.style.transform = `translate3d(-${idx * 100}%, 0, 0)`;
+        if (prevView !== view) {
+          slideTimer = setTimeout(() => {
+            Object.entries(views).forEach(([k, [vEl]]) => {
+              vEl.classList.toggle('tab-pane-inactive', k !== STATE.activeView);
+            });
+          }, 290);
+        }
       }
 
       tabOverview.addEventListener('click', () => setView('overview'));
@@ -1908,9 +1928,10 @@
         btn.addEventListener('click', () => setView(btn.dataset.mnav));
       });
 
-      // Horizontal swipe navigation across tabs on mobile
+      // Interactive live-tracking iOS-style swipe across tabs
       (() => {
-        let sx = 0, sy = 0, st = 0, armed = false;
+        const paneEls = { overview: viewOverview, runs: viewRuns, perf: viewPerf, athlete: viewAthlete };
+        let sx = 0, sy = 0, st = 0, armed = false, dragging = false, lastDx = 0, peekIdx = -1;
         const isBlockedTarget = el => {
           if (!el) return false;
           if (el.closest('canvas, input, textarea, select')) return true;
@@ -1923,25 +1944,67 @@
         };
         document.addEventListener('touchstart', e => {
           if (e.touches.length !== 1 || isBlockedTarget(e.target)) { armed = false; return; }
-          armed = true;
+          armed = true; dragging = false; lastDx = 0; peekIdx = -1;
           sx = e.touches[0].clientX;
           sy = e.touches[0].clientY;
           st = Date.now();
         }, { passive: true });
-        document.addEventListener('touchend', e => {
-          if (!armed || !e.changedTouches || !e.changedTouches.length) return;
-          armed = false;
-          const dx = e.changedTouches[0].clientX - sx;
-          const dy = e.changedTouches[0].clientY - sy;
-          const dt = Date.now() - st;
-          if (dt > 600 || Math.abs(dx) < 60 || Math.abs(dy) > 55 || Math.abs(dx) < Math.abs(dy) * 1.6) return;
+        document.addEventListener('touchmove', e => {
+          if (!armed || e.touches.length !== 1) return;
+          const dx = e.touches[0].clientX - sx;
+          const dy = e.touches[0].clientY - sy;
+          if (!dragging) {
+            if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.25) {
+              dragging = true;
+              if (slideTimer) { clearTimeout(slideTimer); slideTimer = null; }
+            } else if (Math.abs(dy) > 12) {
+              armed = false; return;
+            } else {
+              return;
+            }
+          }
           const idx = TAB_ORDER.indexOf(STATE.activeView);
-          const nextIdx = dx < 0 ? idx + 1 : idx - 1;
-          if (nextIdx >= 0 && nextIdx < TAB_ORDER.length) {
+          const dir = dx < 0 ? 1 : -1;
+          const candIdx = idx + dir;
+          let effDx = dx;
+          if (candIdx < 0 || candIdx >= TAB_ORDER.length) {
+            effDx = dx * 0.22; // iOS edge rubber-band
+          } else if (peekIdx !== candIdx) {
+            peekIdx = candIdx;
+            const pKey = TAB_ORDER[peekIdx];
+            paneEls[pKey].classList.remove('tab-pane-inactive');
+            if (pKey === 'perf') renderPerformance();
+            if (pKey === 'athlete') renderAthlete();
+          }
+          lastDx = dx;
+          tabTrack.style.transition = 'none';
+          tabTrack.style.transform = `translate3d(calc(-${idx * 100}% + ${effDx}px), 0, 0)`;
+        }, { passive: true });
+        const finishDrag = () => {
+          if (!dragging) { armed = false; return; }
+          armed = false; dragging = false;
+          const idx = TAB_ORDER.indexOf(STATE.activeView);
+          const dt = Math.max(1, Date.now() - st);
+          const vel = Math.abs(lastDx) / dt;
+          const threshold = Math.min(110, window.innerWidth * 0.22);
+          const shouldSwitch = Math.abs(lastDx) > threshold || (Math.abs(lastDx) > 40 && vel > 0.35);
+          const nextIdx = shouldSwitch ? (lastDx < 0 ? idx + 1 : idx - 1) : idx;
+          if (nextIdx >= 0 && nextIdx < TAB_ORDER.length && nextIdx !== idx) {
             setView(TAB_ORDER[nextIdx]);
             if (window.scrollY > 80) window.scrollTo({ top: 0, behavior: 'smooth' });
+          } else {
+            tabTrack.style.transition = 'transform 260ms cubic-bezier(0.22, 1, 0.36, 1)';
+            tabTrack.style.transform = `translate3d(-${idx * 100}%, 0, 0)`;
+            if (peekIdx >= 0 && peekIdx !== idx) {
+              const hideKey = TAB_ORDER[peekIdx];
+              slideTimer = setTimeout(() => {
+                if (STATE.activeView !== hideKey) paneEls[hideKey].classList.add('tab-pane-inactive');
+              }, 270);
+            }
           }
-        }, { passive: true });
+        };
+        document.addEventListener('touchend', finishDrag, { passive: true });
+        document.addEventListener('touchcancel', finishDrag, { passive: true });
       })();
       try {
         const savedFilter = JSON.parse(localStorage.getItem('running_pb_filter') || '[]');
