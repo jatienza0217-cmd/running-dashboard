@@ -1675,12 +1675,21 @@
         try { localStorage.setItem('stride_gemini_key', coachKeyEl.value.trim()); } catch (_) {}
       });
 
-      function appendCoachMsg(role, text) {
+      function appendCoachMsg(role, text, atts = []) {
         const wrap = document.createElement('div');
         wrap.className = role === 'user'
           ? 'ml-8 p-3 border ed-rule ed-surface text-xs ed-ink'
           : 'mr-4 border-l-2 border-[#79BCE0] pl-3 py-0.5 text-sm leading-relaxed ed-muted';
-        wrap.innerHTML = `<div class="font-mono-num text-[10px] uppercase tracking-wider mb-1 ${role === 'user' ? 'ed-muted' : 'ed-accent'}">${role === 'user' ? 'You' : 'STRIDE Coach'}</div><div class="whitespace-pre-line">${text.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</div>`;
+        const esc = s => String(s).replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        let attHtml = '';
+        if (atts && atts.length) {
+          attHtml = '<div class="flex flex-wrap gap-1.5 mb-2">' + atts.map(a =>
+            a.kind === 'image' && a.previewUrl
+              ? `<img src="${a.previewUrl}" alt="${esc(a.name)}" class="max-h-28 max-w-[160px] object-cover border ed-rule">`
+              : `<span class="px-2 py-0.5 border ed-rule font-mono-num text-[10px] ed-muted">${esc(a.name)}</span>`
+          ).join('') + '</div>';
+        }
+        wrap.innerHTML = `<div class="font-mono-num text-[10px] uppercase tracking-wider mb-1 ${role === 'user' ? 'ed-muted' : 'ed-accent'}">${role === 'user' ? 'You' : 'STRIDE Coach'}</div>${attHtml}<div class="whitespace-pre-line">${esc(text)}</div>`;
         coachMsgs.appendChild(wrap);
         coachMsgs.scrollTop = coachMsgs.scrollHeight;
       }
@@ -1721,10 +1730,103 @@
       }
 
       const coachHistory = [];
+      let pendingAttachments = [];
+      const coachFileEl = document.getElementById('coach-file');
+      const coachAttWrap = document.getElementById('coach-attachments');
+
+      function renderPendingAttachments() {
+        if (!pendingAttachments.length) {
+          coachAttWrap.classList.add('hidden');
+          coachAttWrap.innerHTML = '';
+          return;
+        }
+        coachAttWrap.classList.remove('hidden');
+        const esc = s => String(s).replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        coachAttWrap.innerHTML = pendingAttachments.map((a, idx) => `
+          <div class="relative flex items-center gap-1.5 px-2 py-1 border ed-rule ed-surface text-[11px] ed-ink">
+            ${a.kind === 'image' && a.previewUrl ? `<img src="${a.previewUrl}" class="w-7 h-7 object-cover border ed-rule">` : ''}
+            <span class="max-w-[130px] truncate font-mono-num">${esc(a.name)}</span>
+            <button type="button" data-rm-att="${idx}" class="ml-1 ed-muted ed-hover-ink font-mono-num" aria-label="Remove">&times;</button>
+          </div>
+        `).join('');
+        coachAttWrap.querySelectorAll('button[data-rm-att]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            pendingAttachments.splice(Number(btn.dataset.rmAtt), 1);
+            renderPendingAttachments();
+          });
+        });
+      }
+
+      function compressImageFile(file) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onerror = reject;
+          reader.onload = () => {
+            const img = new Image();
+            img.onerror = () => {
+              const raw = String(reader.result || '');
+              resolve({ mimeType: file.type || 'image/jpeg', data: raw.split(',')[1] || '', previewUrl: raw });
+            };
+            img.onload = () => {
+              const maxDim = 1280;
+              let w = img.width, h = img.height;
+              if (w > maxDim || h > maxDim) {
+                if (w >= h) { h = Math.round(h * maxDim / w); w = maxDim; }
+                else { w = Math.round(w * maxDim / h); h = maxDim; }
+              }
+              const canvas = document.createElement('canvas');
+              canvas.width = w; canvas.height = h;
+              canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+              const outUrl = canvas.toDataURL('image/jpeg', 0.82);
+              resolve({ mimeType: 'image/jpeg', data: outUrl.split(',')[1] || '', previewUrl: outUrl });
+            };
+            img.src = reader.result;
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      async function addCoachFiles(fileList) {
+        for (const file of Array.from(fileList || [])) {
+          if (pendingAttachments.length >= 4) break;
+          if (file.type.startsWith('image/')) {
+            const c = await compressImageFile(file);
+            pendingAttachments.push({ name: file.name || 'image.jpg', kind: 'image', mimeType: c.mimeType, data: c.data, previewUrl: c.previewUrl });
+          } else if (file.type === 'application/pdf' || /\.pdf$/i.test(file.name)) {
+            if (file.size > 6 * 1024 * 1024) { alert(`${file.name} is over 6 MB.`); continue; }
+            const dataUrl = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(file); });
+            pendingAttachments.push({ name: file.name, kind: 'pdf', mimeType: 'application/pdf', data: String(dataUrl).split(',')[1] || '' });
+          } else {
+            const txt = await file.text();
+            pendingAttachments.push({ name: file.name, kind: 'text', mimeType: file.type || 'text/plain', data: txt.slice(0, 120000) });
+          }
+        }
+        renderPendingAttachments();
+      }
+
+      document.getElementById('coach-attach-btn').addEventListener('click', () => coachFileEl.click());
+      coachFileEl.addEventListener('change', async () => {
+        if (coachFileEl.files && coachFileEl.files.length) await addCoachFiles(coachFileEl.files);
+        coachFileEl.value = '';
+      });
+      coachInput.addEventListener('paste', async e => {
+        const items = e.clipboardData && e.clipboardData.items ? Array.from(e.clipboardData.items) : [];
+        const imgs = items.filter(it => it.type && it.type.startsWith('image/')).map(it => it.getAsFile()).filter(Boolean);
+        if (imgs.length) {
+          e.preventDefault();
+          await addCoachFiles(imgs);
+        }
+      });
+
       async function handleCoachAsk(question) {
-        const q = question.trim();
-        if (!q) return;
-        appendCoachMsg('user', q);
+        const qRaw = question.trim();
+        const atts = pendingAttachments.slice();
+        if (!qRaw && !atts.length) return;
+        const q = qRaw || 'Please analyze the attached file(s) in the context of my training.';
+        pendingAttachments = [];
+        renderPendingAttachments();
+
+        appendCoachMsg('user', qRaw || '(Attached file)', atts);
         const ctx = {
           goalKm: STATE.weeklyGoal,
           wkKm: Number(((STATE.dailyWeek || []).reduce((a, b) => a + (b.km || 0), 0)).toFixed(2)),
@@ -1735,17 +1837,32 @@
         const hist = coachHistory.slice(-6);
         const syncUrl = document.getElementById('apps-script-url').value.trim();
         const apiKey = coachKeyEl.value.trim();
+        const histNote = atts.length ? ` [Attached: ${atts.map(a => a.name).join(', ')}]` : '';
 
         appendCoachMsg('coach', 'Thinking...');
         const placeholder = coachMsgs.lastElementChild.querySelector('div:last-child');
 
         if (syncUrl) {
           try {
-            const coachUrl = `${syncUrl}?coach=${encodeURIComponent(q)}&ctx=${encodeURIComponent(JSON.stringify(ctx))}&hist=${encodeURIComponent(JSON.stringify(hist))}`;
-            const res = await fetch(coachUrl);
+            let res;
+            if (atts.length) {
+              res = await fetch(syncUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify({
+                  coach: q,
+                  ctx,
+                  hist,
+                  attachments: atts.map(a => ({ name: a.name, mimeType: a.mimeType, kind: a.kind, data: a.data }))
+                })
+              });
+            } else {
+              const coachUrl = `${syncUrl}?coach=${encodeURIComponent(q)}&ctx=${encodeURIComponent(JSON.stringify(ctx))}&hist=${encodeURIComponent(JSON.stringify(hist))}`;
+              res = await fetch(coachUrl);
+            }
             const data = await res.json();
             if (data && data.reply) {
-              coachHistory.push({ role: 'user', text: q }, { role: 'model', text: data.reply });
+              coachHistory.push({ role: 'user', text: q + histNote }, { role: 'model', text: data.reply });
               placeholder.textContent = data.reply;
               return;
             }
@@ -1753,28 +1870,39 @@
               placeholder.textContent = `Gemini error: ${data.error}`;
               return;
             }
-          } catch (_) {}
+          } catch (_) {
+            if (atts.length && !apiKey) {
+              placeholder.textContent = 'Attachment upload needs doPost(e) added to your Google Apps Script (or a local Gemini API key).';
+              return;
+            }
+          }
         }
 
         if (apiKey) {
           try {
+            const userParts = [{ text: `Context: ${JSON.stringify(ctx)}
+Question: ${q}` }];
+            for (const a of atts) {
+              if (a.kind === 'text') userParts.push({ text: `[Attached file: ${a.name}]
+${a.data}` });
+              else userParts.push({ inlineData: { mimeType: a.mimeType, data: a.data } });
+            }
             const contents = [
               ...hist.map(h => ({ role: h.role, parts: [{ text: h.text }] })),
-              { role: 'user', parts: [{ text: `Context: ${JSON.stringify(ctx)}
-Question: ${q}` }] }
+              { role: 'user', parts: userParts }
             ];
             const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`, {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({
-                systemInstruction: { parts: [{ text: 'You are STRIDE, a smart, conversational running coach. Answer naturally like Gemini, grounding any numbers in the athlete context.' }] },
+                systemInstruction: { parts: [{ text: 'You are STRIDE, a smart, conversational running coach. Answer naturally like Gemini, grounding any numbers in the athlete context and any attached images or files.' }] },
                 contents
               })
             });
             const data = await res.json();
             const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text;
             if (txt) {
-              coachHistory.push({ role: 'user', text: q }, { role: 'model', text: txt });
+              coachHistory.push({ role: 'user', text: q + histNote }, { role: 'model', text: txt });
               placeholder.textContent = txt;
               return;
             }
@@ -1836,9 +1964,14 @@ Question: ${q}` }] }
           <summary class="cursor-pointer font-mono-num text-[10px] uppercase tracking-wider ed-muted ed-hover-ink">Optional: Gemini API Key (Local Only)</summary>
           <input id="coach-api-key" type="password" placeholder="Paste Gemini API key for full LLM mode..." class="mt-2 w-full px-2.5 py-1.5 text-xs border ed-rule bg-transparent ed-ink focus:outline-none">
         </details>
-        <form id="coach-form" class="flex gap-2">
-          <input id="coach-input" type="text" placeholder="Ask about your HRV, ramp, mileage, PBs..." class="flex-1 px-3 py-2 text-sm border ed-rule bg-transparent ed-ink focus:outline-none focus:border-[#79BCE0]">
-          <button type="submit" class="px-4 py-2 ed-seg-active font-mono-num text-xs uppercase tracking-wider">Send</button>
+        <div id="coach-attachments" class="hidden flex flex-wrap gap-2"></div>
+        <form id="coach-form" class="flex gap-2 items-center">
+          <input id="coach-file" type="file" accept="image/*,.pdf,.csv,.txt,.json,.md,.tsv,.gpx,.tcx" multiple class="hidden">
+          <button type="button" id="coach-attach-btn" title="Attach photo or file" aria-label="Attach photo or file" class="p-2.5 border ed-rule ed-muted ed-hover-ink shrink-0">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+          </button>
+          <input id="coach-input" type="text" placeholder="Ask or attach a photo / file..." class="flex-1 min-w-0 px-3 py-2 text-sm border ed-rule bg-transparent ed-ink focus:outline-none focus:border-[#79BCE0]">
+          <button type="submit" class="px-4 py-2 ed-seg-active font-mono-num text-xs uppercase tracking-wider shrink-0">Send</button>
         </form>
       </div>
     </div>
