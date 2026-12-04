@@ -1425,6 +1425,14 @@
       if (payload.athleteStats) {
         STATE.athleteStats = payload.athleteStats;
       }
+      if (payload.cloudProfile) {
+        if (payload.cloudProfile.profile) {
+          try { localStorage.setItem('stride_athlete_profile_v1', JSON.stringify({ ...DEFAULT_PROFILE, ...payload.cloudProfile.profile })); } catch (_) {}
+        }
+        if (payload.cloudProfile.garminPreds) {
+          try { localStorage.setItem('stride_garmin_preds_v1', JSON.stringify({ ...DEFAULT_GARMIN_PREDS, ...payload.cloudProfile.garminPreds })); } catch (_) {}
+        }
+      }
       const ts = opts.cachedAt ? new Date(opts.cachedAt) : new Date();
       const tStr = ts.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
       document.getElementById('sync-subtitle').textContent = opts.cachedAt
@@ -1715,6 +1723,19 @@
           return saved ? { ...DEFAULT_GARMIN_PREDS, ...saved } : { ...DEFAULT_GARMIN_PREDS };
         } catch (_) { return { ...DEFAULT_GARMIN_PREDS }; }
       }
+      function pushProfileToCloud(profileObj, predsObj) {
+        const u = document.getElementById('apps-script-url') && document.getElementById('apps-script-url').value.trim();
+        if (!u) return;
+        fetch(u, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'saveProfile',
+            profile: profileObj || getAthleteProfile(),
+            garminPreds: predsObj || getGarminPreds()
+          })
+        }).catch(() => {});
+      }
       function saveGarminPreds(patch) {
         const cur = getGarminPreds();
         const next = { ...cur };
@@ -1722,6 +1743,7 @@
           if (patch && patch[k] && String(patch[k]).trim()) next[k] = String(patch[k]).trim();
         });
         try { localStorage.setItem('stride_garmin_preds_v1', JSON.stringify(next)); } catch (_) {}
+        pushProfileToCloud(getAthleteProfile(), next);
         return next;
       }
       let selectedPredDist = null;
@@ -1835,6 +1857,7 @@
           'FM': document.getElementById('inp-pred-fm').value.trim()
         };
         try { localStorage.setItem('stride_garmin_preds_v1', JSON.stringify(nextPreds)); } catch (_) {}
+        pushProfileToCloud(next, nextPreds);
         selectedPredDist = next.aDist;
         athEditor.classList.add('hidden');
         renderAthlete();
@@ -1849,7 +1872,12 @@
       const viewPerf = document.getElementById('view-perf');
       const viewAthlete = document.getElementById('view-athlete');
 
+      const TAB_ORDER = ['overview', 'runs', 'perf', 'athlete'];
+      STATE.activeView = 'overview';
+
       function setView(view) {
+        if (!TAB_ORDER.includes(view)) return;
+        STATE.activeView = view;
         const views = {
           overview: [viewOverview, tabOverview],
           runs: [viewRuns, tabRuns],
@@ -1862,6 +1890,12 @@
           tEl.classList.toggle('ed-tab-active', active);
           tEl.classList.toggle('ed-muted', !active);
         });
+        document.querySelectorAll('#mobile-nav button[data-mnav]').forEach(b => {
+          const on = b.dataset.mnav === view;
+          b.classList.toggle('ed-accent', on);
+          b.classList.toggle('font-semibold', on);
+          b.classList.toggle('ed-muted', !on);
+        });
         if (view === 'perf') renderPerformance();
         if (view === 'athlete') renderAthlete();
       }
@@ -1871,17 +1905,44 @@
       tabPerf.addEventListener('click', () => setView('perf'));
       tabAthlete.addEventListener('click', () => setView('athlete'));
       document.querySelectorAll('#mobile-nav button[data-mnav]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const t = btn.dataset.mnav;
-          setView(t);
-          document.querySelectorAll('#mobile-nav button[data-mnav]').forEach(b => {
-            const on = b.dataset.mnav === t;
-            b.classList.toggle('ed-accent', on);
-            b.classList.toggle('font-semibold', on);
-            b.classList.toggle('ed-muted', !on);
-          });
-        });
+        btn.addEventListener('click', () => setView(btn.dataset.mnav));
       });
+
+      // Horizontal swipe navigation across tabs on mobile
+      (() => {
+        let sx = 0, sy = 0, st = 0, armed = false;
+        const isBlockedTarget = el => {
+          if (!el) return false;
+          if (el.closest('canvas, input, textarea, select')) return true;
+          const scroller = el.closest('.overflow-x-auto');
+          if (scroller && scroller.scrollWidth > scroller.clientWidth + 4) return true;
+          return ['coach-drawer', 'run-modal', 'import-modal'].some(id => {
+            const m = document.getElementById(id);
+            return m && !m.classList.contains('hidden');
+          });
+        };
+        document.addEventListener('touchstart', e => {
+          if (e.touches.length !== 1 || isBlockedTarget(e.target)) { armed = false; return; }
+          armed = true;
+          sx = e.touches[0].clientX;
+          sy = e.touches[0].clientY;
+          st = Date.now();
+        }, { passive: true });
+        document.addEventListener('touchend', e => {
+          if (!armed || !e.changedTouches || !e.changedTouches.length) return;
+          armed = false;
+          const dx = e.changedTouches[0].clientX - sx;
+          const dy = e.changedTouches[0].clientY - sy;
+          const dt = Date.now() - st;
+          if (dt > 600 || Math.abs(dx) < 60 || Math.abs(dy) > 55 || Math.abs(dx) < Math.abs(dy) * 1.6) return;
+          const idx = TAB_ORDER.indexOf(STATE.activeView);
+          const nextIdx = dx < 0 ? idx + 1 : idx - 1;
+          if (nextIdx >= 0 && nextIdx < TAB_ORDER.length) {
+            setView(TAB_ORDER[nextIdx]);
+            if (window.scrollY > 80) window.scrollTo({ top: 0, behavior: 'smooth' });
+          }
+        }, { passive: true });
+      })();
       try {
         const savedFilter = JSON.parse(localStorage.getItem('running_pb_filter') || '[]');
         if (Array.isArray(savedFilter)) STATE.pbFilter = savedFilter;
@@ -2385,6 +2446,8 @@
         coachInput.focus();
       };
       document.getElementById('btn-open-coach').addEventListener('click', openCoach);
+      const fabCoach = document.getElementById('fab-coach');
+      if (fabCoach) fabCoach.addEventListener('click', openCoach);
       document.getElementById('btn-ath-taper').addEventListener('click', () => {
         openCoach();
         handleCoachAsk('Based on my Athlete Profile, Dec 13 Garmin 10K (sub-55), Dec 19/20 Half Marathon, and today\'s readiness, how should I structure this week and my taper?');
@@ -2441,6 +2504,12 @@
       </div>
     </div>
   </div>
+
+  <!-- Floating Ask Coach Button -->
+  <button type="button" id="fab-coach" aria-label="Ask Coach" class="fixed bottom-16 right-4 md:bottom-6 md:right-6 z-40 flex items-center gap-2 px-3.5 py-2.5 border border-[#79BCE0] shadow-lg font-mono-num text-[11px] uppercase tracking-wider font-semibold transition hover:scale-105" style="background-color: var(--accent); color: #101D2B;">
+    <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+    <span>Ask Coach</span>
+  </button>
 
   <!-- Compact Mobile Bottom Navigation -->
   <nav id="mobile-nav" class="md:hidden fixed bottom-0 inset-x-0 z-40 ed-mobile-nav border-t grid grid-cols-4 font-mono-num text-[10px] uppercase tracking-wider">
