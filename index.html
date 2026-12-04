@@ -486,11 +486,100 @@
         <div id="ath-stats-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-x-6 gap-y-5 border-t border-b ed-rule py-5"></div>
       </div>
 
+      <!-- Section 02: Interactive Race Planner -->
+      <div class="pt-2 space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+          <div>
+            <div class="font-mono-num text-[10px] uppercase tracking-[0.18em] ed-accent">Section 02 // Race Planner</div>
+            <h3 class="text-lg font-bold tracking-tight mt-0.5">Course Profile, Splits &amp; Fueling</h3>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <input id="rp-course-file" type="file" accept=".gpx,.tcx,image/*" class="hidden">
+            <button type="button" id="btn-rp-upload" class="px-3 py-1 border ed-rule font-mono-num text-[10px] uppercase tracking-wider ed-muted ed-hover-ink transition">Upload Course</button>
+            <div class="inline-flex border ed-rule" role="group" aria-label="Split View">
+              <button type="button" id="rp-view-phases" class="px-2.5 py-1 text-[10px] font-mono-num uppercase ed-seg-active transition">Phases</button>
+              <button type="button" id="rp-view-km" class="px-2.5 py-1 text-[10px] font-mono-num uppercase ed-muted transition">Every Km</button>
+            </div>
+            <button type="button" id="btn-rp-coach" class="px-3 py-1 border ed-rule font-mono-num text-[10px] uppercase tracking-wider ed-accent ed-hover-ink transition">Ask Coach Review</button>
+          </div>
+        </div>
+
+        <!-- Controls -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 border-t border-b ed-rule py-4">
+          <div>
+            <label for="rp-dist" class="block font-mono-num text-[10px] uppercase tracking-wider ed-muted mb-1">Distance</label>
+            <select id="rp-dist" class="w-full px-2.5 py-1.5 text-xs font-mono-num border ed-rule bg-transparent ed-ink focus:outline-none">
+              <option value="5K">5K (5.0 km)</option>
+              <option value="10K">10K (10.0 km)</option>
+              <option value="HM" selected>Half Marathon (21.1 km)</option>
+              <option value="FM">Marathon (42.2 km)</option>
+            </select>
+          </div>
+          <div>
+            <label for="rp-target" class="block font-mono-num text-[10px] uppercase tracking-wider ed-muted mb-1">Target Finish (h:mm:ss or mm:ss)</label>
+            <input id="rp-target" type="text" value="1:55:00" placeholder="1:55:00" class="w-full px-2.5 py-1.5 text-xs font-mono-num border ed-rule bg-transparent ed-ink focus:outline-none focus:border-[#79BCE0]">
+          </div>
+          <div>
+            <label for="rp-strategy" class="block font-mono-num text-[10px] uppercase tracking-wider ed-muted mb-1">Pacing Strategy</label>
+            <select id="rp-strategy" class="w-full px-2.5 py-1.5 text-xs font-mono-num border ed-rule bg-transparent ed-ink focus:outline-none">
+              <option value="negative">Negative Split (Smart Start)</option>
+              <option value="even">Even Effort (Steady)</option>
+              <option value="conservative">Conservative First Half</option>
+            </select>
+          </div>
+          <div>
+            <label for="rp-splits" class="block font-mono-num text-[10px] uppercase tracking-wider ed-muted mb-1">Phase Splits (km, comma-separated)</label>
+            <input id="rp-splits" type="text" value="5, 5, 5, 4, 2.1" placeholder="e.g. 7, 7, 5, 2.1" class="w-full px-2.5 py-1.5 text-xs font-mono-num border ed-rule bg-transparent ed-ink focus:outline-none focus:border-[#79BCE0]">
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-1">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="font-mono-num text-[10px] uppercase tracking-wider ed-muted">Presets:</span>
+            <div id="rp-presets" class="flex flex-wrap gap-1.5"></div>
+          </div>
+          <div id="rp-course-badge" class="font-mono-num text-[11px] ed-muted">Course: Flat / Default (upload .GPX, .TCX, or map photo)</div>
+        </div>
+
+        <!-- Course Elevation Profile & Map Preview -->
+        <div class="border-t border-b ed-rule py-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-mono-num text-[10px] uppercase tracking-[0.14em] ed-muted">Course Elevation Profile</span>
+            <button type="button" id="btn-rp-clear-course" class="hidden font-mono-num text-[10px] uppercase ed-muted ed-hover-ink">Clear Course</button>
+          </div>
+          <div id="rp-elev-wrap" class="h-36 sm:h-44"><canvas id="chart-rp-elev"></canvas></div>
+          <div id="rp-course-img-wrap" class="hidden pt-2">
+            <img id="rp-course-img" alt="Uploaded course map" class="max-h-56 w-auto border ed-rule object-contain">
+          </div>
+        </div>
+
+        <!-- Summary KPIs -->
+        <div id="rp-summary" class="grid grid-cols-2 sm:grid-cols-4 gap-4 pb-2"></div>
+
+        <!-- Phase Cards Strip -->
+        <div id="rp-phase-cards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+
+        <!-- Split Table -->
+        <div class="overflow-x-auto border-t ed-rule">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b ed-rule font-mono-num text-[10px] uppercase tracking-wider ed-muted">
+                <th class="py-2.5 pr-4">Segment</th>
+                <th class="py-2.5 pr-4">Target Pace</th>
+                <th class="py-2.5 pr-4">Cumulative</th>
+                <th class="py-2.5 pr-4">HR Cap</th>
+                <th class="py-2.5">Execution &amp; Fuel Cue</th>
+              </tr>
+            </thead>
+            <tbody id="rp-tbody" class="divide-y ed-rule text-xs font-mono-num"></tbody>
+          </table>
+        </div>
+      </div>
+
       <!-- Section 02: Validated Heart Rate Zones -->
       <div>
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-4">
           <div>
-            <div class="font-mono-num text-[10px] uppercase tracking-[0.18em] ed-accent">Section 02 // Physiology</div>
+            <div class="font-mono-num text-[10px] uppercase tracking-[0.18em] ed-accent">Section 03 // Physiology</div>
             <h3 class="text-lg font-bold tracking-tight mt-0.5">Validated Heart Rate Zones</h3>
           </div>
           <div class="font-mono-num text-xs ed-muted">COROS Arm Band · Max HR 198 · LTHR 180</div>
@@ -520,7 +609,7 @@
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
         <div class="lg:col-span-7">
           <div class="mb-3">
-            <div class="font-mono-num text-[10px] uppercase tracking-[0.18em] ed-accent">Section 03 // Schedule</div>
+            <div class="font-mono-num text-[10px] uppercase tracking-[0.18em] ed-accent">Section 04 // Schedule</div>
             <h3 class="text-lg font-bold tracking-tight mt-0.5">6-Day Weekly Structure</h3>
           </div>
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 border-t ed-rule pt-4 font-mono-num text-xs">
@@ -534,11 +623,18 @@
             <div class="border-l ed-rule pl-3 py-1"><div class="text-[10px] ed-neutral uppercase">Strength</div><div class="font-semibold ed-ink mt-0.5">1–2x / wk</div></div>
           </div>
         </div>
-        <div class="lg:col-span-5 border-t lg:border-t-0 lg:border-l ed-rule pt-4 lg:pt-0 lg:pl-6">
-          <div class="font-mono-num text-[10px] uppercase tracking-[0.18em] ed-accent mb-2">Coaching Rules</div>
-          <p id="ath-notes-display" class="text-sm leading-relaxed ed-muted"></p>
+        <div class="lg:col-span-5 border-t lg:border-t-0 lg:border-l ed-rule pt-4 lg:pt-0 lg:pl-6 space-y-4">
+          <div>
+            <div class="font-mono-num text-[10px] uppercase tracking-[0.18em] ed-accent mb-2">Coaching Rules</div>
+            <p id="ath-notes-display" class="text-sm leading-relaxed ed-muted"></p>
+          </div>
+          <div class="pt-3 border-t ed-rule">
+            <div class="font-mono-num text-[10px] uppercase tracking-[0.18em] ed-accent mb-2">Coach's Brain (Coach_Log)</div>
+            <div id="ath-brain-list" class="space-y-2 text-xs ed-muted"></div>
+          </div>
         </div>
       </div>
+
     </section>
       </div>
     </div>
@@ -1430,9 +1526,17 @@
       if (payload.athleteStats) {
         STATE.athleteStats = payload.athleteStats;
       }
+      if (Array.isArray(payload.coachNotes)) {
+        STATE.coachNotes = payload.coachNotes;
+      }
       if (payload.cloudProfile) {
         if (payload.cloudProfile.profile) {
-          try { localStorage.setItem('stride_athlete_profile_v1', JSON.stringify(payload.cloudProfile.profile)); } catch (_) {}
+          try {
+            localStorage.setItem('stride_athlete_profile_v1', JSON.stringify(payload.cloudProfile.profile));
+            if (payload.cloudProfile.profile.racePlan) {
+              localStorage.setItem('stride_race_plan_v1', JSON.stringify(payload.cloudProfile.profile.racePlan));
+            }
+          } catch (_) {}
         }
         if (payload.cloudProfile.garminPreds) {
           try { localStorage.setItem('stride_garmin_preds_v1', JSON.stringify(payload.cloudProfile.garminPreds)); } catch (_) {}
@@ -1825,6 +1929,22 @@
             if (el) el.textContent = `${pct}%`;
           });
         }
+        const brainEl = document.getElementById('ath-brain-list');
+        if (brainEl) {
+          const notes = Array.isArray(STATE.coachNotes) && STATE.coachNotes.length ? STATE.coachNotes : [
+            { date: '2026-12-04', cat: 'Race Goal', note: 'A-Race: Taipei HM Dec 20 (Solo Dec 19 fallback). B-Race: Garmin 10K Dec 13 sub-55 pacer.' },
+            { date: '2026-12-04', cat: 'HR & Zones', note: 'COROS arm band validated (150–158 bpm conversational, Z2 cap 161).' },
+            { date: '2026-12-04', cat: 'Recovery', note: 'Sleep 6.90h avg is main limiter; swap Fri Dec 11 to easy + strides.' }
+          ];
+          const esc = s => String(s).replace(/</g, '&lt;').replace(/>/g, '&gt;');
+          brainEl.innerHTML = notes.slice(0, 6).map(n => `
+            <div class="border-l ed-rule pl-2.5 py-0.5">
+              <div class="font-mono-num text-[10px] ed-accent">${esc(n.date)} · ${esc(n.cat)}</div>
+              <div class="leading-snug mt-0.5">${esc(n.note)}</div>
+            </div>
+          `).join('');
+        }
+        if (typeof renderRacePlanner === 'function') renderRacePlanner();
       }
       window.renderAthlete = renderAthlete;
 
@@ -1866,6 +1986,417 @@
         selectedPredDist = next.aDist;
         athEditor.classList.add('hidden');
         renderAthlete();
+      });
+
+      const DEFAULT_SPLITS_MAP = { '5K': '2, 2, 1', '10K': '3, 4, 3', 'HM': '5, 5, 5, 4, 2.1', 'FM': '10, 11, 11, 10.2' };
+      const DEFAULT_RACE_PLAN = { dist: 'HM', target: '1:55:00', strategy: 'negative', mode: 'phases', customSplits: '5, 5, 5, 4, 2.1', course: null };
+      let rpElevChart = null;
+      let pendingCourseImage = null;
+
+      function getRacePlan() {
+        try {
+          const saved = JSON.parse(localStorage.getItem('stride_race_plan_v1') || 'null');
+          return saved ? { ...DEFAULT_RACE_PLAN, ...saved } : { ...DEFAULT_RACE_PLAN };
+        } catch (_) { return { ...DEFAULT_RACE_PLAN }; }
+      }
+      function saveRacePlan(plan) {
+        try { localStorage.setItem('stride_race_plan_v1', JSON.stringify(plan)); } catch (_) {}
+        const prof = getAthleteProfile();
+        prof.racePlan = plan;
+        try { localStorage.setItem('stride_athlete_profile_v1', JSON.stringify(prof)); } catch (_) {}
+        pushProfileToCloud(prof, getGarminPreds());
+      }
+      function parseDurationSec(str) {
+        const parts = String(str || '').trim().split(':').map(Number);
+        if (parts.some(isNaN)) return null;
+        if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
+        if (parts.length === 2) return parts[0] * 60 + parts[1];
+        return null;
+      }
+      function fmtHMS(sec) {
+        const s = Math.max(0, Math.round(sec));
+        const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), r = s % 60;
+        return h > 0 ? `${h}:${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}` : `${m}:${String(r).padStart(2, '0')}`;
+      }
+      function fmtPace(secPerKm) {
+        const s = Math.max(0, Math.round(secPerKm));
+        return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}/km`;
+      }
+      function haversineKm(lat1, lon1, lat2, lon2) {
+        const R = 6371, toRad = d => d * Math.PI / 180;
+        const dLat = toRad(lat2 - lat1), dLon = toRad(lon2 - lon1);
+        const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+        return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      }
+      function parseCourseXml(text, filename) {
+        const doc = new DOMParser().parseFromString(text, 'text/xml');
+        const pts = [];
+        const trkpts = doc.querySelectorAll('trkpt');
+        if (trkpts.length) {
+          let cumKm = 0, prev = null;
+          trkpts.forEach(pt => {
+            const lat = parseFloat(pt.getAttribute('lat')), lon = parseFloat(pt.getAttribute('lon'));
+            const eleEl = pt.querySelector('ele');
+            const ele = eleEl ? parseFloat(eleEl.textContent) : 0;
+            if (!isNaN(lat) && !isNaN(lon)) {
+              if (prev) cumKm += haversineKm(prev.lat, prev.lon, lat, lon);
+              pts.push({ km: cumKm, ele: isNaN(ele) ? 0 : ele });
+              prev = { lat, lon };
+            }
+          });
+        } else {
+          const tpts = doc.querySelectorAll('Trackpoint');
+          tpts.forEach(tp => {
+            const dEl = tp.querySelector('DistanceMeters'), eEl = tp.querySelector('AltitudeMeters');
+            const d = dEl ? parseFloat(dEl.textContent) / 1000 : NaN;
+            const e = eEl ? parseFloat(eEl.textContent) : 0;
+            if (!isNaN(d)) pts.push({ km: d, ele: isNaN(e) ? 0 : e });
+          });
+        }
+        if (pts.length < 3) return null;
+        let gain = 0;
+        for (let i = 1; i < pts.length; i++) {
+          const diff = pts[i].ele - pts[i - 1].ele;
+          if (diff > 0.4) gain += diff;
+        }
+        const totalKm = pts[pts.length - 1].km;
+        const step = Math.max(1, Math.floor(pts.length / 60));
+        const sampled = pts.filter((_, i) => i % step === 0 || i === pts.length - 1).map(p => [Number(p.km.toFixed(2)), Math.round(p.ele)]);
+        return { name: filename, totalKm: Number(totalKm.toFixed(2)), gainM: Math.round(gain), points: sampled, kind: 'gpx' };
+      }
+
+      function renderRacePlanner() {
+        const plan = getRacePlan();
+        const distEl = document.getElementById('rp-dist');
+        const targetEl = document.getElementById('rp-target');
+        const stratEl = document.getElementById('rp-strategy');
+        const splitsEl = document.getElementById('rp-splits');
+        if (!distEl) return;
+        distEl.value = plan.dist;
+        if (document.activeElement !== targetEl) targetEl.value = plan.target;
+        if (splitsEl && document.activeElement !== splitsEl) splitsEl.value = plan.customSplits || DEFAULT_SPLITS_MAP[plan.dist] || '5, 5, 5, 4, 2.1';
+        stratEl.value = plan.strategy;
+        document.getElementById('rp-view-phases').className = `px-2.5 py-1 text-[10px] font-mono-num uppercase transition ${plan.mode === 'phases' ? 'ed-seg-active' : 'ed-muted'}`;
+        document.getElementById('rp-view-km').className = `px-2.5 py-1 text-[10px] font-mono-num uppercase transition ${plan.mode === 'km' ? 'ed-seg-active' : 'ed-muted'}`;
+
+        const distMeta = {
+          '5K':  { km: 5.0,     def: '24:30', presets: [{ lbl: 'Sub-25', t: '24:45' }, { lbl: 'PB Push', t: '24:00' }] },
+          '10K': { km: 10.0,    def: '54:30', presets: [{ lbl: 'Sub-55 Pacer', t: '54:30' }, { lbl: 'Sub-52', t: '51:45' }] },
+          'HM':  { km: 21.0975, def: '1:55:00', presets: [{ lbl: 'Sub-2:00', t: '1:58:30' }, { lbl: '1:55', t: '1:55:00' }, { lbl: 'Garmin', t: getGarminPreds()['HM'] || '1:52:47' }] },
+          'FM':  { km: 42.195,  def: '3:58:00', presets: [{ lbl: 'Sub-4:00', t: '3:58:00' }, { lbl: 'Conservative', t: '4:10:00' }] }
+        };
+        const meta = distMeta[plan.dist] || distMeta['HM'];
+        const presetsWrap = document.getElementById('rp-presets');
+        presetsWrap.innerHTML = meta.presets.map(pr => `<button type="button" data-rp-preset="${pr.t}" class="px-2 py-1 border ed-rule font-mono-num text-[10px] ed-muted ed-hover-ink transition">${pr.lbl} (${pr.t})</button>`).join('');
+        presetsWrap.querySelectorAll('button[data-rp-preset]').forEach(b => {
+          b.addEventListener('click', () => {
+            const p = getRacePlan();
+            p.target = b.dataset.rpPreset;
+            targetEl.value = p.target;
+            saveRacePlan(p);
+            renderRacePlanner();
+          });
+        });
+
+        const cBadge = document.getElementById('rp-course-badge');
+        const cClear = document.getElementById('btn-rp-clear-course');
+        const cImgWrap = document.getElementById('rp-course-img-wrap');
+        const cImg = document.getElementById('rp-course-img');
+        const course = plan.course;
+        if (course && course.kind === 'gpx' && Array.isArray(course.points) && course.points.length) {
+          cBadge.textContent = `Course: ${course.name} · ${course.totalKm} km · +${course.gainM} m gain (GAP-adjusted)`;
+          cClear.classList.remove('hidden');
+          cImgWrap.classList.add('hidden');
+        } else if ((course && course.kind === 'image') || pendingCourseImage) {
+          cBadge.textContent = `Course Map: ${(pendingCourseImage && pendingCourseImage.name) || (course && course.name) || 'Uploaded map'} · Ready for Ask Coach Review`;
+          cClear.classList.remove('hidden');
+          if (pendingCourseImage && pendingCourseImage.previewUrl) {
+            cImg.src = pendingCourseImage.previewUrl;
+            cImgWrap.classList.remove('hidden');
+          } else {
+            cImgWrap.classList.add('hidden');
+          }
+        } else {
+          cBadge.textContent = 'Course: Flat / Default (upload .GPX, .TCX, or map photo)';
+          cClear.classList.add('hidden');
+          cImgWrap.classList.add('hidden');
+        }
+
+        const eleAtKm = k => {
+          if (!course || !Array.isArray(course.points) || !course.points.length) {
+            return Math.round(12 + 4 * Math.sin((k / meta.km) * Math.PI * 2));
+          }
+          const pts = course.points;
+          const scaledK = k * ((course.totalKm || meta.km) / meta.km);
+          for (let i = 1; i < pts.length; i++) {
+            if (scaledK <= pts[i][0]) {
+              const span = Math.max(0.001, pts[i][0] - pts[i - 1][0]);
+              const t = (scaledK - pts[i - 1][0]) / span;
+              return pts[i - 1][1] + t * (pts[i][1] - pts[i - 1][1]);
+            }
+          }
+          return pts[pts.length - 1][1];
+        };
+
+        const totalSec = parseDurationSec(plan.target) || parseDurationSec(meta.def);
+        const avgPace = totalSec / meta.km;
+        const nFull = Math.floor(meta.km);
+        const remKm = meta.km - nFull;
+        const kmLens = Array.from({ length: nFull }, () => 1);
+        if (remKm > 0.01) kmLens.push(remKm);
+
+        const rawMults = kmLens.map((len, i) => {
+          const frac = i / Math.max(1, kmLens.length - 1);
+          let m = 1;
+          if (plan.strategy === 'conservative') m = frac < 0.5 ? 1.022 : (frac < 0.85 ? 0.99 : 0.96);
+          else if (plan.strategy === 'negative') m = frac < 0.2 ? 1.018 : (frac < 0.65 ? 1.003 : (frac < 0.88 ? 0.988 : 0.972));
+          if (course && course.kind === 'gpx') {
+            const gradePct = ((eleAtKm(i + len) - eleAtKm(i)) / (len * 1000)) * 100;
+            m *= Math.max(0.92, Math.min(1.12, 1 + gradePct * 0.028));
+          }
+          return m;
+        });
+        const rawSum = kmLens.reduce((s, len, i) => s + len * rawMults[i], 0);
+        const norm = meta.km / rawSum;
+        const kmPaces = rawMults.map(m => avgPace * m * norm);
+
+        const rawSplitNums = String(plan.customSplits || DEFAULT_SPLITS_MAP[plan.dist] || '')
+          .split(/[,\s]+/).map(Number).filter(n => n > 0);
+        const splitLens = rawSplitNums.length ? rawSplitNums : [meta.km];
+        const splitSum = splitLens.reduce((a, b) => a + b, 0);
+        const scaleToRace = Math.abs(meta.km - splitSum) <= 0.25 ? meta.km / splitSum : 1;
+
+        const paceAtKm = kPos => {
+          let acc = 0;
+          for (let j = 0; j < kmLens.length; j++) {
+            acc += kmLens[j];
+            if (kPos <= acc + 1e-6) return kmPaces[j];
+          }
+          return kmPaces[kmPaces.length - 1];
+        };
+
+        let cursorKm = 0, bCum = 0;
+        const phases = splitLens.map((segRaw, bi) => {
+          const segLen = segRaw * scaleToRace;
+          const startKm = cursorKm;
+          const endKm = cursorKm + segLen;
+          cursorKm = endKm;
+          const steps = Math.max(1, Math.round(segLen * 10));
+          const stepKm = segLen / steps;
+          let segTime = 0;
+          for (let s = 0; s < steps; s++) segTime += stepKm * paceAtKm(startKm + (s + 0.5) * stepKm);
+          bCum += segTime;
+          const avgP = segTime / Math.max(0.01, segLen);
+          const elevDiff = Math.round(eleAtKm(endKm) - eleAtKm(startKm));
+          const midFrac = ((startKm + endKm) * 0.5) / meta.km;
+          const hr = plan.dist === '5K' ? (midFrac < 0.4 ? '172–178' : '180–192') :
+            plan.dist === '10K' ? (midFrac < 0.5 ? '164–172' : '172–180') :
+            plan.dist === 'HM' ? (midFrac < 0.35 ? '158–166 (Z3)' : midFrac < 0.8 ? '166–174 (Z3/Z4)' : '174–184 (Z4+)') :
+            (midFrac < 0.5 ? '152–160 (Z2)' : midFrac < 0.85 ? '160–168 (Z3)' : '168–178 (Z4)');
+          const cue = bi === 0 ? 'Controlled start, settle into rhythm' :
+            bi === splitLens.length - 1 ? 'Empty the tank to the finish' :
+            (course && elevDiff >= 15) ? `Climb (+${elevDiff}m) — run by HR effort` :
+            plan.dist === 'HM' && bCum >= 1800 && bCum <= 2700 ? 'Gel #1 + water · hold steady' :
+            plan.dist === 'HM' && bCum >= 3900 && bCum <= 5100 ? 'Gel #2 + water · lift effort' :
+            midFrac >= 0.7 ? 'Increase cadence, pass smoothly' : 'Hold steady aerobic/tempo form';
+          const fmtKm = x => Number.isInteger(Number(x.toFixed(1))) ? String(Math.round(x)) : x.toFixed(1);
+          const lbl = `Km ${fmtKm(startKm)}–${fmtKm(endKm)} (${fmtKm(segRaw)} km)`;
+          return { lbl, shortLbl: `Km ${fmtKm(startKm)}–${fmtKm(endKm)}`, startKm, endKm, pace: fmtPace(avgP), cum: fmtHMS(bCum), hr, cue, elevDiff };
+        });
+
+        const openPace = kmPaces[0], midPace = kmPaces[Math.floor(kmPaces.length * 0.5)], closePace = kmPaces[kmPaces.length - 1];
+        const fuelText = plan.dist === '5K' ? 'None needed (pre-race sip)' :
+          plan.dist === '10K' ? 'Water at 5 km · Optional 1 gel' :
+          plan.dist === 'HM' ? '2–3 gels (~35m, ~70m) · 45–60 g/hr' : '60–80 g carbs/hr · Gel every 25–30m';
+        document.getElementById('rp-summary').innerHTML = [
+          { k: 'Avg Pace', v: fmtPace(avgPace), s: `Target ${fmtHMS(totalSec)}` },
+          { k: 'Opening Km', v: fmtPace(openPace), s: 'Controlled start' },
+          { k: 'Closing Kick', v: fmtPace(closePace), s: `Mid ${fmtPace(midPace)}` },
+          { k: 'Fueling Plan', v: plan.dist === '5K' || plan.dist === '10K' ? 'Light' : plan.dist === 'HM' ? '2–3 Gels' : '6–8 Gels', s: fuelText }
+        ].map(x => `
+          <div class="border-l ed-rule pl-3">
+            <div class="font-mono-num text-[10px] uppercase tracking-wider ed-muted">${x.k}</div>
+            <div class="font-mono-num text-lg sm:text-xl font-semibold mt-0.5 ed-ink">${x.v}</div>
+            <div class="font-mono-num text-[10px] ed-muted mt-0.5">${x.s}</div>
+          </div>
+        `).join('');
+
+        document.getElementById('rp-phase-cards').innerHTML = phases.slice(0, 5).map(ph => `
+          <div class="border ed-rule p-3 ed-surface">
+            <div class="flex items-baseline justify-between gap-2">
+              <span class="font-mono-num text-[10px] uppercase tracking-wider ed-accent">${ph.shortLbl}</span>
+              <span class="font-mono-num text-[10px] ed-muted">${ph.cum}</span>
+            </div>
+            <div class="font-mono-num text-base font-semibold mt-1 ed-ink">${ph.pace}</div>
+            <div class="text-[11px] ed-muted mt-1 leading-snug">${ph.cue}</div>
+          </div>
+        `).join('');
+
+        const elevCanvas = document.getElementById('chart-rp-elev');
+        if (elevCanvas && window.Chart) {
+          const chartPts = course && course.kind === 'gpx' && course.points.length
+            ? course.points.map(pt => ({ x: Number((pt[0] * (meta.km / (course.totalKm || meta.km))).toFixed(2)), y: pt[1] }))
+            : Array.from({ length: 25 }, (_, i) => {
+                const k = Number(((i / 24) * meta.km).toFixed(2));
+                return { x: k, y: Math.round(eleAtKm(k)) };
+              });
+          const style = getComputedStyle(document.body);
+          const accent = style.getPropertyValue('--accent').trim() || '#79BCE0';
+          const muted = style.getPropertyValue('--muted').trim() || '#8FA2B2';
+          const grid = style.getPropertyValue('--border').trim() || '#2C4256';
+          if (rpElevChart) rpElevChart.destroy();
+          rpElevChart = new Chart(elevCanvas.getContext('2d'), {
+            type: 'line',
+            data: {
+              labels: chartPts.map(pt => `${pt.x} km`),
+              datasets: [{
+                label: 'Elevation (m)',
+                data: chartPts.map(pt => pt.y),
+                borderColor: accent,
+                backgroundColor: accent + '26',
+                borderWidth: 2,
+                pointRadius: 0,
+                fill: true,
+                tension: 0.35
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: { legend: { display: false }, tooltip: { mode: 'index', intersect: false } },
+              scales: {
+                x: { grid: { display: false }, ticks: { color: muted, maxTicksLimit: 6, font: { family: 'IBM Plex Mono', size: 10 } } },
+                y: { grid: { color: grid }, ticks: { color: muted, maxTicksLimit: 4, font: { family: 'IBM Plex Mono', size: 10 }, callback: v => `${v}m` } }
+              }
+            }
+          });
+        }
+
+        const tbody = document.getElementById('rp-tbody');
+        if (plan.mode === 'phases') {
+          tbody.innerHTML = phases.map(r => `
+            <tr>
+              <td class="py-2.5 pr-4 font-semibold ed-ink whitespace-nowrap">${r.lbl}</td>
+              <td class="py-2.5 pr-4 ed-accent whitespace-nowrap">${r.pace}</td>
+              <td class="py-2.5 pr-4 ed-ink whitespace-nowrap">${r.cum}</td>
+              <td class="py-2.5 pr-4 ed-muted whitespace-nowrap">${r.hr}</td>
+              <td class="py-2.5 font-sans ed-muted">${r.cue}</td>
+            </tr>
+          `).join('');
+        } else {
+          let cum = 0, lastPhaseIdx = -1, htmlRows = '';
+          kmLens.forEach((len, i) => {
+            const segSec = kmPaces[i] * len;
+            cum += segSec;
+            const midKm = i + len * 0.5;
+            const pIdx = Math.max(0, phases.findIndex(ph => midKm >= ph.startKm - 1e-6 && midKm <= ph.endKm + 1e-6));
+            if (pIdx !== lastPhaseIdx && phases[pIdx]) {
+              lastPhaseIdx = pIdx;
+              const ph = phases[pIdx];
+              htmlRows += `<tr class="ed-surface"><td colspan="5" class="py-1.5 px-2 font-mono-num text-[10px] uppercase tracking-wider ed-accent">${ph.lbl} · Target ${ph.pace}</td></tr>`;
+            }
+            const frac = i / Math.max(1, kmLens.length - 1);
+            const hr = plan.dist === '5K' ? (frac < 0.4 ? '172–178' : '180–192') :
+              plan.dist === '10K' ? (frac < 0.5 ? '164–172' : '172–180') :
+              plan.dist === 'HM' ? (frac < 0.35 ? '158–166 (Z3)' : frac < 0.8 ? '166–174 (Z3/Z4)' : '174–184 (Z4+)') :
+              (frac < 0.5 ? '152–160 (Z2)' : frac < 0.85 ? '160–168 (Z3)' : '168–178 (Z4)');
+            const elevD = course && course.kind === 'gpx' ? Math.round(eleAtKm(i + len) - eleAtKm(i)) : 0;
+            let cue = elevD >= 6 ? `+${elevD}m climb — stay controlled` : elevD <= -6 ? `${elevD}m downhill — quick light cadence` : 'Steady rhythm';
+            if (i === 0) cue = 'Hold back—don\'t bank time early';
+            else if (i === kmLens.length - 1) cue = 'Empty the tank to finish';
+            const lbl = len < 0.99 ? `Km ${i}.0–${meta.km.toFixed(1)}` : `Km ${i + 1}`;
+            htmlRows += `
+              <tr>
+                <td class="py-2 pr-4 font-semibold ed-ink whitespace-nowrap">${lbl}</td>
+                <td class="py-2 pr-4 ed-accent whitespace-nowrap">${fmtPace(kmPaces[i])}</td>
+                <td class="py-2 pr-4 ed-ink whitespace-nowrap">${fmtHMS(cum)}</td>
+                <td class="py-2 pr-4 ed-muted whitespace-nowrap">${hr}</td>
+                <td class="py-2 font-sans ed-muted">${cue}</td>
+              </tr>`;
+          });
+          tbody.innerHTML = htmlRows;
+        }
+      }
+
+      document.getElementById('rp-dist').addEventListener('change', e => {
+        const p = getRacePlan();
+        p.dist = e.target.value;
+        const defs = { '5K': '24:30', '10K': '54:30', 'HM': '1:55:00', 'FM': '3:58:00' };
+        p.target = defs[p.dist] || '1:55:00';
+        p.customSplits = DEFAULT_SPLITS_MAP[p.dist] || '5, 5, 5, 4, 2.1';
+        document.getElementById('rp-target').value = p.target;
+        document.getElementById('rp-splits').value = p.customSplits;
+        saveRacePlan(p);
+        renderRacePlanner();
+      });
+      document.getElementById('rp-target').addEventListener('change', e => {
+        const p = getRacePlan();
+        if (parseDurationSec(e.target.value)) {
+          p.target = e.target.value.trim();
+          saveRacePlan(p);
+          renderRacePlanner();
+        }
+      });
+      document.getElementById('rp-strategy').addEventListener('change', e => {
+        const p = getRacePlan();
+        p.strategy = e.target.value;
+        saveRacePlan(p);
+        renderRacePlanner();
+      });
+      document.getElementById('rp-splits').addEventListener('change', e => {
+        const p = getRacePlan();
+        const nums = String(e.target.value || '').split(/[,\s]+/).map(Number).filter(n => n > 0);
+        if (nums.length) {
+          p.customSplits = nums.join(', ');
+          e.target.value = p.customSplits;
+          saveRacePlan(p);
+          renderRacePlanner();
+        }
+      });
+      document.getElementById('rp-view-phases').addEventListener('click', () => {
+        const p = getRacePlan(); p.mode = 'phases'; saveRacePlan(p); renderRacePlanner();
+      });
+      document.getElementById('rp-view-km').addEventListener('click', () => {
+        const p = getRacePlan(); p.mode = 'km'; saveRacePlan(p); renderRacePlanner();
+      });
+      document.getElementById('btn-rp-upload').addEventListener('click', () => document.getElementById('rp-course-file').click());
+      document.getElementById('btn-rp-clear-course').addEventListener('click', () => {
+        pendingCourseImage = null;
+        const p = getRacePlan(); p.course = null; saveRacePlan(p); renderRacePlanner();
+      });
+      document.getElementById('rp-course-file').addEventListener('change', async e => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        e.target.value = '';
+        const p = getRacePlan();
+        if (/\.(gpx|tcx|xml)$/i.test(file.name)) {
+          const txt = await file.text();
+          const parsed = parseCourseXml(txt, file.name);
+          if (parsed) {
+            pendingCourseImage = null;
+            p.course = parsed;
+            saveRacePlan(p);
+            renderRacePlanner();
+          } else {
+            alert('Could not find elevation/distance points in that GPX/TCX file.');
+          }
+        } else if (file.type.startsWith('image/')) {
+          const dataUrl = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(file); });
+          const img = new Image();
+          img.onload = () => {
+            const maxD = 1280;
+            let w = img.width, h = img.height;
+            if (w > maxD || h > maxD) { if (w >= h) { h = Math.round(h * maxD / w); w = maxD; } else { w = Math.round(w * maxD / h); h = maxD; } }
+            const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+            cv.getContext('2d').drawImage(img, 0, 0, w, h);
+            const outUrl = cv.toDataURL('image/jpeg', 0.82);
+            pendingCourseImage = { name: file.name, kind: 'image', mimeType: 'image/jpeg', data: outUrl.split(',')[1] || '', previewUrl: outUrl };
+            p.course = { name: file.name, kind: 'image' };
+            saveRacePlan(p);
+            renderRacePlanner();
+          };
+          img.src = dataUrl;
+        }
       });
 
       const tabOverview = document.getElementById('tab-overview');
@@ -2445,6 +2976,10 @@
             let data = null;
             try { data = JSON.parse(raw); } catch (_) {}
             if (data && data.reply) {
+              if (data.savedNote) {
+                STATE.coachNotes = [data.savedNote, ...(STATE.coachNotes || [])].slice(0, 20);
+                if (window.renderAthlete) window.renderAthlete();
+              }
               const cleanReply = extractAndApplyPreds(data.reply);
               saveTurn(cleanReply);
               placeholder.textContent = cleanReply;
@@ -2509,6 +3044,18 @@
       document.getElementById('btn-open-coach').addEventListener('click', openCoach);
       const fabCoach = document.getElementById('fab-coach');
       if (fabCoach) fabCoach.addEventListener('click', openCoach);
+      document.getElementById('btn-rp-coach').addEventListener('click', () => {
+        const rp = getRacePlan();
+        openCoach();
+        if (pendingCourseImage && !pendingAttachments.some(a => a.name === pendingCourseImage.name)) {
+          pendingAttachments.push(pendingCourseImage);
+          renderPendingAttachments();
+        }
+        const courseNote = rp.course && rp.course.kind === 'gpx'
+          ? ` Course file "${rp.course.name}" (${rp.course.totalKm} km, +${rp.course.gainM}m elevation gain).`
+          : pendingCourseImage ? ` See the attached course map/elevation image.` : '';
+        handleCoachAsk(`Review my ${rp.dist} race plan: target ${rp.target}, ${rp.strategy} strategy, phase splits [${rp.customSplits} km].${courseNote} Suggest ideal splits and fueling/pacing cues taking the course terrain, my current fitness, and COROS HR zones into account.`);
+      });
       document.getElementById('btn-ath-taper').addEventListener('click', () => {
         openCoach();
         handleCoachAsk('Based on my Athlete Profile, Dec 13 Garmin 10K (sub-55), Dec 19/20 Half Marathon, and today\'s readiness, how should I structure this week and my taper?');
