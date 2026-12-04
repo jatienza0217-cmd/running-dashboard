@@ -93,6 +93,7 @@
           <button type="button" id="tab-overview" class="ed-tab-active pb-1.5 text-xs font-mono-num uppercase tracking-wider transition whitespace-nowrap">Overview</button>
           <button type="button" id="tab-runs" class="pb-1.5 text-xs font-mono-num uppercase tracking-wider ed-muted ed-hover-ink border-b-2 border-transparent transition whitespace-nowrap">Run Log</button>
           <button type="button" id="tab-perf" class="pb-1.5 text-xs font-mono-num uppercase tracking-wider ed-muted ed-hover-ink border-b-2 border-transparent transition whitespace-nowrap">Performance</button>
+          <button type="button" id="tab-athlete" class="pb-1.5 text-xs font-mono-num uppercase tracking-wider ed-muted ed-hover-ink border-b-2 border-transparent transition whitespace-nowrap">Athlete</button>
         </nav>
 
         <div class="flex items-center gap-1.5 sm:gap-2 flex-nowrap">
@@ -387,6 +388,125 @@
         </div>
         <div class="relative h-72">
           <canvas id="chart-fitness-90d"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- ATHLETE PROFILE VIEW -->
+    <section id="view-athlete" class="hidden mt-8 space-y-10">
+      <!-- Race Countdown & Profile Hero -->
+      <div class="pb-7 border-b ed-rule flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+        <div>
+          <div class="font-mono-num text-[11px] uppercase tracking-[0.18em] ed-accent">Athlete Profile // Peak Phase</div>
+          <h2 id="ath-arace-title" class="text-2xl sm:text-3xl font-bold tracking-tight mt-1">Taipei Half Marathon</h2>
+          <p id="ath-arace-sub" class="font-mono-num text-xs ed-muted mt-1.5">Dec 20, 2026 (Solo HM Dec 19 fallback) · Conservative goal: Sub-2:00 (5:41/km)</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-6">
+          <div class="border-l ed-rule pl-4">
+            <div class="font-mono-num text-[10px] uppercase tracking-[0.14em] ed-muted">A-Race</div>
+            <div id="ath-days-a" class="font-mono-num text-2xl sm:text-3xl font-semibold ed-accent mt-0.5">—</div>
+          </div>
+          <div class="border-l ed-rule pl-4">
+            <div class="font-mono-num text-[10px] uppercase tracking-[0.14em] ed-muted">Garmin 10K (B-Race)</div>
+            <div id="ath-days-b" class="font-mono-num text-xl sm:text-2xl font-semibold mt-0.5">—</div>
+          </div>
+          <div class="flex gap-2">
+            <button type="button" id="btn-ath-taper" class="px-3 py-1.5 border ed-rule font-mono-num text-[11px] uppercase tracking-wider ed-accent ed-hover-ink transition">Taper Check</button>
+            <button type="button" id="btn-ath-edit" class="px-3 py-1.5 border ed-rule font-mono-num text-[11px] uppercase tracking-wider ed-muted ed-hover-ink transition">Edit</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Inline Profile Editor (hidden by default) -->
+      <div id="ath-editor" class="hidden pb-6 border-b ed-rule space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div>
+            <label class="block font-mono-num text-[10px] uppercase tracking-wider ed-muted mb-1">A-Race Name</label>
+            <input id="inp-ath-arace" type="text" class="w-full px-2.5 py-1.5 text-xs border ed-rule bg-transparent ed-ink focus:outline-none">
+          </div>
+          <div>
+            <label class="block font-mono-num text-[10px] uppercase tracking-wider ed-muted mb-1">A-Race Date</label>
+            <input id="inp-ath-adate" type="date" class="w-full px-2.5 py-1.5 text-xs border ed-rule bg-transparent ed-ink focus:outline-none">
+          </div>
+          <div>
+            <label class="block font-mono-num text-[10px] uppercase tracking-wider ed-muted mb-1">A-Race Goal</label>
+            <input id="inp-ath-agoal" type="text" class="w-full px-2.5 py-1.5 text-xs border ed-rule bg-transparent ed-ink focus:outline-none">
+          </div>
+          <div>
+            <label class="block font-mono-num text-[10px] uppercase tracking-wider ed-muted mb-1">B-Race / Tune-Up</label>
+            <input id="inp-ath-brace" type="text" class="w-full px-2.5 py-1.5 text-xs border ed-rule bg-transparent ed-ink focus:outline-none">
+          </div>
+        </div>
+        <div>
+          <label class="block font-mono-num text-[10px] uppercase tracking-wider ed-muted mb-1">Coaching Notes &amp; Guardrails</label>
+          <textarea id="inp-ath-notes" rows="2" class="w-full px-2.5 py-1.5 text-xs border ed-rule bg-transparent ed-ink focus:outline-none"></textarea>
+        </div>
+        <div class="flex justify-end gap-2">
+          <button type="button" id="btn-ath-cancel" class="px-3 py-1 border ed-rule font-mono-num text-[11px] uppercase ed-muted ed-hover-ink">Cancel</button>
+          <button type="button" id="btn-ath-save" class="px-3 py-1 ed-seg-active font-mono-num text-[11px] uppercase">Save Profile</button>
+        </div>
+      </div>
+
+      <!-- Section 01: Engine & All-Time Baselines -->
+      <div>
+        <div class="mb-4">
+          <div class="font-mono-num text-[10px] uppercase tracking-[0.18em] ed-accent">Section 01 // Engine &amp; Baselines</div>
+          <h3 class="text-lg font-bold tracking-tight mt-0.5">Fitness, Predictors &amp; History</h3>
+        </div>
+        <div id="ath-stats-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-x-6 gap-y-5 border-t border-b ed-rule py-5"></div>
+      </div>
+
+      <!-- Section 02: Validated Heart Rate Zones -->
+      <div>
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-4">
+          <div>
+            <div class="font-mono-num text-[10px] uppercase tracking-[0.18em] ed-accent">Section 02 // Physiology</div>
+            <h3 class="text-lg font-bold tracking-tight mt-0.5">Validated Heart Rate Zones</h3>
+          </div>
+          <div class="font-mono-num text-xs ed-muted">COROS Arm Band · Max HR 198 · LTHR 180</div>
+        </div>
+        <div class="overflow-x-auto border-t ed-rule">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b ed-rule font-mono-num text-[10px] uppercase tracking-wider ed-muted">
+                <th class="py-2.5 pr-4">Zone</th>
+                <th class="py-2.5 pr-4">HR Range</th>
+                <th class="py-2.5 pr-4">90d Share</th>
+                <th class="py-2.5">Feel &amp; Purpose</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y ed-rule text-xs sm:text-sm">
+              <tr><td class="py-2.5 pr-4 font-mono-num font-semibold ed-pos">Z1 Recovery</td><td class="py-2.5 pr-4 font-mono-num">≤ 152 bpm</td><td id="ath-z1" class="py-2.5 pr-4 font-mono-num ed-muted">40.5%</td><td class="py-2.5 ed-muted">Very easy shakeouts, recovery miles</td></tr>
+              <tr><td class="py-2.5 pr-4 font-mono-num font-semibold ed-accent">Z2 Aerobic Easy</td><td class="py-2.5 pr-4 font-mono-num">153–161 bpm</td><td id="ath-z2" class="py-2.5 pr-4 font-mono-num ed-muted">39.4%</td><td class="py-2.5 ed-muted">Conversational base (148–158 bpm sweet spot; hard cap 160)</td></tr>
+              <tr><td class="py-2.5 pr-4 font-mono-num font-semibold ed-neutral">Z3 Tempo</td><td class="py-2.5 pr-4 font-mono-num">162–170 bpm</td><td id="ath-z3" class="py-2.5 pr-4 font-mono-num ed-muted">13.9%</td><td class="py-2.5 ed-muted">Steady HM rhythm &amp; Garmin 10K sub-55 pacer effort</td></tr>
+              <tr><td class="py-2.5 pr-4 font-mono-num font-semibold ed-warn">Z4 Threshold</td><td class="py-2.5 pr-4 font-mono-num">171–179 bpm</td><td id="ath-z4" class="py-2.5 pr-4 font-mono-num ed-muted">5.9%</td><td class="py-2.5 ed-muted">Cruise intervals &amp; ~5:10/km lactate threshold</td></tr>
+              <tr><td class="py-2.5 pr-4 font-mono-num font-semibold ed-neg">Z5+ VO2 / Max</td><td class="py-2.5 pr-4 font-mono-num">180–198 bpm</td><td id="ath-z5" class="py-2.5 pr-4 font-mono-num ed-muted">0.3%</td><td class="py-2.5 ed-muted">Short intervals &amp; finishing kicks</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Section 03: Weekly Structure & Coaching Rules -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        <div class="lg:col-span-7">
+          <div class="mb-3">
+            <div class="font-mono-num text-[10px] uppercase tracking-[0.18em] ed-accent">Section 03 // Schedule</div>
+            <h3 class="text-lg font-bold tracking-tight mt-0.5">6-Day Weekly Structure</h3>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 border-t ed-rule pt-4 font-mono-num text-xs">
+            <div class="border-l ed-rule pl-3 py-1"><div class="text-[10px] ed-muted uppercase">Mon</div><div class="font-semibold ed-muted mt-0.5">Rest Day</div></div>
+            <div class="border-l ed-rule pl-3 py-1"><div class="text-[10px] ed-muted uppercase">Tue</div><div class="font-semibold ed-ink mt-0.5">Easy Run</div></div>
+            <div class="border-l ed-rule pl-3 py-1"><div class="text-[10px] ed-accent uppercase">Wed</div><div class="font-semibold ed-ink mt-0.5">Speed</div></div>
+            <div class="border-l ed-rule pl-3 py-1"><div class="text-[10px] ed-muted uppercase">Thu</div><div class="font-semibold ed-ink mt-0.5">Med-Long</div></div>
+            <div class="border-l ed-rule pl-3 py-1"><div class="text-[10px] ed-accent uppercase">Fri</div><div class="font-semibold ed-ink mt-0.5">Speed</div></div>
+            <div class="border-l ed-rule pl-3 py-1"><div class="text-[10px] ed-muted uppercase">Sat</div><div class="font-semibold ed-ink mt-0.5">Easy</div></div>
+            <div class="border-l ed-rule pl-3 py-1"><div class="text-[10px] ed-pos uppercase">Sun</div><div class="font-semibold ed-ink mt-0.5">Long Run</div></div>
+            <div class="border-l ed-rule pl-3 py-1"><div class="text-[10px] ed-neutral uppercase">Strength</div><div class="font-semibold ed-ink mt-0.5">1–2x / wk</div></div>
+          </div>
+        </div>
+        <div class="lg:col-span-5 border-t lg:border-t-0 lg:border-l ed-rule pt-4 lg:pt-0 lg:pl-6">
+          <div class="font-mono-num text-[10px] uppercase tracking-[0.18em] ed-accent mb-2">Coaching Rules</div>
+          <p id="ath-notes-display" class="text-sm leading-relaxed ed-muted"></p>
         </div>
       </div>
     </section>
@@ -1271,8 +1391,12 @@
         STATE.fitnessHistory = payload.fitnessHistory;
       }
       if (payload.vo2max) {
+        STATE.vo2max = payload.vo2max;
         const vo2El = document.getElementById('badge-vo2');
         if (vo2El) vo2El.textContent = `VO2 Max: ${payload.vo2max}`;
+      }
+      if (payload.athleteStats) {
+        STATE.athleteStats = payload.athleteStats;
       }
       const ts = opts.cachedAt ? new Date(opts.cachedAt) : new Date();
       const tStr = ts.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
@@ -1284,6 +1408,7 @@
       renderRunsTable();
       renderCoachJournal();
       if (window.renderPerformance) window.renderPerformance();
+      if (window.renderAthlete) window.renderAthlete();
     }
 
     async function syncFromAppsScript(url) {
@@ -1530,15 +1655,118 @@
       }
       window.renderPerformance = renderPerformance;
 
+      const DEFAULT_PROFILE = {
+        aRace: 'Taipei Half Marathon',
+        aDate: '2026-12-20',
+        aGoal: 'Sub-2:00 (5:41/km) · Solo HM Dec 19 fallback',
+        bRace: 'Garmin 10K · Dec 13 (Sub-55 Pacer)',
+        bDate: '2026-12-13',
+        notes: 'Direct, data-driven, collaborative coaching—athlete has final call. COROS arm band HR (150–158 bpm conversational). Swap Fri Dec 11 to easy + strides before Dec 13 10K; strength 1–2x/wk; watch sub-7h sleep.'
+      };
+      function getAthleteProfile() {
+        try {
+          const saved = JSON.parse(localStorage.getItem('stride_athlete_profile_v1') || 'null');
+          return saved ? { ...DEFAULT_PROFILE, ...saved } : { ...DEFAULT_PROFILE };
+        } catch (_) { return { ...DEFAULT_PROFILE }; }
+      }
+      function renderAthlete() {
+        const p = getAthleteProfile();
+        const today = new Date(); today.setHours(0,0,0,0);
+        const daysTo = iso => {
+          if (!iso) return '—';
+          const d = new Date(iso + 'T00:00:00');
+          const diff = Math.round((d - today) / 86400000);
+          if (diff > 0) return `${diff}d`;
+          if (diff === 0) return 'Today';
+          const match = (STATE.runs || []).find(r => r.date === iso);
+          return match ? `Done · ${match.dist.toFixed(1)}k` : 'Done';
+        };
+        document.getElementById('ath-arace-title').textContent = p.aRace;
+        document.getElementById('ath-arace-sub').textContent = `${p.aDate} · ${p.aGoal}`;
+        document.getElementById('ath-days-a').textContent = daysTo(p.aDate);
+        document.getElementById('ath-days-b').textContent = daysTo(p.bDate);
+        document.getElementById('ath-notes-display').textContent = p.notes;
+
+        const w = STATE.wellness || [];
+        const latest = w[w.length - 1] || {};
+        const a = STATE.athleteStats || {};
+        const pb5k = (STATE.pbs || []).find(x => x.label === '5K' && x.time && x.time !== '—');
+        let riegelHm = '1:53:56';
+        if (pb5k && /^\d+:\d+$/.test(pb5k.time)) {
+          const [m, s] = pb5k.time.split(':').map(Number);
+          const sec5k = m * 60 + s;
+          const secHm = Math.round(sec5k * Math.pow(21.0975 / 5, 1.06));
+          const hh = Math.floor(secHm / 3600), mm = Math.floor((secHm % 3600) / 60), ss = secHm % 60;
+          riegelHm = `${hh}:${String(mm).padStart(2, '0')}:${String(ss).padStart(2, '0')}`;
+        }
+        const vo2 = STATE.vo2max || a.vo2max || 48;
+        const stats = [
+          { k: 'All-Time Runs', v: String(a.allRuns ?? 428), s: `${a.outdoorRuns ?? 425} Run + ${a.virtualRuns ?? 3} VirtualRun` },
+          { k: 'All-Time Volume', v: `${Math.round(a.allKm ?? 3306).toLocaleString()} km`, s: `${(a.allHrs ?? 409.0).toFixed(1)} hrs · Max ${(a.longestKm ?? 21.22).toFixed(2)} km` },
+          { k: 'Garmin HM Pred', v: '1:52:47', s: `Riegel ${riegelHm} · 5K ${pb5k ? pb5k.time : '24:46'}` },
+          { k: 'Threshold / eFTP', v: a.threshPace || '5:10/km', s: `${a.eftp ?? 294} W · VO2 Max ${vo2}` },
+          { k: 'Live Form (TSB)', v: `${latest.tsb >= 0 ? '+' : ''}${latest.tsb ?? '—'}`, s: `CTL ${latest.ctl ?? '—'} · ATL ${latest.atl ?? '—'}` },
+          { k: '30d Efficiency', v: (a.eff30 ?? 1.59).toFixed(2), s: `Avg cadence ${Math.round(a.cad30 ?? 192)} spm` },
+          { k: '90d HRV / RHR', v: `${latest.hrv ?? '96'} ms`, s: `90d avg ${(a.hrv90 ?? 98.1).toFixed(1)} ms · RHR ${latest.rhr ?? '43'} bpm` },
+          { k: '90d Sleep Avg', v: `${(a.sleep90 ?? 6.90).toFixed(2)} hrs`, s: `Avg Score ${Math.round(a.sleepScore90 ?? 78)} · ${(a.sleep90 ?? 6.90) < 7 ? 'Key limiter' : 'On target'}` }
+        ];
+        document.getElementById('ath-stats-grid').innerHTML = stats.map(st => `
+          <div>
+            <div class="font-mono-num text-[10px] uppercase tracking-[0.14em] ed-muted">${st.k}</div>
+            <div class="font-mono-num text-xl sm:text-2xl font-semibold mt-1 ed-ink">${st.v}</div>
+            <div class="font-mono-num text-[11px] ed-muted mt-0.5">${st.s}</div>
+          </div>
+        `).join('');
+
+        if (Array.isArray(a.hrZones90) && a.hrZones90.length === 5) {
+          a.hrZones90.forEach((pct, idx) => {
+            const el = document.getElementById(`ath-z${idx + 1}`);
+            if (el) el.textContent = `${pct}%`;
+          });
+        }
+      }
+      window.renderAthlete = renderAthlete;
+
+      const athEditor = document.getElementById('ath-editor');
+      document.getElementById('btn-ath-edit').addEventListener('click', () => {
+        const p = getAthleteProfile();
+        document.getElementById('inp-ath-arace').value = p.aRace;
+        document.getElementById('inp-ath-adate').value = p.aDate;
+        document.getElementById('inp-ath-agoal').value = p.aGoal;
+        document.getElementById('inp-ath-brace').value = p.bRace;
+        document.getElementById('inp-ath-notes').value = p.notes;
+        athEditor.classList.toggle('hidden');
+      });
+      document.getElementById('btn-ath-cancel').addEventListener('click', () => athEditor.classList.add('hidden'));
+      document.getElementById('btn-ath-save').addEventListener('click', () => {
+        const next = {
+          aRace: document.getElementById('inp-ath-arace').value.trim() || DEFAULT_PROFILE.aRace,
+          aDate: document.getElementById('inp-ath-adate').value || DEFAULT_PROFILE.aDate,
+          aGoal: document.getElementById('inp-ath-agoal').value.trim() || DEFAULT_PROFILE.aGoal,
+          bRace: document.getElementById('inp-ath-brace').value.trim() || DEFAULT_PROFILE.bRace,
+          notes: document.getElementById('inp-ath-notes').value.trim() || DEFAULT_PROFILE.notes
+        };
+        try { localStorage.setItem('stride_athlete_profile_v1', JSON.stringify(next)); } catch (_) {}
+        athEditor.classList.add('hidden');
+        renderAthlete();
+      });
+
       const tabOverview = document.getElementById('tab-overview');
       const tabRuns = document.getElementById('tab-runs');
       const tabPerf = document.getElementById('tab-perf');
+      const tabAthlete = document.getElementById('tab-athlete');
       const viewOverview = document.getElementById('view-overview');
       const viewRuns = document.getElementById('view-runs');
       const viewPerf = document.getElementById('view-perf');
+      const viewAthlete = document.getElementById('view-athlete');
 
       function setView(view) {
-        const views = { overview: [viewOverview, tabOverview], runs: [viewRuns, tabRuns], perf: [viewPerf, tabPerf] };
+        const views = {
+          overview: [viewOverview, tabOverview],
+          runs: [viewRuns, tabRuns],
+          perf: [viewPerf, tabPerf],
+          athlete: [viewAthlete, tabAthlete]
+        };
         Object.entries(views).forEach(([k, [vEl, tEl]]) => {
           const active = k === view;
           vEl.classList.toggle('hidden', !active);
@@ -1546,11 +1774,13 @@
           tEl.classList.toggle('ed-muted', !active);
         });
         if (view === 'perf') renderPerformance();
+        if (view === 'athlete') renderAthlete();
       }
 
       tabOverview.addEventListener('click', () => setView('overview'));
       tabRuns.addEventListener('click', () => setView('runs'));
       tabPerf.addEventListener('click', () => setView('perf'));
+      tabAthlete.addEventListener('click', () => setView('athlete'));
       document.querySelectorAll('#mobile-nav button[data-mnav]').forEach(btn => {
         btn.addEventListener('click', () => {
           const t = btn.dataset.mnav;
@@ -1935,7 +2165,8 @@
           wkKm: Number(((STATE.dailyWeek || []).reduce((a, b) => a + (b.km || 0), 0)).toFixed(2)),
           wellness: (STATE.wellness || []).slice(-3),
           runs: (STATE.runs || []).slice(0, 3).map(r => ({ d: r.date, n: r.name, km: r.dist, p: r.pace, hr: r.hr, ld: r.load, eff: r.eff })),
-          pbs: (STATE.pbs || []).filter(p => p.time !== '—').slice(0, 6).map(p => `${p.label}:${p.time}`)
+          pbs: (STATE.pbs || []).filter(p => p.time !== '—').slice(0, 6).map(p => `${p.label}:${p.time}`),
+          profile: (() => { try { return JSON.parse(localStorage.getItem('stride_athlete_profile_v1') || 'null') || DEFAULT_PROFILE; } catch (_) { return DEFAULT_PROFILE; } })()
         };
         const hist = coachHistory.slice(-6).map((h, i, arr) => {
           if (i < arr.length - 4 && Array.isArray(h.parts)) {
@@ -2045,6 +2276,10 @@
         coachInput.focus();
       };
       document.getElementById('btn-open-coach').addEventListener('click', openCoach);
+      document.getElementById('btn-ath-taper').addEventListener('click', () => {
+        openCoach();
+        handleCoachAsk('Based on my Athlete Profile, Dec 13 Garmin 10K (sub-55), Dec 19/20 Half Marathon, and today\'s readiness, how should I structure this week and my taper?');
+      });
       document.getElementById('btn-close-coach').addEventListener('click', () => coachDrawer.classList.add('hidden'));
       coachDrawer.addEventListener('click', e => { if (e.target === coachDrawer) coachDrawer.classList.add('hidden'); });
       document.getElementById('coach-form').addEventListener('submit', e => {
@@ -2099,10 +2334,11 @@
   </div>
 
   <!-- Compact Mobile Bottom Navigation -->
-  <nav id="mobile-nav" class="md:hidden fixed bottom-0 inset-x-0 z-40 ed-mobile-nav border-t grid grid-cols-3 font-mono-num text-[10px] uppercase tracking-wider">
+  <nav id="mobile-nav" class="md:hidden fixed bottom-0 inset-x-0 z-40 ed-mobile-nav border-t grid grid-cols-4 font-mono-num text-[10px] uppercase tracking-wider">
     <button type="button" data-mnav="overview" class="py-3 text-center ed-accent font-semibold">Overview</button>
     <button type="button" data-mnav="runs" class="py-3 text-center ed-muted">Run Log</button>
-    <button type="button" data-mnav="perf" class="py-3 text-center ed-muted">Performance</button>
+    <button type="button" data-mnav="perf" class="py-3 text-center ed-muted">Perf</button>
+    <button type="button" data-mnav="athlete" class="py-3 text-center ed-muted">Athlete</button>
   </nav>
 </body>
 </html>
