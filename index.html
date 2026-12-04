@@ -1231,7 +1231,18 @@
       if (Array.isArray(payload.wellness) && payload.wellness.length) {
         STATE.wellness = payload.wellness.slice(-14);
         const latest = STATE.wellness[STATE.wellness.length - 1];
+        const w7 = STATE.wellness.slice(-7);
+        const wPrev7 = STATE.wellness.slice(-14, -7);
+        const hrv7 = w7.reduce((s, d) => s + (d.hrv || 0), 0) / Math.max(1, w7.length);
+        const rhr7 = w7.reduce((s, d) => s + (d.rhr || 0), 0) / Math.max(1, w7.length);
+        const hrvPrev = wPrev7.length ? wPrev7.reduce((s, d) => s + (d.hrv || 0), 0) / wPrev7.length : hrv7;
+        const hrvDiff = hrv7 - hrvPrev;
+        document.getElementById('kpi-hrv').textContent = `${hrv7.toFixed(1)} ms`;
+        const hrvSubEl = document.getElementById('kpi-hrv-sub');
+        hrvSubEl.textContent = `${hrvDiff >= 0 ? '+' : ''}${hrvDiff.toFixed(1)} ms · Today ${latest.hrv}`;
+        hrvSubEl.className = `font-mono-num text-[11px] ${hrvDiff >= 0 ? 'ed-pos' : 'ed-neg'} mt-1`;
         document.getElementById('kpi-rhr').textContent = `${latest.rhr} bpm`;
+        document.getElementById('kpi-rhr-sub').textContent = `Wk avg ${rhr7.toFixed(1)} bpm`;
         document.getElementById('kpi-tsb').textContent = `${latest.tsb >= 0 ? '+' : ''}${latest.tsb}`;
         document.getElementById('kpi-tsb-sub').textContent = `CTL ${latest.ctl} · ATL ${latest.atl}${latest.ramp != null ? ' · Ramp ' + (latest.ramp >= 0 ? '+' : '') + latest.ramp + '/wk' : ''}`;
         document.getElementById('badge-hrv-today').textContent = `Today: ${latest.hrv} ms`;
