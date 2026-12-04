@@ -1759,6 +1759,9 @@
           const sec5k = m * 60 + s;
           riegelVal = activeDist === '5K' ? pb5k.time : fmtPredSec(Math.round(sec5k * Math.pow(distKmMap[activeDist] / 5, 1.06)));
         }
+        const pbLabelMap = { '5K': '5K', '10K': '10K', 'HM': 'Half Marathon', 'FM': 'Marathon' };
+        const activePb = (STATE.pbs || []).find(x => x.label === pbLabelMap[activeDist]);
+        const activePbStr = activePb && activePb.time && activePb.time !== '—' ? activePb.time : '—';
         const gPreds = getGarminPreds();
         const gVal = gPreds[activeDist] || '—';
         const predSwitcher = `<div class="inline-flex border ed-rule mt-1.5">${['5K','10K','HM','FM'].map(d => `<button type="button" data-pred-dist="${d}" class="px-1.5 py-0.5 text-[9px] font-mono-num uppercase ${d === activeDist ? 'ed-seg-active' : 'ed-muted ed-hover-ink'}">${d}</button>`).join('')}</div>`;
@@ -1766,7 +1769,7 @@
         const stats = [
           { k: 'All-Time Runs', v: String(a.allRuns ?? 428), s: `${a.outdoorRuns ?? 425} Run + ${a.virtualRuns ?? 3} VirtualRun` },
           { k: 'All-Time Volume', v: `${Math.round(a.allKm ?? 3306).toLocaleString()} km`, s: `${(a.allHrs ?? 409.0).toFixed(1)} hrs · Max ${(a.longestKm ?? 21.22).toFixed(2)} km` },
-          { k: `Garmin ${activeDist} Pred`, v: gVal, s: `Riegel ${riegelVal} · 5K ${pb5k ? pb5k.time : '24:46'}`, extra: predSwitcher },
+          { k: `Garmin ${activeDist} Pred`, v: gVal, s: `Riegel ${riegelVal} · PB ${activePbStr}`, extra: predSwitcher },
           { k: 'Threshold / eFTP', v: a.threshPace || '5:10/km', s: `${a.eftp ?? 294} W · VO2 Max ${vo2}` },
           { k: 'Live Form (TSB)', v: `${latest.tsb >= 0 ? '+' : ''}${latest.tsb ?? '—'}`, s: `CTL ${latest.ctl ?? '—'} · ATL ${latest.atl ?? '—'}` },
           { k: '30d Efficiency', v: (a.eff30 ?? 1.59).toFixed(2), s: `Avg cadence ${Math.round(a.cad30 ?? 192)} spm` },
