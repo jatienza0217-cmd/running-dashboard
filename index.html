@@ -2462,7 +2462,7 @@
       // Interactive live-tracking iOS-style swipe across tabs
       (() => {
         const paneEls = { overview: viewOverview, runs: viewRuns, perf: viewPerf, athlete: viewAthlete };
-        let sx = 0, sy = 0, st = 0, armed = false, dragging = false, lastDx = 0, peekIdx = -1;
+        let sx = 0, sy = 0, st = 0, armed = false, dragging = false, lastDx = 0, peekIdx = -1, touchScroller = null;
         const isBlockedTarget = el => {
           if (!el) return false;
           if (el.closest('canvas, input, textarea, select')) return true;
@@ -2472,8 +2472,9 @@
           });
         };
         document.addEventListener('touchstart', e => {
-          if (e.touches.length !== 1 || isBlockedTarget(e.target)) { armed = false; return; }
+          if (e.touches.length !== 1 || isBlockedTarget(e.target)) { armed = false; touchScroller = null; return; }
           armed = true; dragging = false; lastDx = 0; peekIdx = -1;
+          touchScroller = e.target.closest ? e.target.closest('.overflow-x-auto') : null;
           sx = e.touches[0].clientX;
           sy = e.touches[0].clientY;
           st = Date.now();
@@ -2484,6 +2485,13 @@
           const dy = e.touches[0].clientY - sy;
           if (!dragging) {
             if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.25) {
+              if (touchScroller && touchScroller.scrollWidth > touchScroller.clientWidth + 2) {
+                const canLeft = touchScroller.scrollLeft > 2;
+                const canRight = touchScroller.scrollLeft + touchScroller.clientWidth < touchScroller.scrollWidth - 2;
+                if ((dx < 0 && canRight) || (dx > 0 && canLeft)) {
+                  armed = false; return;
+                }
+              }
               dragging = true;
               if (slideTimer) { clearTimeout(slideTimer); slideTimer = null; }
             } else if (Math.abs(dy) > 12) {
