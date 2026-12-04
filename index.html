@@ -1427,10 +1427,10 @@
       }
       if (payload.cloudProfile) {
         if (payload.cloudProfile.profile) {
-          try { localStorage.setItem('stride_athlete_profile_v1', JSON.stringify({ ...DEFAULT_PROFILE, ...payload.cloudProfile.profile })); } catch (_) {}
+          try { localStorage.setItem('stride_athlete_profile_v1', JSON.stringify(payload.cloudProfile.profile)); } catch (_) {}
         }
         if (payload.cloudProfile.garminPreds) {
-          try { localStorage.setItem('stride_garmin_preds_v1', JSON.stringify({ ...DEFAULT_GARMIN_PREDS, ...payload.cloudProfile.garminPreds })); } catch (_) {}
+          try { localStorage.setItem('stride_garmin_preds_v1', JSON.stringify(payload.cloudProfile.garminPreds)); } catch (_) {}
         }
       }
       const ts = opts.cachedAt ? new Date(opts.cachedAt) : new Date();
