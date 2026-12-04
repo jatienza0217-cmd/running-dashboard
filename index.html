@@ -1834,10 +1834,28 @@
           runs: (STATE.runs || []).slice(0, 3).map(r => ({ d: r.date, n: r.name, km: r.dist, p: r.pace, hr: r.hr, ld: r.load, eff: r.eff })),
           pbs: (STATE.pbs || []).filter(p => p.time !== '—').slice(0, 6).map(p => `${p.label}:${p.time}`)
         };
-        const hist = coachHistory.slice(-6);
+        const hist = coachHistory.slice(-6).map((h, i, arr) => {
+          if (i < arr.length - 4 && Array.isArray(h.parts)) {
+            return { role: h.role, text: h.text, parts: [{ text: h.text }] };
+          }
+          return h;
+        });
         const syncUrl = document.getElementById('apps-script-url').value.trim();
         const apiKey = coachKeyEl.value.trim();
         const histNote = atts.length ? ` [Attached: ${atts.map(a => a.name).join(', ')}]` : '';
+        const mediaParts = atts.map(a =>
+          a.kind === 'text'
+            ? { text: `[Attached file: ${a.name}]\n${a.data}` }
+            : { inlineData: { mimeType: a.mimeType, data: a.data } }
+        );
+        const histHasMedia = hist.some(h => Array.isArray(h.parts) && h.parts.some(p => p.inlineData || (p.text && p.text.length > 500)));
+        const saveTurn = replyText => {
+          const userPartsSaved = [{ text: q }, ...mediaParts];
+          coachHistory.push(
+            { role: 'user', text: q + histNote, parts: userPartsSaved },
+            { role: 'model', text: replyText, parts: [{ text: replyText }] }
+          );
+        };
 
         appendCoachMsg('coach', 'Thinking...');
         const placeholder = coachMsgs.lastElementChild.querySelector('div:last-child');
@@ -1845,7 +1863,7 @@
         if (syncUrl) {
           try {
             let res;
-            if (atts.length) {
+            if (atts.length || histHasMedia) {
               res = await fetch(syncUrl, {
                 method: 'POST',
                 headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -1857,12 +1875,12 @@
                 })
               });
             } else {
-              const coachUrl = `${syncUrl}?coach=${encodeURIComponent(q)}&ctx=${encodeURIComponent(JSON.stringify(ctx))}&hist=${encodeURIComponent(JSON.stringify(hist))}`;
+              const coachUrl = `${syncUrl}?coach=${encodeURIComponent(q)}&ctx=${encodeURIComponent(JSON.stringify(ctx))}&hist=${encodeURIComponent(JSON.stringify(hist.map(h => ({ role: h.role, text: h.text }))))}`;
               res = await fetch(coachUrl);
             }
             const data = await res.json();
             if (data && data.reply) {
-              coachHistory.push({ role: 'user', text: q + histNote }, { role: 'model', text: data.reply });
+              saveTurn(data.reply);
               placeholder.textContent = data.reply;
               return;
             }
@@ -1880,15 +1898,9 @@
 
         if (apiKey) {
           try {
-            const userParts = [{ text: `Context: ${JSON.stringify(ctx)}
-Question: ${q}` }];
-            for (const a of atts) {
-              if (a.kind === 'text') userParts.push({ text: `[Attached file: ${a.name}]
-${a.data}` });
-              else userParts.push({ inlineData: { mimeType: a.mimeType, data: a.data } });
-            }
+            const userParts = [{ text: `Context: ${JSON.stringify(ctx)}\nQuestion: ${q}` }, ...mediaParts];
             const contents = [
-              ...hist.map(h => ({ role: h.role, parts: [{ text: h.text }] })),
+              ...hist.map(h => ({ role: h.role, parts: Array.isArray(h.parts) && h.parts.length ? h.parts : [{ text: h.text }] })),
               { role: 'user', parts: userParts }
             ];
             const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`, {
@@ -1902,7 +1914,7 @@ ${a.data}` });
             const data = await res.json();
             const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text;
             if (txt) {
-              coachHistory.push({ role: 'user', text: q + histNote }, { role: 'model', text: txt });
+              saveTurn(txt);
               placeholder.textContent = txt;
               return;
             }
