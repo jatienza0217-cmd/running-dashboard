@@ -419,10 +419,19 @@
 
       <!-- Inline Profile Editor (hidden by default) -->
       <div id="ath-editor" class="hidden pb-6 border-b ed-rule space-y-3">
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
           <div>
             <label class="block font-mono-num text-[10px] uppercase tracking-wider ed-muted mb-1">A-Race Name</label>
             <input id="inp-ath-arace" type="text" class="w-full px-2.5 py-1.5 text-xs border ed-rule bg-transparent ed-ink focus:outline-none">
+          </div>
+          <div>
+            <label class="block font-mono-num text-[10px] uppercase tracking-wider ed-muted mb-1">A-Race Distance</label>
+            <select id="inp-ath-adist" class="w-full px-2.5 py-1.5 text-xs border ed-rule bg-transparent ed-ink focus:outline-none">
+              <option value="5K">5K</option>
+              <option value="10K">10K</option>
+              <option value="HM">Half Marathon</option>
+              <option value="FM">Marathon</option>
+            </select>
           </div>
           <div>
             <label class="block font-mono-num text-[10px] uppercase tracking-wider ed-muted mb-1">A-Race Date</label>
@@ -435,6 +444,24 @@
           <div>
             <label class="block font-mono-num text-[10px] uppercase tracking-wider ed-muted mb-1">B-Race / Tune-Up</label>
             <input id="inp-ath-brace" type="text" class="w-full px-2.5 py-1.5 text-xs border ed-rule bg-transparent ed-ink focus:outline-none">
+          </div>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div>
+            <label class="block font-mono-num text-[10px] uppercase tracking-wider ed-muted mb-1">Garmin 5K Pred</label>
+            <input id="inp-pred-5k" type="text" placeholder="e.g. 24:15" class="w-full px-2.5 py-1.5 text-xs border ed-rule bg-transparent ed-ink focus:outline-none">
+          </div>
+          <div>
+            <label class="block font-mono-num text-[10px] uppercase tracking-wider ed-muted mb-1">Garmin 10K Pred</label>
+            <input id="inp-pred-10k" type="text" placeholder="e.g. 50:30" class="w-full px-2.5 py-1.5 text-xs border ed-rule bg-transparent ed-ink focus:outline-none">
+          </div>
+          <div>
+            <label class="block font-mono-num text-[10px] uppercase tracking-wider ed-muted mb-1">Garmin HM Pred</label>
+            <input id="inp-pred-hm" type="text" placeholder="e.g. 1:52:47" class="w-full px-2.5 py-1.5 text-xs border ed-rule bg-transparent ed-ink focus:outline-none">
+          </div>
+          <div>
+            <label class="block font-mono-num text-[10px] uppercase tracking-wider ed-muted mb-1">Garmin FM Pred</label>
+            <input id="inp-pred-fm" type="text" placeholder="e.g. 3:55:00" class="w-full px-2.5 py-1.5 text-xs border ed-rule bg-transparent ed-ink focus:outline-none">
           </div>
         </div>
         <div>
@@ -1657,18 +1684,47 @@
 
       const DEFAULT_PROFILE = {
         aRace: 'Taipei Half Marathon',
+        aDist: 'HM',
         aDate: '2026-12-20',
         aGoal: 'Sub-2:00 (5:41/km) · Solo HM Dec 19 fallback',
         bRace: 'Garmin 10K · Dec 13 (Sub-55 Pacer)',
         bDate: '2026-12-13',
         notes: 'Direct, data-driven, collaborative coaching—athlete has final call. COROS arm band HR (150–158 bpm conversational). Swap Fri Dec 11 to easy + strides before Dec 13 10K; strength 1–2x/wk; watch sub-7h sleep.'
       };
+      const DEFAULT_GARMIN_PREDS = { '5K': '', '10K': '', 'HM': '1:52:47', 'FM': '' };
+      function inferRaceDist(name, explicit) {
+        if (explicit && ['5K','10K','HM','FM'].includes(explicit)) return explicit;
+        const s = String(name || '').toLowerCase();
+        if (/half|21\.?1|hm\b/.test(s)) return 'HM';
+        if (/marathon|42\.?2|fm\b/.test(s)) return 'FM';
+        if (/10k|10 km/.test(s)) return '10K';
+        if (/5k|5 km/.test(s)) return '5K';
+        return 'HM';
+      }
       function getAthleteProfile() {
         try {
           const saved = JSON.parse(localStorage.getItem('stride_athlete_profile_v1') || 'null');
-          return saved ? { ...DEFAULT_PROFILE, ...saved } : { ...DEFAULT_PROFILE };
+          const merged = saved ? { ...DEFAULT_PROFILE, ...saved } : { ...DEFAULT_PROFILE };
+          merged.aDist = inferRaceDist(merged.aRace, saved && saved.aDist);
+          return merged;
         } catch (_) { return { ...DEFAULT_PROFILE }; }
       }
+      function getGarminPreds() {
+        try {
+          const saved = JSON.parse(localStorage.getItem('stride_garmin_preds_v1') || 'null');
+          return saved ? { ...DEFAULT_GARMIN_PREDS, ...saved } : { ...DEFAULT_GARMIN_PREDS };
+        } catch (_) { return { ...DEFAULT_GARMIN_PREDS }; }
+      }
+      function saveGarminPreds(patch) {
+        const cur = getGarminPreds();
+        const next = { ...cur };
+        ['5K', '10K', 'HM', 'FM'].forEach(k => {
+          if (patch && patch[k] && String(patch[k]).trim()) next[k] = String(patch[k]).trim();
+        });
+        try { localStorage.setItem('stride_garmin_preds_v1', JSON.stringify(next)); } catch (_) {}
+        return next;
+      }
+      let selectedPredDist = null;
       function renderAthlete() {
         const p = getAthleteProfile();
         const today = new Date(); today.setHours(0,0,0,0);
@@ -1691,32 +1747,47 @@
         const latest = w[w.length - 1] || {};
         const a = STATE.athleteStats || {};
         const pb5k = (STATE.pbs || []).find(x => x.label === '5K' && x.time && x.time !== '—');
-        let riegelHm = '1:53:56';
+        const distKmMap = { '5K': 5, '10K': 10, 'HM': 21.0975, 'FM': 42.195 };
+        const activeDist = selectedPredDist || p.aDist || 'HM';
+        const fmtPredSec = sec => {
+          const hh = Math.floor(sec / 3600), mm = Math.floor((sec % 3600) / 60), ss = sec % 60;
+          return hh > 0 ? `${hh}:${String(mm).padStart(2, '0')}:${String(ss).padStart(2, '0')}` : `${mm}:${String(ss).padStart(2, '0')}`;
+        };
+        let riegelVal = '1:53:56';
         if (pb5k && /^\d+:\d+$/.test(pb5k.time)) {
           const [m, s] = pb5k.time.split(':').map(Number);
           const sec5k = m * 60 + s;
-          const secHm = Math.round(sec5k * Math.pow(21.0975 / 5, 1.06));
-          const hh = Math.floor(secHm / 3600), mm = Math.floor((secHm % 3600) / 60), ss = secHm % 60;
-          riegelHm = `${hh}:${String(mm).padStart(2, '0')}:${String(ss).padStart(2, '0')}`;
+          riegelVal = activeDist === '5K' ? pb5k.time : fmtPredSec(Math.round(sec5k * Math.pow(distKmMap[activeDist] / 5, 1.06)));
         }
+        const gPreds = getGarminPreds();
+        const gVal = gPreds[activeDist] || '—';
+        const predSwitcher = `<div class="inline-flex border ed-rule mt-1.5">${['5K','10K','HM','FM'].map(d => `<button type="button" data-pred-dist="${d}" class="px-1.5 py-0.5 text-[9px] font-mono-num uppercase ${d === activeDist ? 'ed-seg-active' : 'ed-muted ed-hover-ink'}">${d}</button>`).join('')}</div>`;
         const vo2 = STATE.vo2max || a.vo2max || 48;
         const stats = [
           { k: 'All-Time Runs', v: String(a.allRuns ?? 428), s: `${a.outdoorRuns ?? 425} Run + ${a.virtualRuns ?? 3} VirtualRun` },
           { k: 'All-Time Volume', v: `${Math.round(a.allKm ?? 3306).toLocaleString()} km`, s: `${(a.allHrs ?? 409.0).toFixed(1)} hrs · Max ${(a.longestKm ?? 21.22).toFixed(2)} km` },
-          { k: 'Garmin HM Pred', v: '1:52:47', s: `Riegel ${riegelHm} · 5K ${pb5k ? pb5k.time : '24:46'}` },
+          { k: `Garmin ${activeDist} Pred`, v: gVal, s: `Riegel ${riegelVal} · 5K ${pb5k ? pb5k.time : '24:46'}`, extra: predSwitcher },
           { k: 'Threshold / eFTP', v: a.threshPace || '5:10/km', s: `${a.eftp ?? 294} W · VO2 Max ${vo2}` },
           { k: 'Live Form (TSB)', v: `${latest.tsb >= 0 ? '+' : ''}${latest.tsb ?? '—'}`, s: `CTL ${latest.ctl ?? '—'} · ATL ${latest.atl ?? '—'}` },
           { k: '30d Efficiency', v: (a.eff30 ?? 1.59).toFixed(2), s: `Avg cadence ${Math.round(a.cad30 ?? 192)} spm` },
           { k: '90d HRV / RHR', v: `${latest.hrv ?? '96'} ms`, s: `90d avg ${(a.hrv90 ?? 98.1).toFixed(1)} ms · RHR ${latest.rhr ?? '43'} bpm` },
           { k: '90d Sleep Avg', v: `${(a.sleep90 ?? 6.90).toFixed(2)} hrs`, s: `Avg Score ${Math.round(a.sleepScore90 ?? 78)} · ${(a.sleep90 ?? 6.90) < 7 ? 'Key limiter' : 'On target'}` }
         ];
-        document.getElementById('ath-stats-grid').innerHTML = stats.map(st => `
+        const athGrid = document.getElementById('ath-stats-grid');
+        athGrid.innerHTML = stats.map(st => `
           <div>
             <div class="font-mono-num text-[10px] uppercase tracking-[0.14em] ed-muted">${st.k}</div>
             <div class="font-mono-num text-xl sm:text-2xl font-semibold mt-1 ed-ink">${st.v}</div>
             <div class="font-mono-num text-[11px] ed-muted mt-0.5">${st.s}</div>
+            ${st.extra || ''}
           </div>
         `).join('');
+        athGrid.querySelectorAll('button[data-pred-dist]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            selectedPredDist = btn.dataset.predDist;
+            renderAthlete();
+          });
+        });
 
         if (Array.isArray(a.hrZones90) && a.hrZones90.length === 5) {
           a.hrZones90.forEach((pct, idx) => {
@@ -1730,23 +1801,38 @@
       const athEditor = document.getElementById('ath-editor');
       document.getElementById('btn-ath-edit').addEventListener('click', () => {
         const p = getAthleteProfile();
+        const gp = getGarminPreds();
         document.getElementById('inp-ath-arace').value = p.aRace;
+        document.getElementById('inp-ath-adist').value = p.aDist || 'HM';
         document.getElementById('inp-ath-adate').value = p.aDate;
         document.getElementById('inp-ath-agoal').value = p.aGoal;
         document.getElementById('inp-ath-brace').value = p.bRace;
         document.getElementById('inp-ath-notes').value = p.notes;
+        document.getElementById('inp-pred-5k').value = gp['5K'] || '';
+        document.getElementById('inp-pred-10k').value = gp['10K'] || '';
+        document.getElementById('inp-pred-hm').value = gp['HM'] || '';
+        document.getElementById('inp-pred-fm').value = gp['FM'] || '';
         athEditor.classList.toggle('hidden');
       });
       document.getElementById('btn-ath-cancel').addEventListener('click', () => athEditor.classList.add('hidden'));
       document.getElementById('btn-ath-save').addEventListener('click', () => {
         const next = {
           aRace: document.getElementById('inp-ath-arace').value.trim() || DEFAULT_PROFILE.aRace,
+          aDist: document.getElementById('inp-ath-adist').value || 'HM',
           aDate: document.getElementById('inp-ath-adate').value || DEFAULT_PROFILE.aDate,
           aGoal: document.getElementById('inp-ath-agoal').value.trim() || DEFAULT_PROFILE.aGoal,
           bRace: document.getElementById('inp-ath-brace').value.trim() || DEFAULT_PROFILE.bRace,
           notes: document.getElementById('inp-ath-notes').value.trim() || DEFAULT_PROFILE.notes
         };
         try { localStorage.setItem('stride_athlete_profile_v1', JSON.stringify(next)); } catch (_) {}
+        const nextPreds = {
+          '5K': document.getElementById('inp-pred-5k').value.trim(),
+          '10K': document.getElementById('inp-pred-10k').value.trim(),
+          'HM': document.getElementById('inp-pred-hm').value.trim(),
+          'FM': document.getElementById('inp-pred-fm').value.trim()
+        };
+        try { localStorage.setItem('stride_garmin_preds_v1', JSON.stringify(nextPreds)); } catch (_) {}
+        selectedPredDist = next.aDist;
         athEditor.classList.add('hidden');
         renderAthlete();
       });
@@ -2156,6 +2242,24 @@
         const atts = pendingAttachments.slice();
         if (!qRaw && !atts.length) return;
         const q = qRaw || 'Please analyze the attached file(s) in the context of my training.';
+        const wantsPredSync = atts.some(a => a.kind === 'image') || /garmin|predict|5k|10k|half|marathon/i.test(q);
+        const qForModel = wantsPredSync
+          ? `${q}\n\n[System note: If the user shares or attaches Garmin race predictions (5K, 10K, Half Marathon, Marathon), append a final line with exact JSON: GARMIN_PREDS:{"5K":"mm:ss","10K":"mm:ss","HM":"h:mm:ss","FM":"h:mm:ss"} omitting any distance not shown.]`
+          : q;
+        const extractAndApplyPreds = replyText => {
+          if (!replyText) return replyText;
+          const m = replyText.match(/GARMIN_PREDS:\s*(\{[\s\S]*?\})/);
+          if (!m) return replyText;
+          try {
+            const parsed = JSON.parse(m[1]);
+            saveGarminPreds(parsed);
+            if (window.renderAthlete) window.renderAthlete();
+            const clean = replyText.replace(/\s*GARMIN_PREDS:\s*\{[\s\S]*?\}\s*$/, '').trim();
+            return `${clean}\n\n✓ Updated Garmin predictions on your Athlete tab.`;
+          } catch (_) {
+            return replyText;
+          }
+        };
         pendingAttachments = [];
         renderPendingAttachments();
 
@@ -2202,22 +2306,23 @@
                 method: 'POST',
                 headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                 body: JSON.stringify({
-                  coach: q,
+                  coach: qForModel,
                   ctx,
                   hist,
                   attachments: atts.map(a => ({ name: a.name, mimeType: a.mimeType, kind: a.kind, data: a.data }))
                 })
               });
             } else {
-              const coachUrl = `${syncUrl}?coach=${encodeURIComponent(q)}&ctx=${encodeURIComponent(JSON.stringify(ctx))}&hist=${encodeURIComponent(JSON.stringify(hist.map(h => ({ role: h.role, text: h.text }))))}`;
+              const coachUrl = `${syncUrl}?coach=${encodeURIComponent(qForModel)}&ctx=${encodeURIComponent(JSON.stringify(ctx))}&hist=${encodeURIComponent(JSON.stringify(hist.map(h => ({ role: h.role, text: h.text }))))}`;
               res = await fetch(coachUrl);
             }
             const raw = await res.text();
             let data = null;
             try { data = JSON.parse(raw); } catch (_) {}
             if (data && data.reply) {
-              saveTurn(data.reply);
-              placeholder.textContent = data.reply;
+              const cleanReply = extractAndApplyPreds(data.reply);
+              saveTurn(cleanReply);
+              placeholder.textContent = cleanReply;
               return;
             }
             if (data && data.error) {
@@ -2238,7 +2343,7 @@
 
         if (apiKey) {
           try {
-            const userParts = [{ text: `Context: ${JSON.stringify(ctx)}\nQuestion: ${q}` }, ...mediaParts];
+            const userParts = [{ text: `Context: ${JSON.stringify(ctx)}\nQuestion: ${qForModel}` }, ...mediaParts];
             const contents = [
               ...hist.map(h => ({ role: h.role, parts: Array.isArray(h.parts) && h.parts.length ? h.parts : [{ text: h.text }] })),
               { role: 'user', parts: userParts }
@@ -2254,8 +2359,9 @@
             const data = await res.json();
             const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text;
             if (txt) {
-              saveTurn(txt);
-              placeholder.textContent = txt;
+              const cleanTxt = extractAndApplyPreds(txt);
+              saveTurn(cleanTxt);
+              placeholder.textContent = cleanTxt;
               return;
             }
             if (data?.error?.message) {
