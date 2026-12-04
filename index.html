@@ -1321,6 +1321,14 @@
     document.addEventListener('DOMContentLoaded', () => {
       if (window.lucide) lucide.createIcons();
 
+      const sysDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)');
+      if (sysDark) {
+        STATE.dark = sysDark.matches;
+        sysDark.addEventListener('change', e => {
+          STATE.dark = e.matches;
+          applyTheme();
+        });
+      }
       applyTheme();
 
       try {
@@ -1712,30 +1720,37 @@
         return `This week: ${wkKm.toFixed(2)} / ${STATE.weeklyGoal} km (${Math.round((wkKm / STATE.weeklyGoal) * 100)}%). HRV ${latest.hrv} ms · RHR ${latest.rhr} bpm · TSB ${latest.tsb >= 0 ? '+' : ''}${latest.tsb} · Ramp ${ramp >= 0 ? '+' : ''}${ramp}/wk.\n\nAsk me about running today, your ramp rate & form, your last run, sleep recovery, or race predictions.`;
       }
 
+      const coachHistory = [];
       async function handleCoachAsk(question) {
         const q = question.trim();
         if (!q) return;
         appendCoachMsg('user', q);
         const ctx = {
-          weeklyGoalKm: STATE.weeklyGoal,
-          dailyWeek: STATE.dailyWeek,
-          latestWellness: (STATE.wellness || []).slice(-7),
-          recentRuns: (STATE.runs || []).slice(0, 5),
-          pbs: (STATE.pbs || []).filter(p => p.time !== '—')
+          goalKm: STATE.weeklyGoal,
+          wkKm: Number(((STATE.dailyWeek || []).reduce((a, b) => a + (b.km || 0), 0)).toFixed(2)),
+          wellness: (STATE.wellness || []).slice(-3),
+          runs: (STATE.runs || []).slice(0, 3).map(r => ({ d: r.date, n: r.name, km: r.dist, p: r.pace, hr: r.hr, ld: r.load, eff: r.eff })),
+          pbs: (STATE.pbs || []).filter(p => p.time !== '—').slice(0, 6).map(p => `${p.label}:${p.time}`)
         };
+        const hist = coachHistory.slice(-6);
         const syncUrl = document.getElementById('apps-script-url').value.trim();
         const apiKey = coachKeyEl.value.trim();
 
-        appendCoachMsg('coach', 'Thinking with live training data...');
+        appendCoachMsg('coach', 'Thinking...');
         const placeholder = coachMsgs.lastElementChild.querySelector('div:last-child');
 
         if (syncUrl) {
           try {
-            const coachUrl = `${syncUrl}?coach=${encodeURIComponent(q)}&ctx=${encodeURIComponent(JSON.stringify(ctx))}`;
+            const coachUrl = `${syncUrl}?coach=${encodeURIComponent(q)}&ctx=${encodeURIComponent(JSON.stringify(ctx))}&hist=${encodeURIComponent(JSON.stringify(hist))}`;
             const res = await fetch(coachUrl);
             const data = await res.json();
             if (data && data.reply) {
+              coachHistory.push({ role: 'user', text: q }, { role: 'model', text: data.reply });
               placeholder.textContent = data.reply;
+              return;
+            }
+            if (data && data.error) {
+              placeholder.textContent = `Gemini error: ${data.error}`;
               return;
             }
           } catch (_) {}
@@ -1743,20 +1758,28 @@
 
         if (apiKey) {
           try {
+            const contents = [
+              ...hist.map(h => ({ role: h.role, parts: [{ text: h.text }] })),
+              { role: 'user', parts: [{ text: `Context: ${JSON.stringify(ctx)}
+Question: ${q}` }] }
+            ];
             const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({
-                contents: [{ parts: [{ text: `You are STRIDE, a concise, data-driven running coach. Ground every number strictly in this athlete JSON:
-${JSON.stringify(ctx)}
-
-Athlete question: ${q}` }] }]
+                systemInstruction: { parts: [{ text: 'You are STRIDE, a smart, conversational running coach. Answer naturally like Gemini, grounding any numbers in the athlete context.' }] },
+                contents
               })
             });
             const data = await res.json();
             const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text;
             if (txt) {
+              coachHistory.push({ role: 'user', text: q }, { role: 'model', text: txt });
               placeholder.textContent = txt;
+              return;
+            }
+            if (data?.error?.message) {
+              placeholder.textContent = `Gemini error: ${data.error.message}`;
               return;
             }
           } catch (_) {}
