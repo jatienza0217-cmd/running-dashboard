@@ -1731,11 +1731,8 @@
 
         if (syncUrl) {
           try {
-            const res = await fetch(syncUrl, {
-              method: 'POST',
-              headers: { 'Content-Type': 'text/plain' },
-              body: JSON.stringify({ coach: q, ctx })
-            });
+            const coachUrl = `${syncUrl}?coach=${encodeURIComponent(q)}&ctx=${encodeURIComponent(JSON.stringify(ctx))}`;
+            const res = await fetch(coachUrl);
             const data = await res.json();
             if (data && data.reply) {
               placeholder.textContent = data.reply;
