@@ -19,41 +19,65 @@
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #101D2B;
-      --surface: #192A3A;
-      --elevated: #263B4D;
-      --border: #263B4D;
-      --ink: #E8F0F3;
-      --muted: #A7B8C5;
-      --accent: #79BCE0;
-      --pos: #49A98B;
-      --load: #E7A65D;
-      --warn: #D97979;
-      --neutral: #A7C6B2;
+      --bg: #0E1026;
+      --surface: #171B3A;
+      --elevated: #222854;
+      --border: rgba(165, 176, 214, 0.10);
+      --ink: #F8FAFC;
+      --muted: #A5B0D6;
+      --accent: #22D3EE;
+      --indigo: #A855F7;
+      --pos: #34D399;
+      --load: #FF758F;
+      --warn: #FB7185;
+      --neutral: #7B86FF;
     }
     body {
       font-family: 'Manrope', system-ui, -apple-system, sans-serif;
       background-color: var(--bg);
+      background-image: radial-gradient(ellipse 85% 42% at 50% -8%, rgba(100, 108, 255, 0.24), rgba(168, 85, 247, 0.08) 45%, transparent 72%);
+      background-repeat: no-repeat;
       color: var(--ink);
       color-scheme: dark;
     }
     body.light-mode {
       color-scheme: light;
-      --bg: #F3F5F6;
-      --surface: #E7ECEF;
-      --elevated: #D7E0E5;
-      --border: #CBD6DC;
-      --ink: #101D2B;
-      --muted: #4A5E70;
-      --accent: #1E75A8;
-      --pos: #2B8A6E;
-      --load: #C67D2E;
-      --warn: #B94E4E;
-      --neutral: #4B745D;
+      --bg: #F6F7FF;
+      --surface: #FFFFFF;
+      --elevated: #E8EBFC;
+      --border: #DCE1F9;
+      --ink: #121638;
+      --muted: #525B85;
+      --accent: #5561FF;
+      --indigo: #9333EA;
+      --pos: #10B981;
+      --load: #F43F5E;
+      --warn: #E11D48;
+      --neutral: #0EA5E9;
+      background-image: radial-gradient(ellipse 85% 42% at 50% -8%, rgba(85, 97, 255, 0.14), rgba(34, 211, 238, 0.06) 45%, transparent 72%);
+    }
+    .ed-grad-card {
+      background: linear-gradient(135deg, rgba(100, 108, 255, 0.14) 0%, rgba(168, 85, 247, 0.07) 50%, rgba(34, 211, 238, 0.06) 100%);
+    }
+    body.light-mode .ed-grad-card {
+      background: linear-gradient(135deg, rgba(85, 97, 255, 0.08) 0%, rgba(168, 85, 247, 0.04) 55%, rgba(34, 211, 238, 0.06) 100%);
     }
     .font-mono-num { font-family: 'IBM Plex Mono', ui-monospace, monospace; font-variant-numeric: tabular-nums; }
     .tabular-nums { font-variant-numeric: tabular-nums; }
     .ed-rule { border-color: var(--border); }
+    #runs-tbody > tr + tr, .divide-y.ed-rule > :not([hidden]) ~ :not([hidden]) {
+      border-color: rgba(165, 176, 214, 0.06) !important;
+    }
+    body.light-mode #runs-tbody > tr + tr, body.light-mode .divide-y.ed-rule > :not([hidden]) ~ :not([hidden]) {
+      border-color: #EEF1F9 !important;
+    }
+    button.border.ed-rule, input.border.ed-rule, select.border.ed-rule, textarea.border.ed-rule,
+    .inline-flex.border.ed-rule, .ed-grad-card, .ed-surface.border.ed-rule,
+    #coach-messages > div.border.ed-rule {
+      border-radius: 8px;
+    }
+    .inline-flex.border.ed-rule { overflow: hidden; }
+    .ed-grad-card { border-radius: 10px; }
     .ed-surface { background-color: var(--surface); border-color: var(--border); }
     .ed-muted { color: var(--muted); }
     .ed-accent { color: var(--accent); }
@@ -65,16 +89,38 @@
     .ed-hover-ink:hover { color: var(--ink) !important; }
     .ed-row-hover:hover { background-color: var(--surface) !important; }
     .liquid-glass {
-      background: rgba(25, 42, 58, 0.62);
-      backdrop-filter: blur(22px) saturate(180%);
-      -webkit-backdrop-filter: blur(22px) saturate(180%);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      background: rgba(23, 27, 58, 0.14);
+      backdrop-filter: blur(22px) saturate(190%);
+      -webkit-backdrop-filter: blur(22px) saturate(190%);
+      border: 0.5px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.24), inset 0 0.5px 0 rgba(255, 255, 255, 0.18);
+      isolation: isolate;
+      -webkit-backface-visibility: hidden;
+      backface-visibility: hidden;
     }
     body.light-mode .liquid-glass {
-      background: rgba(255, 255, 255, 0.68);
-      border: 1px solid rgba(15, 23, 42, 0.1);
-      box-shadow: 0 8px 28px rgba(15, 23, 42, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+      background: rgba(255, 255, 255, 0.20);
+      border: 0.5px solid rgba(255, 255, 255, 0.45);
+      box-shadow: 0 8px 24px rgba(18, 22, 56, 0.10), inset 0 0.5px 0 rgba(255, 255, 255, 0.65);
+    }
+    #mobile-nav {
+      transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1), opacity 320ms ease;
+      transform-origin: center bottom;
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+    body.glass-tinted .liquid-glass {
+      background: rgba(23, 27, 58, 0.80);
+      border-color: rgba(123, 134, 255, 0.26);
+    }
+    body.light-mode.glass-tinted .liquid-glass {
+      background: rgba(246, 247, 255, 0.86);
+      border-color: rgba(85, 97, 255, 0.18);
+    }
+    @media (prefers-reduced-transparency: reduce) {
+      .liquid-glass { background: var(--surface) !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+    }
+    @media (max-width: 767px) {
+      .fab-above-nav { bottom: calc(max(1.15rem, calc(env(safe-area-inset-bottom) + 0.35rem)) + 3.5rem) !important; }
     }
     .liquid-pill-active {
       background: rgba(255, 255, 255, 0.16);
@@ -143,9 +189,9 @@
     <div id="tab-viewport" style="overflow-x: clip;">
       <div id="tab-track" class="flex items-start w-full will-change-transform" style="transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);">
     <!-- OVERVIEW VIEW -->
-    <main id="view-overview" class="min-w-full max-w-full shrink-0 mt-4 space-y-12">
+    <main id="view-overview" class="min-w-full max-w-full shrink-0 mt-0 space-y-7">
       <!-- Overview Section Jump Bar -->
-      <div id="ov-sticky-nav" class="py-2 border-b ed-rule flex flex-wrap items-center justify-between gap-2">
+      <div id="ov-sticky-nav" class="py-2.5 border-b ed-rule flex flex-wrap items-center justify-between gap-2">
         <div class="flex flex-wrap items-center gap-1.5 font-mono-num text-[10px] uppercase tracking-wider">
           <button type="button" data-ov-jump="ov-sec-mileage" class="px-2 py-1 border ed-rule ed-muted ed-hover-ink transition">Mileage</button>
           <button type="button" data-ov-jump="ov-sec-recovery" class="px-2 py-1 border ed-rule ed-muted ed-hover-ink transition">Recovery</button>
@@ -161,8 +207,8 @@
       </div>
 
       <!-- INTRODUCTION & HERO SECTION -->
-      <section class="pb-8 border-b ed-rule">
-        <div class="flex flex-wrap items-baseline justify-between gap-2 mb-6">
+      <section class="pb-3 border-b ed-rule">
+        <div class="flex flex-wrap items-baseline justify-between gap-2 mb-4">
           <div>
             <span id="hero-week-range" class="font-mono-num text-[11px] uppercase tracking-[0.18em] ed-accent">Week 49 · Nov 30 – Dec 06, 2026</span>
             <h1 id="hero-week-title" class="text-xl sm:text-2xl font-bold tracking-tight mt-1">Steady aerobic build with strong autonomic rebound.</h1>
@@ -185,7 +231,7 @@
               <span id="badge-mileage" class="font-mono-num text-xs ed-accent">22.24 km total</span>
             </div>
             <div class="mt-4 w-full h-1.5 overflow-hidden" style="background-color: var(--elevated);">
-              <div id="kpi-mileage-bar" class="h-1.5 transition-all duration-300" style="width: 56%; background-color: var(--accent);"></div>
+              <div id="kpi-mileage-bar" class="h-1.5 transition-all duration-300" style="width: 56%; background: linear-gradient(90deg, #FF758F 0%, #A855F7 52%, #22D3EE 100%);"></div>
             </div>
             <div id="kpi-mileage-sub" class="mt-2 font-mono-num text-xs ed-muted">56% of 40 km target · 17.8 km remaining</div>
           </div>
@@ -208,6 +254,15 @@
             </div>
           </div>
         </div>
+
+        <!-- Compact 3-Stat Proof Strip -->
+        <div id="ov-proof-strip" class="mt-4 pt-3 border-t ed-rule flex flex-wrap items-center gap-x-5 gap-y-1.5 font-mono-num text-xs">
+          <div><span id="proof-runs" class="font-semibold ed-ink">428</span> <span class="ed-muted">runs logged</span></div>
+          <span class="ed-muted opacity-40 hidden sm:inline">&middot;</span>
+          <div><span id="proof-km" class="font-semibold ed-ink">3,306 km</span> <span class="ed-muted">all-time</span></div>
+          <span class="ed-muted opacity-40 hidden sm:inline">&middot;</span>
+          <div><span id="proof-race" class="font-semibold ed-accent">15d</span> <span id="proof-race-lbl" class="ed-muted">to A-Race</span></div>
+        </div>
       </section>
 
       <!-- SECTION 01 — TRAINING VOLUME -->
@@ -215,7 +270,7 @@
         <div class="flex flex-wrap items-end justify-between gap-4 mb-5">
           <div>
             <span class="font-mono-num text-[11px] uppercase tracking-[0.16em] ed-accent">Section 01 // Training Volume</span>
-            <h2 class="text-lg font-bold tracking-tight mt-0.5">Distance &amp; Running Frequency</h2>
+            <h2 class="text-lg font-bold tracking-tight mt-0.5">Volume vs. Weekly Target</h2>
             <p id="sub-mileage" class="font-mono-num text-xs ed-muted mt-0.5">Present week · Mon Nov 30 – Sun Dec 06</p>
           </div>
           <div class="inline-flex border ed-rule">
@@ -224,6 +279,12 @@
             <button type="button" id="mileage-mode-monthly" class="px-2.5 py-1 text-[11px] font-mono-num uppercase ed-muted transition">Monthly</button>
             <button type="button" id="mileage-mode-yearly" class="px-2.5 py-1 text-[11px] font-mono-num uppercase ed-muted transition">Yearly</button>
           </div>
+        </div>
+        <div id="mileage-legend" class="flex flex-wrap items-center gap-4 mb-3 font-mono-num text-[11px] ed-muted">
+          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm inline-block" style="background-color: var(--accent);"></span>Easy</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm inline-block" style="background-color: var(--load);"></span>Quality</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm inline-block" style="background-color: var(--indigo);"></span>Long run</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm inline-block border border-dashed" style="border-color: var(--indigo);"></span>Planned</span>
         </div>
         <div class="relative h-64">
           <canvas id="chart-mileage"></canvas>
@@ -352,14 +413,28 @@
         <div class="flex items-baseline justify-between mb-6">
           <div>
             <span class="font-mono-num text-[11px] uppercase tracking-[0.16em] ed-neutral">Section 04 // Coach's Journal</span>
-            <h2 class="text-lg font-bold tracking-tight mt-0.5">Training Interpretation &amp; Next Session</h2>
+            <h2 class="text-lg font-bold tracking-tight mt-0.5">Today's Call &amp; Training Execution</h2>
           </div>
           <span id="journal-date" class="font-mono-num text-[11px] ed-muted hidden sm:inline">LIVE EDITION</span>
         </div>
 
+        <!-- Side-by-Side Contrast: Current Shape vs A-Race Goal -->
+        <div class="mb-7 grid grid-cols-1 sm:grid-cols-2 border ed-rule ed-grad-card divide-y sm:divide-y-0 sm:divide-x ed-rule">
+          <div class="p-4">
+            <div class="font-mono-num text-[10px] uppercase tracking-[0.16em] ed-accent">Current Shape</div>
+            <div id="contrast-current-val" class="font-mono-num text-xl font-semibold mt-1 ed-ink">Garmin 1:52:47 · 5:20/km</div>
+            <div id="contrast-current-sub" class="font-mono-num text-[11px] ed-muted mt-1">Threshold 5:10/km · VO2 Max 48 · eFTP 294 W</div>
+          </div>
+          <div class="p-4">
+            <div class="font-mono-num text-[10px] uppercase tracking-[0.16em] ed-pos">A-Race Target</div>
+            <div id="contrast-goal-val" class="font-mono-num text-xl font-semibold mt-1 ed-ink">Sub-2:00 · 5:41/km</div>
+            <div id="contrast-goal-sub" class="font-mono-num text-[11px] ed-pos mt-1">+21s/km pace cushion · Taipei HM Dec 20</div>
+          </div>
+        </div>
+
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
           <article class="border-l-2 border-[#79BCE0] pl-4 py-0.5">
-            <div id="journal-summary-title" class="font-mono-num text-[10px] uppercase tracking-[0.18em] ed-accent mb-2">Weekly Summary · Efficiency</div>
+            <div id="journal-summary-title" class="font-mono-num text-[10px] uppercase tracking-[0.18em] ed-accent mb-2">This Week's Execution</div>
             <p id="journal-summary" class="text-sm leading-relaxed ed-muted"></p>
           </article>
 
@@ -390,16 +465,16 @@
           <table class="w-full text-left text-sm border-collapse">
             <thead>
               <tr class="border-b border-slate-200 text-xs uppercase text-slate-500 theme-muted">
-                <th class="py-2.5 pr-4 cursor-pointer hover:text-slate-900" data-sort="date">Date</th>
-                <th class="py-2.5 pr-4 cursor-pointer hover:text-slate-900" data-sort="name">Session</th>
-                <th class="py-2.5 pr-4 cursor-pointer hover:text-slate-900 text-right" data-sort="dist">Distance</th>
-                <th class="py-2.5 pr-4 cursor-pointer hover:text-slate-900 text-right" data-sort="paceSec">Pace</th>
-                <th class="py-2.5 pr-4 cursor-pointer hover:text-slate-900 text-right" data-sort="hr">Avg HR</th>
-                <th class="py-2.5 pr-4 cursor-pointer hover:text-slate-900 text-right" data-sort="load">Load</th>
-                <th class="py-2.5 cursor-pointer hover:text-slate-900 text-right" data-sort="eff">Efficiency</th>
+                <th class="py-2.5 pr-4 cursor-pointer ed-hover-ink" data-sort="date">Date</th>
+                <th class="py-2.5 pr-4 cursor-pointer ed-hover-ink" data-sort="name">Session</th>
+                <th class="py-2.5 pr-4 cursor-pointer ed-hover-ink text-right" data-sort="dist">Distance</th>
+                <th class="py-2.5 pr-4 cursor-pointer ed-hover-ink text-right" data-sort="paceSec">Pace</th>
+                <th class="py-2.5 pr-4 cursor-pointer ed-hover-ink text-right" data-sort="hr">Avg HR</th>
+                <th class="py-2.5 pr-4 cursor-pointer ed-hover-ink text-right" data-sort="load">Load</th>
+                <th class="py-2.5 cursor-pointer ed-hover-ink text-right" data-sort="eff">Efficiency</th>
               </tr>
             </thead>
-            <tbody id="runs-tbody" class="divide-y divide-slate-100 tabular-nums"></tbody>
+            <tbody id="runs-tbody" class="divide-y ed-rule tabular-nums"></tbody>
           </table>
         </div>
       </div>
@@ -765,9 +840,18 @@
           </div>
         </div>
 
-        <div class="border-t border-slate-200 pt-3">
-          <label for="coach-api-key" class="block text-xs font-semibold text-slate-700 mb-1">Optional: Local Gemini API Key (Fallback)</label>
-          <input id="coach-api-key" type="password" placeholder="Paste Gemini API key (only needed if Apps Script key isn't set)..." class="w-full px-3 py-1.5 text-xs rounded-lg border border-slate-200 bg-white text-slate-900 focus:outline-none">
+        <div class="border-t border-slate-200 pt-3 grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="coach-api-key" class="block text-xs font-semibold text-slate-700 mb-1">Optional: Local Gemini API Key</label>
+            <input id="coach-api-key" type="password" placeholder="Fallback key if needed..." class="w-full px-3 py-1.5 text-xs rounded-lg border border-slate-200 bg-white text-slate-900 focus:outline-none">
+          </div>
+          <div>
+            <label for="glass-style-select" class="block text-xs font-semibold text-slate-700 mb-1">iOS Liquid Glass Style</label>
+            <select id="glass-style-select" class="w-full px-3 py-1.5 text-xs rounded-lg border border-slate-200 bg-white text-slate-900 focus:outline-none">
+              <option value="clear">Clear (More Translucent)</option>
+              <option value="tinted">Tinted (Higher Contrast)</option>
+            </select>
+          </div>
         </div>
         <div id="import-status" class="text-xs text-emerald-600 hidden"></div>
       </div>
@@ -789,6 +873,53 @@
       sortCol: 'date',
       sortAsc: false,
       search: '',
+      trainingPlans: [
+        {
+          start: '2026-11-30', end: '2026-12-06', name: 'Week 20 · HM Peak', goalKm: 64,
+          days: [
+            { label: 'Mon', km: 0, type: 'rest', note: 'Rest' },
+            { label: 'Tue', km: 9.6, type: 'easy', note: 'Easy' },
+            { label: 'Wed', km: 9.6, type: 'quality', note: '7x800m' },
+            { label: 'Thu', km: 12.0, type: 'easy', note: 'Med-Long' },
+            { label: 'Fri', km: 9.6, type: 'quality', note: '5k Tempo' },
+            { label: 'Sat', km: 6.4, type: 'easy', note: 'Easy' },
+            { label: 'Sun', km: 19.2, type: 'long', note: '4x3k @5:41' }
+          ]
+        },
+        {
+          start: '2026-12-07', end: '2026-12-13', name: 'Week 21 · HM Taper', goalKm: 48,
+          days: [
+            { label: 'Mon', km: 0, type: 'rest', note: 'Rest' },
+            { label: 'Tue', km: 7.2, type: 'easy', note: 'Easy' },
+            { label: 'Wed', km: 9.6, type: 'quality', note: '6x800m' },
+            { label: 'Thu', km: 5.0, type: 'easy', note: 'Easy' },
+            { label: 'Fri', km: 7.2, type: 'easy', note: 'Easy' },
+            { label: 'Sat', km: 4.8, type: 'easy', note: 'Easy' },
+            { label: 'Sun', km: 12.5, type: 'long', note: 'Garmin 10K' }
+          ]
+        },
+        {
+          start: '2026-12-14', end: '2026-12-20', name: 'Week 22 · Race Week', goalKm: 25,
+          days: [
+            { label: 'Mon', km: 0, type: 'rest', note: 'Rest' },
+            { label: 'Tue', km: 4.5, type: 'easy', note: 'Easy' },
+            { label: 'Wed', km: 5.0, type: 'quality', note: '3x1k Race' },
+            { label: 'Thu', km: 4.0, type: 'easy', note: 'Easy' },
+            { label: 'Fri', km: 0, type: 'rest', note: 'Rest' },
+            { label: 'Sat', km: 3.0, type: 'easy', note: 'Shakeout' },
+            { label: 'Sun', km: 21.1, type: 'long', note: 'Taipei HM' }
+          ]
+        }
+      ],
+      plannedWeek: [
+        { label: 'Mon', km: 0, type: 'rest', note: 'Rest' },
+        { label: 'Tue', km: 9.6, type: 'easy', note: 'Easy' },
+        { label: 'Wed', km: 9.6, type: 'quality', note: '7x800m' },
+        { label: 'Thu', km: 12.0, type: 'easy', note: 'Med-Long' },
+        { label: 'Fri', km: 9.6, type: 'quality', note: '5k Tempo' },
+        { label: 'Sat', km: 6.4, type: 'easy', note: 'Easy' },
+        { label: 'Sun', km: 19.2, type: 'long', note: '4x3k @5:41' }
+      ],
       dailyWeek: [
         { label: 'Mon 30', km: 0, note: 'Rest day' },
         { label: 'Tue 1', km: 10.22, note: '6:21/km · 154 bpm · Load 72' },
@@ -937,15 +1068,60 @@
       const subEl = document.getElementById('sub-mileage');
       const badgeEl = document.getElementById('badge-mileage');
 
+      const legEl = document.getElementById('mileage-legend');
+      const projEl = document.getElementById('mileage-projected-line');
+      if (legEl) legEl.classList.toggle('hidden', mMode !== 'daily');
+      if (projEl) projEl.classList.toggle('hidden', mMode !== 'daily');
+
+      let mBorders = null, mPlannedFlags = null;
       if (mMode === 'daily') {
-        const tot = STATE.dailyWeek.reduce((a, b) => a + b.km, 0);
-        subEl.textContent = 'Present week (Mon Nov 30 – Sun Dec 6)';
-        badgeEl.textContent = `${tot.toFixed(2)} km total`;
-        mLabels = STATE.dailyWeek.map(d => d.label);
-        mData = STATE.dailyWeek.map(d => d.km);
-        mColors = STATE.dailyWeek.map(d => d.km > 0 ? p.accent : p.barIdle);
+        const st = getComputedStyle(document.body);
+        const cEasy = st.getPropertyValue('--accent').trim() || '#2563EB';
+        const cQual = st.getPropertyValue('--load').trim() || '#EA580C';
+        const cLong = st.getPropertyValue('--indigo').trim() || '#4F46E5';
+        const nowObj = new Date();
+        const nowDow = (nowObj.getDay() + 6) % 7;
+        const todayIsoStr = `${nowObj.getFullYear()}-${String(nowObj.getMonth() + 1).padStart(2, '0')}-${String(nowObj.getDate()).padStart(2, '0')}`;
+        const activePlan = (STATE.trainingPlans || []).find(w => todayIsoStr >= w.start && todayIsoStr <= w.end);
+        const planned = activePlan ? activePlan.days : (STATE.plannedWeek || []);
+        const dayRuns = STATE.dailyWeek || [];
+
+        mLabels = dayRuns.map((d, i) => {
+          const pl = planned[i];
+          const sub = d.km > 0 ? (/vo2|tempo|interval|speed|threshold/i.test(d.note || '') || (pl && pl.type === 'quality') ? 'Quality' : (i === 6 || d.km >= 14 ? 'Long' : 'Easy')) : (pl ? pl.note : 'Rest');
+          return [d.label, sub];
+        });
+        mData = dayRuns.map((d, i) => {
+          if (d.km > 0) return d.km;
+          const pl = planned[i];
+          return (i >= nowDow && pl && pl.km > 0) ? pl.km : 0;
+        });
+        mPlannedFlags = dayRuns.map((d, i) => d.km <= 0 && i >= nowDow && planned[i] && planned[i].km > 0);
+        const typeColor = (d, i) => {
+          const pl = planned[i];
+          const isQual = /vo2|tempo|interval|speed|threshold/i.test(d.note || '') || (pl && pl.type === 'quality');
+          const isLong = i === 6 || d.km >= 14 || (pl && pl.type === 'long');
+          return isLong ? cLong : (isQual ? cQual : cEasy);
+        };
+        mColors = dayRuns.map((d, i) => {
+          if (mPlannedFlags[i]) return 'transparent';
+          return d.km > 0 ? typeColor(d, i) : 'rgba(148,163,184,0.16)';
+        });
+        mBorders = dayRuns.map((d, i) => mPlannedFlags[i] ? typeColor(d, i) : 'transparent');
+
+        const doneKm = dayRuns.reduce((s, d) => s + (d.km || 0), 0);
+        const remPlanKm = dayRuns.reduce((s, d, i) => s + (mPlannedFlags[i] ? (planned[i].km || 0) : 0), 0);
+        const projKm = doneKm + remPlanKm;
+        subEl.textContent = `Done ${doneKm.toFixed(2)} km · Planned +${remPlanKm.toFixed(1)} km · Projected ${projKm.toFixed(1)} km`;
+        badgeEl.textContent = `${doneKm.toFixed(2)} km total`;
+        if (projEl) projEl.textContent = `Done ${doneKm.toFixed(2)} km · Planned remaining ${remPlanKm.toFixed(1)} km (dashed) · Projected week ${projKm.toFixed(1)} km`;
+        mOpts.scales.y.suggestedMax = Math.max(15, Math.ceil(Math.max(...mData, 10) + 2));
         mOpts.plugins.tooltip.callbacks = {
-          label: ctx => ` ${ctx.parsed.y} km (${STATE.dailyWeek[ctx.dataIndex].note})`
+          label: ctx => {
+            const i = ctx.dataIndex;
+            if (mPlannedFlags[i]) return ` Planned: ${ctx.parsed.y.toFixed(1)} km (${planned[i].note})`;
+            return ` ${ctx.parsed.y} km (${dayRuns[i].note})`;
+          }
         };
       } else {
         const src = mMode === 'weekly' ? STATE.weeklyMileage : (mMode === 'monthly' ? STATE.monthlyMileage : STATE.yearlyMileage);
@@ -965,11 +1141,48 @@
         };
       }
 
+      const dashedPlanPlugin = {
+        id: 'dashedPlanPlugin',
+        afterDatasetsDraw(chart) {
+          if (!mPlannedFlags) return;
+          const { ctx } = chart;
+          const meta = chart.getDatasetMeta(0);
+          const st = getComputedStyle(document.body);
+          const inkColor = st.getPropertyValue('--ink').trim() || '#F1F5F9';
+          const mutedColor = st.getPropertyValue('--muted').trim() || '#94A3B8';
+          ctx.save();
+          ctx.font = '600 10px "IBM Plex Mono", monospace';
+          ctx.textAlign = 'center';
+          meta.data.forEach((bar, i) => {
+            const val = mData[i];
+            if (mPlannedFlags[i] && val > 0) {
+              const { x, y, base, width } = bar.getProps(['x', 'y', 'base', 'width'], true);
+              const left = x - width / 2, h = base - y;
+              ctx.save();
+              ctx.strokeStyle = mBorders[i] || '#60A5FA';
+              ctx.lineWidth = 1.75;
+              ctx.setLineDash([4, 3]);
+              ctx.beginPath();
+              if (ctx.roundRect) ctx.roundRect(left, y, width, h, 4);
+              else ctx.rect(left, y, width, h);
+              ctx.stroke();
+              ctx.restore();
+            }
+            if (val > 0) {
+              ctx.fillStyle = mPlannedFlags[i] ? mutedColor : inkColor;
+              ctx.fillText(val.toFixed(1), bar.x, bar.y - 6);
+            }
+          });
+          ctx.restore();
+        }
+      };
+
       charts.mileage = new Chart(document.getElementById('chart-mileage'), {
         type: 'bar',
+        plugins: [dashedPlanPlugin],
         data: {
           labels: mLabels,
-          datasets: [{ data: mData, backgroundColor: mColors, borderRadius: 2, maxBarThickness: 36 }]
+          datasets: [{ data: mData, backgroundColor: mColors, borderRadius: 4, maxBarThickness: 40 }]
         },
         options: mOpts
       });
@@ -1550,6 +1763,31 @@
       const slH = Math.floor(sl), slM = Math.round((sl - slH) * 60);
       const slStr = `${slH}h ${String(slM).padStart(2, '0')}m`;
       const warnTitleEl = document.getElementById('journal-warn-title');
+      // Sync Proof Strip & Shape vs Goal Contrast Card
+      const aStats = STATE.athleteStats || {};
+      const pRunsEl = document.getElementById('proof-runs');
+      const pKmEl = document.getElementById('proof-km');
+      const pRaceEl = document.getElementById('proof-race');
+      const pRaceLblEl = document.getElementById('proof-race-lbl');
+      if (pRunsEl) pRunsEl.textContent = String(aStats.allRuns ?? 428);
+      if (pKmEl) pKmEl.textContent = `${Math.round(aStats.allKm ?? 3306).toLocaleString()} km`;
+      try {
+        const prof = JSON.parse(localStorage.getItem('stride_athlete_profile_v1') || 'null') || { aRace: 'Taipei HM', aDate: '2026-12-20', aGoal: 'Sub-2:00 (5:41/km)' };
+        const gp = JSON.parse(localStorage.getItem('stride_garmin_preds_v1') || 'null') || {};
+        const dA = prof.aDate ? Math.round((new Date(prof.aDate + 'T00:00:00') - new Date().setHours(0,0,0,0)) / 86400000) : null;
+        if (pRaceEl && dA !== null) pRaceEl.textContent = dA > 0 ? `${dA}d` : dA === 0 ? 'Today' : 'Done';
+        if (pRaceLblEl) pRaceLblEl.textContent = `to ${prof.aRace || 'A-Race'}`;
+        const cCur = document.getElementById('contrast-current-val');
+        const cCurSub = document.getElementById('contrast-current-sub');
+        const cGoal = document.getElementById('contrast-goal-val');
+        const cGoalSub = document.getElementById('contrast-goal-sub');
+        const distKey = prof.aDist || 'HM';
+        if (cCur && gp[distKey]) cCur.textContent = `Garmin ${gp[distKey]}`;
+        if (cCurSub) cCurSub.textContent = `Threshold ${aStats.threshPace || '5:10/km'} · VO2 Max ${STATE.vo2max || 48} · eFTP ${aStats.eftp ?? 294} W`;
+        if (cGoal) cGoal.textContent = prof.aGoal || 'Sub-2:00 · 5:41/km';
+        if (cGoalSub) cGoalSub.textContent = `${prof.aRace || 'Taipei HM'} · ${prof.aDate || '2026-12-20'}`;
+      } catch (_) {}
+
       const warnEl = document.getElementById('journal-warn');
       if (sl > 0 && sl < 7.0) {
         if (warnTitleEl) warnTitleEl.textContent = 'Recovery Watch · Sleep Deficit';
@@ -1605,6 +1843,23 @@
       }
       if (payload.athleteStats) {
         STATE.athleteStats = payload.athleteStats;
+      }
+      if (Array.isArray(payload.trainingPlans) && payload.trainingPlans.length) {
+        STATE.trainingPlans = payload.trainingPlans;
+      }
+      {
+        const nowO = new Date();
+        const tIso = `${nowO.getFullYear()}-${String(nowO.getMonth() + 1).padStart(2, '0')}-${String(nowO.getDate()).padStart(2, '0')}`;
+        const curPlan = (STATE.trainingPlans || []).find(w => tIso >= w.start && tIso <= w.end);
+        if (curPlan && curPlan.goalKm > 0) {
+          let ovWeek = '';
+          try { ovWeek = localStorage.getItem('running_goal_override_week') || ''; } catch (_) {}
+          if (ovWeek !== curPlan.start) {
+            STATE.weeklyGoal = curPlan.goalKm;
+            const gInp = document.getElementById('weekly-goal-input');
+            if (gInp) gInp.value = String(STATE.weeklyGoal);
+          }
+        }
       }
       if (Array.isArray(payload.coachNotes)) {
         STATE.coachNotes = payload.coachNotes;
@@ -1805,7 +2060,13 @@
         const val = parseFloat(e.target.value);
         if (!val || val <= 0) return;
         STATE.weeklyGoal = val;
-        try { localStorage.setItem('running_weekly_goal', String(STATE.weeklyGoal)); } catch (_) {}
+        try {
+          localStorage.setItem('running_weekly_goal', String(STATE.weeklyGoal));
+          const nowO = new Date();
+          const tIso = `${nowO.getFullYear()}-${String(nowO.getMonth() + 1).padStart(2, '0')}-${String(nowO.getDate()).padStart(2, '0')}`;
+          const curPlan = (STATE.trainingPlans || []).find(w => tIso >= w.start && tIso <= w.end);
+          if (curPlan) localStorage.setItem('running_goal_override_week', curPlan.start);
+        } catch (_) {}
         updateGoalUI();
       });
 
@@ -2069,7 +2330,7 @@
       });
 
       const DEFAULT_SPLITS_MAP = { '5K': '2, 2, 1', '10K': '3, 4, 3', 'HM': '5, 5, 5, 4, 2.1', 'FM': '10, 11, 11, 10.2' };
-      const DEFAULT_RACE_PLAN = { dist: 'HM', target: '1:55:00', strategy: 'negative', mode: 'phases', customSplits: '5, 5, 5, 4, 2.1', course: null };
+      const DEFAULT_RACE_PLAN = { dist: 'HM', target: '1:55:00', strategy: 'negative', mode: 'phases', customSplits: '5, 5, 5, 4, 2.1', course: null, fuelTitle: '', fuelDetail: '', customCues: null };
       let rpElevChart = null;
       let pendingCourseImage = null;
 
@@ -2273,26 +2534,28 @@
             plan.dist === '10K' ? (midFrac < 0.5 ? '164–172' : '172–180') :
             plan.dist === 'HM' ? (midFrac < 0.35 ? '158–166 (Z3)' : midFrac < 0.8 ? '166–174 (Z3/Z4)' : '174–184 (Z4+)') :
             (midFrac < 0.5 ? '152–160 (Z2)' : midFrac < 0.85 ? '160–168 (Z3)' : '168–178 (Z4)');
-          const cue = bi === 0 ? 'Controlled start, settle into rhythm' :
+          const customCue = Array.isArray(plan.customCues) && plan.customCues[bi] ? plan.customCues[bi] : null;
+          const cue = customCue || (bi === 0 ? 'Controlled start, settle into rhythm' :
             bi === splitLens.length - 1 ? 'Empty the tank to the finish' :
             (course && elevDiff >= 15) ? `Climb (+${elevDiff}m) — run by HR effort` :
-            plan.dist === 'HM' && bCum >= 1800 && bCum <= 2700 ? 'Gel #1 + water · hold steady' :
-            plan.dist === 'HM' && bCum >= 3900 && bCum <= 5100 ? 'Gel #2 + water · lift effort' :
-            midFrac >= 0.7 ? 'Increase cadence, pass smoothly' : 'Hold steady aerobic/tempo form';
+            plan.dist === 'HM' && bi === 1 ? 'Gel #1 + water (~35m) · hold rhythm' :
+            plan.dist === 'HM' && bi === 2 ? 'Gel #2 + water (~70m) · lift effort' :
+            midFrac >= 0.7 ? 'Increase cadence, pass smoothly' : 'Hold steady aerobic/tempo form');
           const fmtKm = x => Number.isInteger(Number(x.toFixed(1))) ? String(Math.round(x)) : x.toFixed(1);
           const lbl = `Km ${fmtKm(startKm)}–${fmtKm(endKm)} (${fmtKm(segRaw)} km)`;
           return { lbl, shortLbl: `Km ${fmtKm(startKm)}–${fmtKm(endKm)}`, startKm, endKm, pace: fmtPace(avgP), cum: fmtHMS(bCum), hr, cue, elevDiff };
         });
 
         const openPace = kmPaces[0], midPace = kmPaces[Math.floor(kmPaces.length * 0.5)], closePace = kmPaces[kmPaces.length - 1];
-        const fuelText = plan.dist === '5K' ? 'None needed (pre-race sip)' :
+        const defaultFuelTitle = plan.dist === '5K' || plan.dist === '10K' ? 'Light' : plan.dist === 'HM' ? '2–3 Gels' : '6–8 Gels';
+        const defaultFuelDetail = plan.dist === '5K' ? 'None needed (pre-race sip)' :
           plan.dist === '10K' ? 'Water at 5 km · Optional 1 gel' :
           plan.dist === 'HM' ? '2–3 gels (~35m, ~70m) · 45–60 g/hr' : '60–80 g carbs/hr · Gel every 25–30m';
         document.getElementById('rp-summary').innerHTML = [
           { k: 'Avg Pace', v: fmtPace(avgPace), s: `Target ${fmtHMS(totalSec)}` },
           { k: 'Opening Km', v: fmtPace(openPace), s: 'Controlled start' },
           { k: 'Closing Kick', v: fmtPace(closePace), s: `Mid ${fmtPace(midPace)}` },
-          { k: 'Fueling Plan', v: plan.dist === '5K' || plan.dist === '10K' ? 'Light' : plan.dist === 'HM' ? '2–3 Gels' : '6–8 Gels', s: fuelText }
+          { k: 'Fueling Plan', v: plan.fuelTitle || defaultFuelTitle, s: plan.fuelDetail || defaultFuelDetail }
         ].map(x => `
           <div class="border-l ed-rule pl-3">
             <div class="font-mono-num text-[10px] uppercase tracking-wider ed-muted">${x.k}</div>
@@ -2545,17 +2808,38 @@
         const pill = document.getElementById('mnav-pill');
         const btns = Array.from(document.querySelectorAll('#mobile-nav button[data-mnav]'));
         if (!mnav || !pill || !btns.length) return;
-        let active = false, scrubbed = false, cancelled = false, startX = 0, startY = 0, curPos = 0;
+        let active = false, scrubbed = false, cancelled = false, startX = 0, startY = 0, prevX = 0, prevT = 0, curPos = 0;
+
+        // Scroll-reactive condense/expand on #mobile-nav (matches iOS 26 Liquid Glass)
+        let lastSY = window.scrollY || 0, expandTimer = null, isCondensed = false;
+        const setNavScale = condensed => {
+          if (isCondensed === condensed) return;
+          isCondensed = condensed;
+          mnav.style.transform = condensed ? 'translate3d(0, 3px, 0) scale(0.94)' : 'translate3d(0, 0, 0) scale(1)';
+        };
+        window.addEventListener('scroll', () => {
+          const sy = window.scrollY || (document.scrollingElement ? document.scrollingElement.scrollTop : 0);
+          if (sy > lastSY + 12 && sy > 70) {
+            setNavScale(true);
+            lastSY = sy;
+          } else if (sy < lastSY - 12 || sy <= 30) {
+            setNavScale(false);
+            lastSY = sy;
+          }
+          if (expandTimer) clearTimeout(expandTimer);
+          expandTimer = setTimeout(() => setNavScale(false), 950);
+        }, { passive: true });
 
         mnav.addEventListener('pointerdown', e => {
-          // Ignore touches right on the iPhone Home Indicator swipe-up edge
           if (e.clientY > window.innerHeight - 18) { active = false; return; }
           active = true; scrubbed = false; cancelled = false;
-          startX = e.clientX; startY = e.clientY;
+          startX = prevX = e.clientX; startY = e.clientY; prevT = performance.now();
+          isCondensed = false;
+          mnav.style.transform = 'translate3d(0, 0, 0) scale(1.02)';
           curPos = Math.max(0, TAB_ORDER.indexOf(STATE.activeView));
           try { mnav.setPointerCapture(e.pointerId); } catch (_) {}
-          pill.style.transition = 'transform 140ms ease';
-          pill.style.transform = `translate3d(${curPos * 100}%, 0, 0) scale(1.07)`;
+          pill.style.transition = 'transform 160ms cubic-bezier(0.22, 1.2, 0.36, 1)';
+          pill.style.transform = `translate3d(${curPos * 100}%, 0, 0) scale(1.08)`;
         });
 
         mnav.addEventListener('pointermove', e => {
@@ -2564,17 +2848,22 @@
           const dy = e.clientY - startY;
           if (!scrubbed && Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) {
             cancelled = true;
+            mnav.style.transform = 'translate3d(0, 0, 0) scale(1)';
             setView(STATE.activeView, { instant: true });
             return;
           }
           if (!scrubbed && Math.abs(dx) > 5) scrubbed = true;
           if (!scrubbed) return;
+          const nowT = performance.now();
+          const vel = Math.abs(e.clientX - prevX) / Math.max(4, nowT - prevT);
+          prevX = e.clientX; prevT = nowT;
+          const stretchX = 1.06 + Math.min(0.18, vel * 0.12);
           const rect = mnav.getBoundingClientRect();
           const innerW = Math.max(1, rect.width - 8);
           const raw = ((e.clientX - rect.left - 4) / innerW) * TAB_ORDER.length - 0.5;
           curPos = Math.max(0, Math.min(TAB_ORDER.length - 1, raw));
           pill.style.transition = 'none';
-          pill.style.transform = `translate3d(${curPos * 100}%, 0, 0) scale(1.07)`;
+          pill.style.transform = `translate3d(${curPos * 100}%, 0, 0) scaleX(${stretchX.toFixed(3)}) scaleY(1.08)`;
           const hoverIdx = Math.round(curPos);
           btns.forEach((b, i) => {
             const on = i === hoverIdx;
@@ -2587,6 +2876,7 @@
         const endScrub = e => {
           if (!active) return;
           active = false;
+          mnav.style.transform = 'translate3d(0, 0, 0) scale(1)';
           try { mnav.releasePointerCapture(e.pointerId); } catch (_) {}
           if (cancelled) { setView(STATE.activeView); return; }
           if (scrubbed) {
@@ -3071,19 +3361,39 @@
         if (!qRaw && !atts.length) return;
         const q = qRaw || 'Please analyze the attached file(s) in the context of my training.';
         const wantsPredSync = atts.some(a => a.kind === 'image') || /garmin|predict|5k|10k|half|marathon/i.test(q);
+        const wantsPlanSync = /fuel|gel|carb|hydrat|salt|water|electrolyte|split|race plan|pacing|cue/i.test(q);
         const extractAndApplyPreds = replyText => {
           if (!replyText) return replyText;
           const m = replyText.match(/GARMIN_PREDS:\s*(\{[\s\S]*?\})/);
-          if (!m) return replyText;
+          if (m) {
           try {
             const parsed = JSON.parse(m[1]);
             saveGarminPreds(parsed);
             if (window.renderAthlete) window.renderAthlete();
-            const clean = replyText.replace(/\s*GARMIN_PREDS:\s*\{[\s\S]*?\}\s*$/, '').trim();
-            return `${clean}\n\n✓ Updated Garmin predictions on your Athlete tab.`;
-          } catch (_) {
-            return replyText;
+            replyText = replyText.replace(/\s*GARMIN_PREDS:\s*\{[\s\S]*?\}\s*/g, '').trim() + '\n\n✓ Updated Garmin predictions on your Athlete tab.';
+          } catch (_) {}
           }
+          return replyText;
+        };
+        const extractAndApplyAll = replyText => {
+          let out = extractAndApplyPreds(replyText);
+          if (!out) return out;
+          const rpMatch = out.match(/RACE_PLAN_UPDATE:\s*(\{[\s\S]*?\})/);
+          if (rpMatch) {
+            try {
+              const upd = JSON.parse(rpMatch[1]);
+              const curPlan = getRacePlan();
+              if (upd.fuelTitle) curPlan.fuelTitle = String(upd.fuelTitle);
+              if (upd.fuelDetail) curPlan.fuelDetail = String(upd.fuelDetail);
+              if (Array.isArray(upd.cues)) curPlan.customCues = upd.cues.map(c => String(c));
+              if (upd.customSplits) curPlan.customSplits = String(upd.customSplits);
+              if (upd.target) curPlan.target = String(upd.target);
+              saveRacePlan(curPlan);
+              if (typeof renderRacePlanner === 'function') renderRacePlanner();
+              out = out.replace(/\s*RACE_PLAN_UPDATE:\s*\{[\s\S]*?\}\s*/g, '').trim() + '\n\n✓ Updated Race Planner fueling & cues.';
+            } catch (_) {}
+          }
+          return out;
         };
         pendingAttachments = [];
         renderPendingAttachments();
@@ -3111,9 +3421,10 @@
           profile: (() => { try { return JSON.parse(localStorage.getItem('stride_athlete_profile_v1') || 'null') || DEFAULT_PROFILE; } catch (_) { return DEFAULT_PROFILE; } })()
         };
         const pinNote = `[Pin: Use ctx.today.tsb (${ctx.today.tsb}) as the single authoritative current Form/TSB, and ctx.wkKm (${ctx.wkKm} km across ${ctx.wkSessions} runs) as current weekly total. Efficiency is speed/HR ratio.]`;
-        const qForModel = wantsPredSync
-          ? `${q}\n\n${pinNote}\n[If the user shares or attaches Garmin race predictions (5K, 10K, Half Marathon, Marathon), append a final line with exact JSON: GARMIN_PREDS:{"5K":"mm:ss","10K":"mm:ss","HM":"h:mm:ss","FM":"h:mm:ss"} omitting any distance not shown.]`
-          : `${q}\n\n${pinNote}`;
+        const extraTags = [];
+        if (wantsPredSync) extraTags.push('[If the user shares or attaches Garmin race predictions (5K, 10K, Half Marathon, Marathon), append a final line: GARMIN_PREDS:{"5K":"mm:ss","10K":"mm:ss","HM":"h:mm:ss","FM":"h:mm:ss"} omitting any distance not shown.]');
+        if (wantsPlanSync) extraTags.push(`[If the user asks to adjust their race fueling, gels, hydration, or split cues (current phase splits: ${getRacePlan().customSplits}), append a final line: RACE_PLAN_UPDATE:{"fuelTitle":"...","fuelDetail":"...","cues":["cue for phase 1","cue for phase 2",...]}]`);
+        const qForModel = `${q}\n\n${pinNote}${extraTags.length ? '\n' + extraTags.join('\n') : ''}`;
         const hist = coachHistory.slice(-6).map((h, i, arr) => {
           if (i < arr.length - 4 && Array.isArray(h.parts)) {
             return { role: h.role, text: h.text, parts: [{ text: h.text }] };
@@ -3166,7 +3477,7 @@
                 STATE.coachNotes = [data.savedNote, ...(STATE.coachNotes || [])].slice(0, 20);
                 if (window.renderAthlete) window.renderAthlete();
               }
-              const cleanReply = extractAndApplyPreds(data.reply);
+              const cleanReply = extractAndApplyAll(data.reply);
               saveTurn(cleanReply);
               placeholder.innerHTML = renderCoachMarkdown(cleanReply);
               return;
@@ -3205,7 +3516,7 @@
             const data = await res.json();
             const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text;
             if (txt) {
-              const cleanTxt = extractAndApplyPreds(txt);
+              const cleanTxt = extractAndApplyAll(txt);
               saveTurn(cleanTxt);
               placeholder.innerHTML = renderCoachMarkdown(cleanTxt);
               return;
@@ -3233,10 +3544,21 @@
       document.getElementById('btn-open-coach').addEventListener('click', openCoach);
       if (fabCoach) {
         let fabIdleTimer = null, fabActive = false, fabDragged = false;
-        let fabStartX = 0, fabStartY = 0, fabOrigL = 0, fabOrigT = 0;
+        let fabStartX = 0, fabStartY = 0, fabOrigL = 0, fabOrigT = 0, fabCurL = 0, fabCurT = 0;
         let lastX = 0, lastY = 0, lastT = 0, vx = 0, vy = 0;
-        const springCss = 'left 380ms cubic-bezier(0.22, 1.18, 0.36, 1), top 380ms cubic-bezier(0.22, 1.18, 0.36, 1), transform 180ms cubic-bezier(0.22, 1, 0.36, 1), opacity 300ms ease';
-        fabCoach.style.transition = springCss;
+        const mnavEl = document.getElementById('mobile-nav');
+        const getFabMaxY = () => {
+          if (mnavEl && window.innerWidth < 768) {
+            const mr = mnavEl.getBoundingClientRect();
+            if (mr.top > 120) return Math.min(window.innerHeight - 62, mr.top - 60);
+          }
+          return window.innerHeight - 72;
+        };
+        const setFabPos = (x, y, scale = 1) => {
+          fabCurL = x; fabCurT = y;
+          fabCoach.style.transform = `translate3d(${x}px, ${y}px, 0) scale(${scale})`;
+        };
+        const springCss = 'transform 420ms cubic-bezier(0.22, 1.16, 0.36, 1), opacity 300ms ease';
 
         const wakeFab = () => {
           fabCoach.style.opacity = '0.95';
@@ -3252,10 +3574,16 @@
           lastT = performance.now();
           const rect = fabCoach.getBoundingClientRect();
           fabOrigL = rect.left; fabOrigT = rect.top;
+          fabCoach.classList.remove('fab-above-nav', 'right-3.5', 'md:bottom-6', 'md:right-6');
+          fabCoach.style.left = '0px'; fabCoach.style.top = '0px';
           fabCoach.style.right = 'auto'; fabCoach.style.bottom = 'auto';
-          fabCoach.style.left = `${fabOrigL}px`; fabCoach.style.top = `${fabOrigT}px`;
-          fabCoach.style.transition = 'transform 160ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease';
-          fabCoach.style.transform = 'scale(1.08)';
+          fabCoach.style.transition = 'none';
+          setFabPos(fabOrigL, fabOrigT, 1);
+          requestAnimationFrame(() => {
+            if (!fabActive) return;
+            fabCoach.style.transition = 'transform 160ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease';
+            setFabPos(fabOrigL, fabOrigT, 1.08);
+          });
           try { fabCoach.setPointerCapture(e.pointerId); } catch (_) {}
           wakeFab();
         });
@@ -3268,11 +3596,14 @@
           vy = (e.clientY - lastY) / dt;
           lastX = e.clientX; lastY = e.clientY; lastT = nowT;
           const dx = e.clientX - fabStartX, dy = e.clientY - fabStartY;
-          if (!fabDragged && Math.hypot(dx, dy) > 6) fabDragged = true;
+          if (!fabDragged && Math.hypot(dx, dy) > 6) {
+            fabDragged = true;
+            fabCoach.style.transition = 'none';
+          }
           if (!fabDragged) return;
-          const nx = Math.max(8, Math.min(window.innerWidth - 52, fabOrigL + dx));
-          const ny = Math.max(52, Math.min(window.innerHeight - 116, fabOrigT + dy));
-          fabCoach.style.left = `${nx}px`; fabCoach.style.top = `${ny}px`;
+          const nx = Math.max(8, Math.min(window.innerWidth - 58, fabOrigL + dx));
+          const ny = Math.max(52, Math.min(getFabMaxY(), fabOrigT + dy));
+          setFabPos(nx, ny, 1.08);
         });
 
         const releaseFab = e => {
@@ -3280,14 +3611,15 @@
           fabActive = false;
           try { fabCoach.releasePointerCapture(e.pointerId); } catch (_) {}
           fabCoach.style.transition = springCss;
-          fabCoach.style.transform = 'scale(1)';
-          if (!fabDragged) { openCoach(); return; }
-          const rect = fabCoach.getBoundingClientRect();
-          const projX = rect.left + rect.width / 2 + vx * 140;
-          const projY = Math.max(56, Math.min(window.innerHeight - 116, rect.top + vy * 140));
+          if (!fabDragged) {
+            setFabPos(fabOrigL, fabOrigT, 1);
+            openCoach();
+            return;
+          }
+          const projX = fabCurL + 25 + vx * 140;
+          const projY = Math.max(56, Math.min(getFabMaxY(), fabCurT + vy * 140));
           const dockLeft = projX < window.innerWidth / 2;
-          fabCoach.style.left = dockLeft ? '12px' : `${window.innerWidth - 56}px`;
-          fabCoach.style.top = `${projY}px`;
+          setFabPos(dockLeft ? 12 : window.innerWidth - 62, projY, 1);
           wakeFab();
         };
         fabCoach.addEventListener('pointerup', releaseFab);
@@ -3329,6 +3661,18 @@
         btnScrollBot.addEventListener('click', () => smoothScrollToY(getActiveBottomY()));
       }
 
+      const glassSel = document.getElementById('glass-style-select');
+      const applyGlassStyle = mode => {
+        document.body.classList.toggle('glass-tinted', mode === 'tinted');
+        if (glassSel) glassSel.value = mode === 'tinted' ? 'tinted' : 'clear';
+      };
+      try { applyGlassStyle(localStorage.getItem('stride_glass_style_v1') || 'clear'); } catch (_) {}
+      if (glassSel) {
+        glassSel.addEventListener('change', () => {
+          try { localStorage.setItem('stride_glass_style_v1', glassSel.value); } catch (_) {}
+          applyGlassStyle(glassSel.value);
+        });
+      }
       const wtSel = document.getElementById('week-type-select');
       if (wtSel) {
         try { wtSel.value = localStorage.getItem('stride_week_type_v1') || 'normal'; } catch (_) {}
@@ -3418,13 +3762,13 @@
   </div>
 
   <!-- Floating Liquid Glass Go-to-Bottom Button -->
-  <button type="button" id="btn-scroll-bot" aria-label="Jump to bottom" title="Jump to bottom" class="fixed bottom-[4.75rem] left-3.5 md:bottom-6 md:left-6 z-40 w-10 h-10 rounded-full liquid-glass flex items-center justify-center ed-ink transition-opacity duration-200">
+  <button type="button" id="btn-scroll-bot" aria-label="Jump to bottom" title="Jump to bottom" class="fixed fab-above-nav left-3.5 md:bottom-6 md:left-6 z-40 w-10 h-10 rounded-full liquid-glass flex items-center justify-center ed-ink transition-opacity duration-200">
     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
   </button>
 
   <!-- Floating AssistiveTouch-style Liquid Glass Ask Coach Button -->
-  <button type="button" id="fab-coach" aria-label="Ask Coach" title="Ask Coach" class="fixed bottom-[4.75rem] right-3.5 md:bottom-6 md:right-6 z-40 w-11 h-11 rounded-full liquid-glass flex items-center justify-center ed-accent transition-opacity duration-300 touch-none select-none" style="opacity: 0.92;">
-    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+  <button type="button" id="fab-coach" aria-label="Ask Coach" title="Ask Coach" class="fixed fab-above-nav right-3.5 md:bottom-6 md:right-6 z-50 w-[50px] h-[50px] rounded-full liquid-glass flex items-center justify-center ed-accent transition-opacity duration-300 touch-none select-none" style="opacity: 0.92;">
+    <svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
   </button>
 
   <!-- iOS Liquid Glass Floating Mobile Bottom Navigation -->
