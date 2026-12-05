@@ -64,7 +64,28 @@
     .ed-ink { color: var(--ink); }
     .ed-hover-ink:hover { color: var(--ink) !important; }
     .ed-row-hover:hover { background-color: var(--surface) !important; }
-    .ed-mobile-nav { background-color: var(--bg); border-color: var(--border); }
+    .liquid-glass {
+      background: rgba(25, 42, 58, 0.62);
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    }
+    body.light-mode .liquid-glass {
+      background: rgba(255, 255, 255, 0.68);
+      border: 1px solid rgba(15, 23, 42, 0.1);
+      box-shadow: 0 8px 28px rgba(15, 23, 42, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    }
+    .liquid-pill-active {
+      background: rgba(255, 255, 255, 0.16);
+      color: var(--ink) !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    }
+    body.light-mode .liquid-pill-active {
+      background: rgba(15, 23, 42, 0.08);
+      color: var(--ink) !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+    }
     .ed-tab-active { color: var(--ink) !important; border-bottom: 2px solid var(--accent) !important; }
     .ed-seg-active { background-color: var(--accent) !important; color: #101D2B !important; font-weight: 600; }
     body.light-mode .ed-seg-active { color: #FFFFFF !important; }
@@ -76,6 +97,11 @@
     #seiler-strip { background-color: transparent !important; border-color: var(--border) !important; }
     body { overscroll-behavior-y: contain; }
     .tab-pane-inactive { height: 0 !important; overflow: hidden !important; opacity: 0 !important; pointer-events: none !important; margin-top: 0 !important; }
+    @keyframes coachPulse { 0%, 80%, 100% { opacity: 0.25; transform: scale(0.85); } 40% { opacity: 1; transform: scale(1.1); } }
+    .coach-dot { display: inline-block; width: 5px; height: 5px; border-radius: 9999px; background-color: var(--accent); animation: coachPulse 1.2s infinite ease-in-out; }
+    .coach-dot:nth-child(2) { animation-delay: 0.2s; }
+    .coach-dot:nth-child(3) { animation-delay: 0.4s; }
+    @media (max-width: 767px) { input, textarea, select { font-size: 16px !important; } }
   </style>
 </head>
 <body class="min-h-screen pb-20 md:pb-8 transition-colors duration-200">
@@ -114,18 +140,34 @@
       </div>
     </header>
 
-    <div id="tab-viewport" class="overflow-x-hidden">
+    <div id="tab-viewport" style="overflow-x: clip;">
       <div id="tab-track" class="flex items-start w-full will-change-transform" style="transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);">
     <!-- OVERVIEW VIEW -->
-    <main id="view-overview" class="min-w-full max-w-full shrink-0 mt-7 space-y-12">
+    <main id="view-overview" class="min-w-full max-w-full shrink-0 mt-4 space-y-12">
+      <!-- Overview Section Jump Bar -->
+      <div id="ov-sticky-nav" class="py-2 border-b ed-rule flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-1.5 font-mono-num text-[10px] uppercase tracking-wider">
+          <button type="button" data-ov-jump="ov-sec-mileage" class="px-2 py-1 border ed-rule ed-muted ed-hover-ink transition">Mileage</button>
+          <button type="button" data-ov-jump="ov-sec-recovery" class="px-2 py-1 border ed-rule ed-muted ed-hover-ink transition">Recovery</button>
+          <button type="button" data-ov-jump="ov-sec-load" class="px-2 py-1 border ed-rule ed-muted ed-hover-ink transition">Load</button>
+          <button type="button" data-ov-jump="ov-sec-journal" class="px-2 py-1 border ed-rule ed-muted ed-hover-ink transition">Journal</button>
+        </div>
+        <select id="week-type-select" aria-label="Week Type" class="px-2 py-1 border ed-rule bg-transparent font-mono-num text-[10px] uppercase ed-accent focus:outline-none shrink-0">
+          <option value="normal">Week: Normal</option>
+          <option value="build">Week: Build</option>
+          <option value="taper">Week: Taper / Travel</option>
+          <option value="recovery">Week: Recovery</option>
+        </select>
+      </div>
+
       <!-- INTRODUCTION & HERO SECTION -->
       <section class="pb-8 border-b ed-rule">
         <div class="flex flex-wrap items-baseline justify-between gap-2 mb-6">
           <div>
-            <span class="font-mono-num text-[11px] uppercase tracking-[0.18em] ed-accent">Week 49 · Nov 30 – Dec 06, 2026</span>
-            <h1 class="text-xl sm:text-2xl font-bold tracking-tight mt-1">Steady aerobic build with strong autonomic rebound.</h1>
+            <span id="hero-week-range" class="font-mono-num text-[11px] uppercase tracking-[0.18em] ed-accent">Week 49 · Nov 30 – Dec 06, 2026</span>
+            <h1 id="hero-week-title" class="text-xl sm:text-2xl font-bold tracking-tight mt-1">Steady aerobic build with strong autonomic rebound.</h1>
           </div>
-          <span class="font-mono-num text-xs ed-muted">2 SESSIONS LOGGED · LOAD 161</span>
+          <span id="hero-week-sub" class="font-mono-num text-xs ed-muted">2 SESSIONS LOGGED · LOAD 161</span>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
@@ -169,7 +211,7 @@
       </section>
 
       <!-- SECTION 01 — TRAINING VOLUME -->
-      <section class="pb-8 border-b ed-rule">
+      <section id="ov-sec-mileage" class="pb-8 border-b ed-rule scroll-mt-4">
         <div class="flex flex-wrap items-end justify-between gap-4 mb-5">
           <div>
             <span class="font-mono-num text-[11px] uppercase tracking-[0.16em] ed-accent">Section 01 // Training Volume</span>
@@ -189,7 +231,7 @@
       </section>
 
       <!-- SECTION 02 — RECOVERY -->
-      <section class="pb-8 border-b ed-rule">
+      <section id="ov-sec-recovery" class="pb-8 border-b ed-rule scroll-mt-4">
         <div class="mb-6">
           <span class="font-mono-num text-[11px] uppercase tracking-[0.16em] ed-pos">Section 02 // Recovery</span>
           <h2 class="text-lg font-bold tracking-tight mt-0.5">Autonomic &amp; Sleep Telemetry</h2>
@@ -238,7 +280,7 @@
       </section>
 
       <!-- SECTION 03 — TRAINING LOAD -->
-      <section class="pb-8 border-b ed-rule">
+      <section id="ov-sec-load" class="pb-8 border-b ed-rule scroll-mt-4">
         <div class="mb-6">
           <span class="font-mono-num text-[11px] uppercase tracking-[0.16em] ed-load">Section 03 // Training Load</span>
           <h2 class="text-lg font-bold tracking-tight mt-0.5">Fitness, Fatigue &amp; Intensity Distribution</h2>
@@ -306,7 +348,7 @@
       </section>
 
       <!-- SECTION 04 — COACH'S JOURNAL -->
-      <section class="pb-4">
+      <section id="ov-sec-journal" class="pb-4 scroll-mt-4">
         <div class="flex items-baseline justify-between mb-6">
           <div>
             <span class="font-mono-num text-[11px] uppercase tracking-[0.16em] ed-neutral">Section 04 // Coach's Journal</span>
@@ -723,6 +765,10 @@
           </div>
         </div>
 
+        <div class="border-t border-slate-200 pt-3">
+          <label for="coach-api-key" class="block text-xs font-semibold text-slate-700 mb-1">Optional: Local Gemini API Key (Fallback)</label>
+          <input id="coach-api-key" type="password" placeholder="Paste Gemini API key (only needed if Apps Script key isn't set)..." class="w-full px-3 py-1.5 text-xs rounded-lg border border-slate-200 bg-white text-slate-900 focus:outline-none">
+        </div>
         <div id="import-status" class="text-xs text-emerald-600 hidden"></div>
       </div>
 
@@ -1348,7 +1394,23 @@
                 }
               },
               scales: {
-                x: { grid: { display: false }, ticks: { color: p.muted, font: { size: 10 }, maxTicksLimit: 6, maxRotation: 0 } },
+                x: {
+                  grid: { display: false },
+                  ticks: {
+                    color: p.muted,
+                    font: { size: 10 },
+                    autoSkip: true,
+                    autoSkipPadding: 20,
+                    maxTicksLimit: 5,
+                    maxRotation: 0,
+                    minRotation: 0,
+                    callback: function(val) {
+                      const raw = this.getLabelForValue(val);
+                      const n = parseFloat(raw);
+                      return isNaN(n) ? raw : `${n.toFixed(1)} km`;
+                    }
+                  }
+                },
                 y: {
                   position: 'left',
                   grid: { color: p.grid },
@@ -1428,19 +1490,32 @@
       const wkRuns = (STATE.runs || []).filter(r => r.date >= monIso);
       const todayRuns = wkRuns.filter(r => r.date === todayIso);
       const wkLoad = wkRuns.reduce((a, r) => a + (r.load || 0), 0);
-      const prevWk = STATE.weeklyMileage && STATE.weeklyMileage.length >= 2 ? STATE.weeklyMileage[STATE.weeklyMileage.length - 2] : null;
-      const pctPrev = prevWk && prevWk.km > 0 ? Math.round((wkKm / prevWk.km) * 100) : null;
+
+      // Keep Hero Week Header in sync with Journal
+      const heroSubEl = document.getElementById('hero-week-sub');
+      if (heroSubEl) heroSubEl.textContent = `${wkRuns.length} SESSION${wkRuns.length === 1 ? '' : 'S'} LOGGED · LOAD ${wkLoad}`;
+      const sun = new Date(mon); sun.setDate(mon.getDate() + 6);
+      const fmtM = d => d.toLocaleDateString('en-US', { month: 'short', day: '2-digit' });
+      const heroRangeEl = document.getElementById('hero-week-range');
+      if (heroRangeEl) heroRangeEl.textContent = `This Week · ${fmtM(mon)} – ${fmtM(sun)}, ${sun.getFullYear()}`;
+
+      // Compare against rolling 4-week average (excluding current incomplete week) instead of single prior week
+      const priorWeeks = (STATE.weeklyMileage || []).slice(-5, -1);
+      const avg4Wk = priorWeeks.length ? priorWeeks.reduce((a, b) => a + (b.km || 0), 0) / priorWeeks.length : null;
+      const pct4Wk = avg4Wk && avg4Wk > 0 ? Math.round((wkKm / avg4Wk) * 100) : null;
+      const weekType = localStorage.getItem('stride_week_type_v1') || 'normal';
+      const wtLabel = weekType === 'taper' ? ' (taper/travel week)' : weekType === 'recovery' ? ' (recovery week)' : weekType === 'build' ? ' (build week)' : '';
 
       const r0 = STATE.runs && STATE.runs[0];
       const r1 = STATE.runs && STATE.runs[1];
-      let sumHtml = `<span class="ed-ink font-medium font-mono-num">${wkKm.toFixed(2)} km</span> across ${wkRuns.length} session${wkRuns.length === 1 ? '' : 's'} (Load ${wkLoad})`;
-      if (pctPrev !== null) sumHtml += ` puts you at ${pctPrev}% of last week's ${prevWk.km.toFixed(1)} km`;
+      let sumHtml = `<span class="ed-ink font-medium font-mono-num">${wkKm.toFixed(2)} km</span> across ${wkRuns.length} session${wkRuns.length === 1 ? '' : 's'} (Load ${wkLoad})${wtLabel}`;
+      if (pct4Wk !== null) sumHtml += ` puts you at ${pct4Wk}% of your 4-week rolling average (${avg4Wk.toFixed(1)} km/wk)`;
       sumHtml += '. ';
       if (todayRuns.length) {
         const tr = todayRuns[0];
-        sumHtml += `Today's <span class="font-mono-num ed-ink">${tr.dist.toFixed(2)} km</span> at ${tr.pace} (${tr.hr} bpm, Load ${tr.load}) logged an aerobic efficiency of <span class="font-mono-num ed-ink">${tr.eff.toFixed(2)}</span>.`;
+        sumHtml += `Today's <span class="font-mono-num ed-ink">${tr.dist.toFixed(2)} km</span> at ${tr.pace} (${tr.hr} bpm, Load ${tr.load}) logged an aerobic efficiency of <span class="font-mono-num ed-ink">${tr.eff.toFixed(2)}</span> (speed/HR ratio—higher is fitter).`;
       } else if (r0 && r1) {
-        sumHtml += `Your latest session (${fmtFullDate(r0.date)}) covered <span class="font-mono-num ed-ink">${r0.dist.toFixed(2)} km</span> at ${r0.pace} (${r0.hr} bpm), lifting efficiency from <span class="font-mono-num ed-ink">${r1.eff.toFixed(2)} → ${r0.eff.toFixed(2)}</span>.`;
+        sumHtml += `Your latest session (${fmtFullDate(r0.date)}) covered <span class="font-mono-num ed-ink">${r0.dist.toFixed(2)} km</span> at ${r0.pace} (${r0.hr} bpm), with aerobic efficiency at <span class="font-mono-num ed-ink">${r0.eff.toFixed(2)}</span> (speed/HR ratio; prior ${r1.eff.toFixed(2)}).`;
       }
       const sumEl = document.getElementById('journal-summary');
       if (sumEl) sumEl.innerHTML = sumHtml;
@@ -2437,9 +2512,14 @@
           tEl.classList.toggle('ed-tab-active', active);
           tEl.classList.toggle('ed-muted', !active);
         });
+        const mnavPill = document.getElementById('mnav-pill');
+        if (mnavPill) {
+          mnavPill.style.transition = opts.instant ? 'none' : 'transform 320ms cubic-bezier(0.22, 1.18, 0.36, 1)';
+          mnavPill.style.transform = `translate3d(${idx * 100}%, 0, 0)`;
+        }
         document.querySelectorAll('#mobile-nav button[data-mnav]').forEach(b => {
           const on = b.dataset.mnav === view;
-          b.classList.toggle('ed-accent', on);
+          b.classList.toggle('ed-ink', on);
           b.classList.toggle('font-semibold', on);
           b.classList.toggle('ed-muted', !on);
         });
@@ -2460,9 +2540,55 @@
       tabRuns.addEventListener('click', () => setView('runs'));
       tabPerf.addEventListener('click', () => setView('perf'));
       tabAthlete.addEventListener('click', () => setView('athlete'));
-      document.querySelectorAll('#mobile-nav button[data-mnav]').forEach(btn => {
-        btn.addEventListener('click', () => setView(btn.dataset.mnav));
-      });
+      (() => {
+        const mnav = document.getElementById('mobile-nav');
+        const pill = document.getElementById('mnav-pill');
+        const btns = Array.from(document.querySelectorAll('#mobile-nav button[data-mnav]'));
+        if (!mnav || !pill || !btns.length) return;
+        let active = false, scrubbed = false, startX = 0, curPos = 0;
+
+        mnav.addEventListener('pointerdown', e => {
+          active = true; scrubbed = false; startX = e.clientX;
+          curPos = Math.max(0, TAB_ORDER.indexOf(STATE.activeView));
+          try { mnav.setPointerCapture(e.pointerId); } catch (_) {}
+          pill.style.transition = 'transform 140ms ease';
+          pill.style.transform = `translate3d(${curPos * 100}%, 0, 0) scale(1.07)`;
+        });
+
+        mnav.addEventListener('pointermove', e => {
+          if (!active) return;
+          if (!scrubbed && Math.abs(e.clientX - startX) > 4) scrubbed = true;
+          if (!scrubbed) return;
+          const rect = mnav.getBoundingClientRect();
+          const innerW = Math.max(1, rect.width - 8);
+          const raw = ((e.clientX - rect.left - 4) / innerW) * TAB_ORDER.length - 0.5;
+          curPos = Math.max(0, Math.min(TAB_ORDER.length - 1, raw));
+          pill.style.transition = 'none';
+          pill.style.transform = `translate3d(${curPos * 100}%, 0, 0) scale(1.07)`;
+          const hoverIdx = Math.round(curPos);
+          btns.forEach((b, i) => {
+            const on = i === hoverIdx;
+            b.classList.toggle('ed-ink', on);
+            b.classList.toggle('font-semibold', on);
+            b.classList.toggle('ed-muted', !on);
+          });
+        });
+
+        const endScrub = e => {
+          if (!active) return;
+          active = false;
+          try { mnav.releasePointerCapture(e.pointerId); } catch (_) {}
+          if (scrubbed) {
+            const targetIdx = Math.round(curPos);
+            setView(TAB_ORDER[targetIdx]);
+          } else {
+            const hitBtn = document.elementFromPoint(e.clientX, e.clientY)?.closest('button[data-mnav]');
+            setView(hitBtn ? hitBtn.dataset.mnav : STATE.activeView);
+          }
+        };
+        mnav.addEventListener('pointerup', endScrub);
+        mnav.addEventListener('pointercancel', endScrub);
+      })();
 
       // Interactive live-tracking iOS-style swipe across tabs
       (() => {
@@ -2470,7 +2596,7 @@
         let sx = 0, sy = 0, st = 0, armed = false, dragging = false, lastDx = 0, peekIdx = -1, touchScroller = null;
         const isBlockedTarget = el => {
           if (!el) return false;
-          if (el.closest('canvas, input, textarea, select')) return true;
+          if (el.closest('canvas, input, textarea, select, #mobile-nav, #fab-coach, #btn-scroll-bot')) return true;
           return ['coach-drawer', 'run-modal', 'import-modal'].some(id => {
             const m = document.getElementById(id);
             return m && !m.classList.contains('hidden');
@@ -2521,6 +2647,11 @@
           lastDx = dx;
           tabTrack.style.transition = 'none';
           tabTrack.style.transform = `translate3d(calc(-${idx * 100}% + ${effDx}px), 0, 0)`;
+          const mnavPill = document.getElementById('mnav-pill');
+          if (mnavPill) {
+            mnavPill.style.transition = 'none';
+            mnavPill.style.transform = `translate3d(${(idx - effDx / Math.max(1, window.innerWidth)) * 100}%, 0, 0)`;
+          }
         }, { passive: true });
         const finishDrag = () => {
           if (!dragging) { armed = false; return; }
@@ -2537,6 +2668,11 @@
           } else {
             tabTrack.style.transition = 'transform 260ms cubic-bezier(0.22, 1, 0.36, 1)';
             tabTrack.style.transform = `translate3d(-${idx * 100}%, 0, 0)`;
+            const mnavPill = document.getElementById('mnav-pill');
+            if (mnavPill) {
+              mnavPill.style.transition = 'transform 280ms cubic-bezier(0.22, 1.18, 0.36, 1)';
+              mnavPill.style.transform = `translate3d(${idx * 100}%, 0, 0)`;
+            }
             if (peekIdx >= 0 && peekIdx !== idx) {
               const hideKey = TAB_ORDER[peekIdx];
               slideTimer = setTimeout(() => {
@@ -2763,7 +2899,16 @@
         try { localStorage.setItem('stride_gemini_key', coachKeyEl.value.trim()); } catch (_) {}
       });
 
-      function appendCoachMsg(role, text, atts = []) {
+      function renderCoachMarkdown(text) {
+        const esc = String(text || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        return esc
+          .replace(/`([^`]+)`/g, '<code class="px-1 py-0.5 border ed-rule font-mono-num text-[11px] ed-ink">$1</code>')
+          .replace(/\*\*([^*]+)\*\*/g, '<strong class="font-semibold ed-ink">$1</strong>')
+          .replace(/(^|[^*])\*([^*\n]+)\*/g, '$1<em>$2</em>')
+          .replace(/^- (.+)$/gm, '• $1');
+      }
+
+      function appendCoachMsg(role, text, atts = [], isThinking = false) {
         const wrap = document.createElement('div');
         wrap.className = role === 'user'
           ? 'ml-8 p-3 border ed-rule ed-surface text-xs ed-ink'
@@ -2777,7 +2922,10 @@
               : `<span class="px-2 py-0.5 border ed-rule font-mono-num text-[10px] ed-muted">${esc(a.name)}</span>`
           ).join('') + '</div>';
         }
-        wrap.innerHTML = `<div class="font-mono-num text-[10px] uppercase tracking-wider mb-1 ${role === 'user' ? 'ed-muted' : 'ed-accent'}">${role === 'user' ? 'You' : 'STRIDE Coach'}</div>${attHtml}<div class="whitespace-pre-line">${esc(text)}</div>`;
+        const bodyHtml = isThinking
+          ? '<span class="inline-flex items-center gap-1.5 font-mono-num text-xs ed-muted"><span>Thinking</span><span class="coach-dot"></span><span class="coach-dot"></span><span class="coach-dot"></span></span>'
+          : renderCoachMarkdown(text);
+        wrap.innerHTML = `<div class="font-mono-num text-[10px] uppercase tracking-wider mb-1 ${role === 'user' ? 'ed-muted' : 'ed-accent'}">${role === 'user' ? 'You' : 'STRIDE Coach'}</div>${attHtml}<div class="whitespace-pre-line">${bodyHtml}</div>`;
         coachMsgs.appendChild(wrap);
         coachMsgs.scrollTop = coachMsgs.scrollHeight;
       }
@@ -2912,9 +3060,10 @@
         if (!qRaw && !atts.length) return;
         const q = qRaw || 'Please analyze the attached file(s) in the context of my training.';
         const wantsPredSync = atts.some(a => a.kind === 'image') || /garmin|predict|5k|10k|half|marathon/i.test(q);
+        const pinNote = `[Pin: Use ctx.today.tsb (${ctx.today.tsb}) as the single authoritative current Form/TSB, and ctx.wkKm (${ctx.wkKm} km across ${ctx.wkSessions} runs) as current weekly total. Efficiency is speed/HR ratio.]`;
         const qForModel = wantsPredSync
-          ? `${q}\n\n[System note: If the user shares or attaches Garmin race predictions (5K, 10K, Half Marathon, Marathon), append a final line with exact JSON: GARMIN_PREDS:{"5K":"mm:ss","10K":"mm:ss","HM":"h:mm:ss","FM":"h:mm:ss"} omitting any distance not shown.]`
-          : q;
+          ? `${q}\n\n${pinNote}\n[If the user shares or attaches Garmin race predictions (5K, 10K, Half Marathon, Marathon), append a final line with exact JSON: GARMIN_PREDS:{"5K":"mm:ss","10K":"mm:ss","HM":"h:mm:ss","FM":"h:mm:ss"} omitting any distance not shown.]`
+          : `${q}\n\n${pinNote}`;
         const extractAndApplyPreds = replyText => {
           if (!replyText) return replyText;
           const m = replyText.match(/GARMIN_PREDS:\s*(\{[\s\S]*?\})/);
@@ -2933,11 +3082,24 @@
         renderPendingAttachments();
 
         appendCoachMsg('user', qRaw || '(Attached file)', atts);
+        const latestW = (STATE.wellness || [])[(STATE.wellness || []).length - 1] || {};
+        const nowD = new Date();
+        const monD = new Date(nowD); monD.setDate(nowD.getDate() - ((nowD.getDay() + 6) % 7));
+        const monIsoStr = `${monD.getFullYear()}-${String(monD.getMonth() + 1).padStart(2, '0')}-${String(monD.getDate()).padStart(2, '0')}`;
+        const weekRunsList = (STATE.runs || []).filter(r => r.date >= monIsoStr);
+        const priorWks = (STATE.weeklyMileage || []).slice(-5, -1);
+        const roll4Avg = priorWks.length ? Number((priorWks.reduce((a, b) => a + (b.km || 0), 0) / priorWks.length).toFixed(1)) : null;
         const ctx = {
+          asOf: nowD.toLocaleString(),
+          today: { date: latestW.date, tsb: latestW.tsb, ctl: latestW.ctl, atl: latestW.atl, ramp: latestW.ramp, hrv: latestW.hrv, rhr: latestW.rhr, sleepHrs: latestW.sleep, sleepScore: latestW.score },
           goalKm: STATE.weeklyGoal,
           wkKm: Number(((STATE.dailyWeek || []).reduce((a, b) => a + (b.km || 0), 0)).toFixed(2)),
-          wellness: (STATE.wellness || []).slice(-3),
-          runs: (STATE.runs || []).slice(0, 3).map(r => ({ d: r.date, n: r.name, km: r.dist, p: r.pace, hr: r.hr, ld: r.load, eff: r.eff })),
+          wkSessions: weekRunsList.length,
+          wkLoad: weekRunsList.reduce((a, r) => a + (r.load || 0), 0),
+          rolling4WkAvgKm: roll4Avg,
+          weekType: localStorage.getItem('stride_week_type_v1') || 'normal',
+          weekRuns: weekRunsList.map(r => ({ d: r.date, n: r.name, km: r.dist, p: r.pace, hr: r.hr, ld: r.load, eff: r.eff })),
+          recentRuns: (STATE.runs || []).slice(0, 5).map(r => ({ d: r.date, n: r.name, km: r.dist, p: r.pace, hr: r.hr, ld: r.load, eff: r.eff })),
           pbs: (STATE.pbs || []).filter(p => p.time !== '—').slice(0, 6).map(p => `${p.label}:${p.time}`),
           profile: (() => { try { return JSON.parse(localStorage.getItem('stride_athlete_profile_v1') || 'null') || DEFAULT_PROFILE; } catch (_) { return DEFAULT_PROFILE; } })()
         };
@@ -2964,7 +3126,7 @@
           );
         };
 
-        appendCoachMsg('coach', 'Thinking...');
+        appendCoachMsg('coach', '', [], true);
         const placeholder = coachMsgs.lastElementChild.querySelector('div:last-child');
 
         if (syncUrl) {
@@ -2995,7 +3157,7 @@
               }
               const cleanReply = extractAndApplyPreds(data.reply);
               saveTurn(cleanReply);
-              placeholder.textContent = cleanReply;
+              placeholder.innerHTML = renderCoachMarkdown(cleanReply);
               return;
             }
             if (data && data.error) {
@@ -3034,7 +3196,7 @@
             if (txt) {
               const cleanTxt = extractAndApplyPreds(txt);
               saveTurn(cleanTxt);
-              placeholder.textContent = cleanTxt;
+              placeholder.innerHTML = renderCoachMarkdown(cleanTxt);
               return;
             }
             if (data?.error?.message) {
@@ -3047,16 +3209,123 @@
         placeholder.textContent = buildLocalCoachReply(q);
       }
 
+      const fabCoach = document.getElementById('fab-coach');
+      const setFabVisible = vis => { if (fabCoach) fabCoach.classList.toggle('hidden', !vis); };
       const openCoach = () => {
         coachDrawer.classList.remove('hidden');
+        setFabVisible(false);
         if (!coachMsgs.children.length) {
           appendCoachMsg('coach', 'Ready. I am connected to your live Running AI metrics—ask about today\'s readiness, ramp rate, mileage, last run, or race predictions.');
         }
-        coachInput.focus();
+        if (!('ontouchstart' in window)) coachInput.focus();
       };
       document.getElementById('btn-open-coach').addEventListener('click', openCoach);
-      const fabCoach = document.getElementById('fab-coach');
-      if (fabCoach) fabCoach.addEventListener('click', openCoach);
+      if (fabCoach) {
+        let fabIdleTimer = null, fabActive = false, fabDragged = false;
+        let fabStartX = 0, fabStartY = 0, fabOrigL = 0, fabOrigT = 0;
+        let lastX = 0, lastY = 0, lastT = 0, vx = 0, vy = 0;
+        const springCss = 'left 380ms cubic-bezier(0.22, 1.18, 0.36, 1), top 380ms cubic-bezier(0.22, 1.18, 0.36, 1), transform 180ms cubic-bezier(0.22, 1, 0.36, 1), opacity 300ms ease';
+        fabCoach.style.transition = springCss;
+
+        const wakeFab = () => {
+          fabCoach.style.opacity = '0.95';
+          if (fabIdleTimer) clearTimeout(fabIdleTimer);
+          fabIdleTimer = setTimeout(() => { if (!fabActive) fabCoach.style.opacity = '0.35'; }, 3000);
+        };
+        wakeFab();
+        ['touchstart', 'scroll', 'pointermove'].forEach(ev => window.addEventListener(ev, wakeFab, { passive: true }));
+
+        fabCoach.addEventListener('pointerdown', e => {
+          fabActive = true; fabDragged = false; vx = 0; vy = 0;
+          fabStartX = lastX = e.clientX; fabStartY = lastY = e.clientY;
+          lastT = performance.now();
+          const rect = fabCoach.getBoundingClientRect();
+          fabOrigL = rect.left; fabOrigT = rect.top;
+          fabCoach.style.right = 'auto'; fabCoach.style.bottom = 'auto';
+          fabCoach.style.left = `${fabOrigL}px`; fabCoach.style.top = `${fabOrigT}px`;
+          fabCoach.style.transition = 'transform 160ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease';
+          fabCoach.style.transform = 'scale(1.08)';
+          try { fabCoach.setPointerCapture(e.pointerId); } catch (_) {}
+          wakeFab();
+        });
+
+        fabCoach.addEventListener('pointermove', e => {
+          if (!fabActive) return;
+          const nowT = performance.now();
+          const dt = Math.max(4, nowT - lastT);
+          vx = (e.clientX - lastX) / dt;
+          vy = (e.clientY - lastY) / dt;
+          lastX = e.clientX; lastY = e.clientY; lastT = nowT;
+          const dx = e.clientX - fabStartX, dy = e.clientY - fabStartY;
+          if (!fabDragged && Math.hypot(dx, dy) > 6) fabDragged = true;
+          if (!fabDragged) return;
+          const nx = Math.max(8, Math.min(window.innerWidth - 52, fabOrigL + dx));
+          const ny = Math.max(52, Math.min(window.innerHeight - 116, fabOrigT + dy));
+          fabCoach.style.left = `${nx}px`; fabCoach.style.top = `${ny}px`;
+        });
+
+        const releaseFab = e => {
+          if (!fabActive) return;
+          fabActive = false;
+          try { fabCoach.releasePointerCapture(e.pointerId); } catch (_) {}
+          fabCoach.style.transition = springCss;
+          fabCoach.style.transform = 'scale(1)';
+          if (!fabDragged) { openCoach(); return; }
+          const rect = fabCoach.getBoundingClientRect();
+          const projX = rect.left + rect.width / 2 + vx * 140;
+          const projY = Math.max(56, Math.min(window.innerHeight - 116, rect.top + vy * 140));
+          const dockLeft = projX < window.innerWidth / 2;
+          fabCoach.style.left = dockLeft ? '12px' : `${window.innerWidth - 56}px`;
+          fabCoach.style.top = `${projY}px`;
+          wakeFab();
+        };
+        fabCoach.addEventListener('pointerup', releaseFab);
+        fabCoach.addEventListener('pointercancel', releaseFab);
+      }
+
+      const smoothScrollToY = y => {
+        const top = Math.max(0, Math.round(y));
+        try { window.scrollTo({ top, behavior: 'smooth' }); } catch (_) { window.scrollTo(0, top); }
+        if (document.scrollingElement && document.scrollingElement !== document.documentElement) {
+          document.scrollingElement.scrollTo({ top, behavior: 'smooth' });
+        }
+      };
+      document.querySelectorAll('button[data-ov-jump]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = document.getElementById(btn.dataset.ovJump);
+          if (!target) return;
+          const curY = window.scrollY || (document.scrollingElement ? document.scrollingElement.scrollTop : 0);
+          const y = target.getBoundingClientRect().top + curY - 12;
+          smoothScrollToY(y);
+        });
+      });
+      const btnScrollBot = document.getElementById('btn-scroll-bot');
+      const getActiveBottomY = () => {
+        const paneMap = { overview: viewOverview, runs: viewRuns, perf: viewPerf, athlete: viewAthlete };
+        const activePane = paneMap[STATE.activeView] || viewOverview;
+        const curY = window.scrollY || (document.scrollingElement ? document.scrollingElement.scrollTop : 0);
+        return Math.max(0, activePane.getBoundingClientRect().bottom + curY - window.innerHeight + 88);
+      };
+      const updateScrollBot = () => {
+        if (!btnScrollBot) return;
+        const curY = window.scrollY || (document.scrollingElement ? document.scrollingElement.scrollTop : 0);
+        const targetY = getActiveBottomY();
+        btnScrollBot.classList.toggle('hidden', targetY <= 80 || curY >= targetY - 60);
+      };
+      window.addEventListener('scroll', updateScrollBot, { passive: true });
+      updateScrollBot();
+      if (btnScrollBot) {
+        btnScrollBot.addEventListener('click', () => smoothScrollToY(getActiveBottomY()));
+      }
+
+      const wtSel = document.getElementById('week-type-select');
+      if (wtSel) {
+        try { wtSel.value = localStorage.getItem('stride_week_type_v1') || 'normal'; } catch (_) {}
+        wtSel.addEventListener('change', () => {
+          try { localStorage.setItem('stride_week_type_v1', wtSel.value); } catch (_) {}
+          renderCoachJournal();
+        });
+      }
       document.getElementById('btn-rp-coach').addEventListener('click', () => {
         const rp = getRacePlan();
         openCoach();
@@ -3073,8 +3342,8 @@
         openCoach();
         handleCoachAsk('Based on my Athlete Profile, Dec 13 Garmin 10K (sub-55), Dec 19/20 Half Marathon, and today\'s readiness, how should I structure this week and my taper?');
       });
-      document.getElementById('btn-close-coach').addEventListener('click', () => coachDrawer.classList.add('hidden'));
-      coachDrawer.addEventListener('click', e => { if (e.target === coachDrawer) coachDrawer.classList.add('hidden'); });
+      document.getElementById('btn-close-coach').addEventListener('click', () => { coachDrawer.classList.add('hidden'); setFabVisible(true); });
+      coachDrawer.addEventListener('click', e => { if (e.target === coachDrawer) { coachDrawer.classList.add('hidden'); setFabVisible(true); } });
       document.getElementById('coach-form').addEventListener('submit', e => {
         e.preventDefault();
         const v = coachInput.value;
@@ -3090,7 +3359,7 @@
 
   <!-- BUILT-IN AI COACH CHAT DRAWER -->
   <div id="coach-drawer" class="hidden fixed inset-0 z-50 bg-[#101D2B]/70 backdrop-blur-sm flex justify-end">
-    <div class="w-full max-w-md h-full ed-surface border-l ed-rule flex flex-col" style="background-color: var(--bg);">
+    <div class="w-full max-w-md h-[100dvh] max-h-[100dvh] ed-surface border-l ed-rule flex flex-col overflow-hidden" style="background-color: var(--bg);">
       <div class="px-5 py-4 border-b ed-rule flex items-center justify-between gap-3">
         <div>
           <div class="font-mono-num text-[10px] uppercase tracking-[0.18em] ed-accent">STRIDE // AI Coach</div>
@@ -3106,13 +3375,10 @@
         <button type="button" data-coach-q="What are my race predictions?" class="px-2 py-1 border ed-rule font-mono-num text-[10px] uppercase ed-muted ed-hover-ink">Predictions</button>
       </div>
 
-      <div id="coach-messages" class="flex-1 overflow-y-auto px-5 py-4 space-y-4 text-sm"></div>
+      <div id="coach-messages" class="flex-1 min-h-0 overflow-y-auto px-5 py-4 space-y-4 text-sm"></div>
 
-      <div class="px-5 py-3 border-t ed-rule space-y-2.5">
-        <details class="text-xs ed-muted">
-          <summary class="cursor-pointer font-mono-num text-[10px] uppercase tracking-wider ed-muted ed-hover-ink">Optional: Gemini API Key (Local Only)</summary>
-          <input id="coach-api-key" type="password" placeholder="Paste Gemini API key for full LLM mode..." class="mt-2 w-full px-2.5 py-1.5 text-xs border ed-rule bg-transparent ed-ink focus:outline-none">
-        </details>
+      <div class="px-5 py-3 border-t ed-rule space-y-2.5 shrink-0" style="padding-bottom: max(0.75rem, env(safe-area-inset-bottom));">
+
         <div id="coach-attachments" class="hidden flex flex-wrap gap-2"></div>
         <form id="coach-form" class="flex gap-2 items-center">
           <input id="coach-file" type="file" accept="image/*,.pdf,.csv,.txt,.json,.md,.tsv,.gpx,.tcx" multiple class="hidden">
@@ -3126,18 +3392,23 @@
     </div>
   </div>
 
-  <!-- Floating Ask Coach Button -->
-  <button type="button" id="fab-coach" aria-label="Ask Coach" class="fixed bottom-16 right-4 md:bottom-6 md:right-6 z-40 flex items-center gap-2 px-3.5 py-2.5 border border-[#79BCE0] shadow-lg font-mono-num text-[11px] uppercase tracking-wider font-semibold transition hover:scale-105" style="background-color: var(--accent); color: #101D2B;">
-    <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-    <span>Ask Coach</span>
+  <!-- Floating Liquid Glass Go-to-Bottom Button -->
+  <button type="button" id="btn-scroll-bot" aria-label="Jump to bottom" title="Jump to bottom" class="fixed bottom-[4.75rem] left-3.5 md:bottom-6 md:left-6 z-40 w-10 h-10 rounded-full liquid-glass flex items-center justify-center ed-ink transition-opacity duration-200">
+    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
   </button>
 
-  <!-- Compact Mobile Bottom Navigation -->
-  <nav id="mobile-nav" class="md:hidden fixed bottom-0 inset-x-0 z-40 ed-mobile-nav border-t grid grid-cols-4 font-mono-num text-[10px] uppercase tracking-wider">
-    <button type="button" data-mnav="overview" class="py-3 text-center ed-accent font-semibold">Overview</button>
-    <button type="button" data-mnav="runs" class="py-3 text-center ed-muted">Run Log</button>
-    <button type="button" data-mnav="perf" class="py-3 text-center ed-muted">Perf</button>
-    <button type="button" data-mnav="athlete" class="py-3 text-center ed-muted">Athlete</button>
+  <!-- Floating AssistiveTouch-style Liquid Glass Ask Coach Button -->
+  <button type="button" id="fab-coach" aria-label="Ask Coach" title="Ask Coach" class="fixed bottom-[4.75rem] right-3.5 md:bottom-6 md:right-6 z-40 w-11 h-11 rounded-full liquid-glass flex items-center justify-center ed-accent transition-opacity duration-300 touch-none select-none" style="opacity: 0.92;">
+    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+  </button>
+
+  <!-- iOS Liquid Glass Floating Mobile Bottom Navigation -->
+  <nav id="mobile-nav" class="md:hidden fixed inset-x-3 z-40 liquid-glass rounded-full p-1 grid grid-cols-4 font-mono-num text-[10px] uppercase tracking-wider touch-none select-none" style="bottom: max(0.75rem, env(safe-area-inset-bottom));">
+    <div id="mnav-pill" class="absolute top-1 bottom-1 left-1 rounded-full liquid-pill-active pointer-events-none" style="width: calc((100% - 0.5rem) / 4); transition: transform 320ms cubic-bezier(0.22, 1.18, 0.36, 1);"></div>
+    <button type="button" data-mnav="overview" class="relative z-10 py-2 rounded-full text-center ed-ink font-semibold transition-colors">Overview</button>
+    <button type="button" data-mnav="runs" class="relative z-10 py-2 rounded-full text-center ed-muted transition-colors">Run Log</button>
+    <button type="button" data-mnav="perf" class="relative z-10 py-2 rounded-full text-center ed-muted transition-colors">Perf</button>
+    <button type="button" data-mnav="athlete" class="relative z-10 py-2 rounded-full text-center ed-muted transition-colors">Athlete</button>
   </nav>
 </body>
 </html>
