@@ -2808,7 +2808,26 @@
         const pill = document.getElementById('mnav-pill');
         const btns = Array.from(document.querySelectorAll('#mobile-nav button[data-mnav]'));
         if (!mnav || !pill || !btns.length) return;
-        let active = false, scrubbed = false, cancelled = false, startX = 0, startY = 0, prevX = 0, prevT = 0, curPos = 0;
+        let active = false, scrubbed = false, cancelled = false, startX = 0, startY = 0, prevX = 0, prevT = 0, curPos = 0, downBtn = null;
+        let tNavX = 0, tNavY = 0, tNavMoved = false, tNavBtn = null, lastNavTouchTs = 0;
+        mnav.addEventListener('touchstart', e => {
+          const t = e.touches && e.touches[0];
+          if (!t || t.clientY > window.innerHeight - 18) return;
+          e.preventDefault();
+          tNavX = t.clientX; tNavY = t.clientY; tNavMoved = false;
+          tNavBtn = e.target && e.target.closest ? e.target.closest('button[data-mnav]') : null;
+        }, { passive: false });
+        mnav.addEventListener('touchmove', e => {
+          const t = e.touches && e.touches[0];
+          if (t && Math.hypot(t.clientX - tNavX, t.clientY - tNavY) > 8) tNavMoved = true;
+        }, { passive: true });
+        mnav.addEventListener('touchend', e => {
+          if (!tNavMoved && tNavBtn) {
+            lastNavTouchTs = performance.now();
+            setView(tNavBtn.dataset.mnav);
+          }
+          tNavBtn = null;
+        }, { passive: true });
 
         // Scroll-reactive condense/expand on #mobile-nav (matches iOS 26 Liquid Glass)
         let lastSY = window.scrollY || 0, expandTimer = null, isCondensed = false;
@@ -2833,6 +2852,7 @@
         mnav.addEventListener('pointerdown', e => {
           if (e.clientY > window.innerHeight - 18) { active = false; return; }
           active = true; scrubbed = false; cancelled = false;
+          downBtn = e.target && e.target.closest ? e.target.closest('button[data-mnav]') : null;
           startX = prevX = e.clientX; startY = e.clientY; prevT = performance.now();
           isCondensed = false;
           mnav.style.transform = 'translate3d(0, 0, 0) scale(1.02)';
@@ -2882,8 +2902,8 @@
           if (scrubbed) {
             const targetIdx = Math.round(curPos);
             setView(TAB_ORDER[targetIdx]);
-          } else {
-            const hitBtn = document.elementFromPoint(e.clientX, e.clientY)?.closest('button[data-mnav]');
+          } else if (performance.now() - lastNavTouchTs > 350) {
+            const hitBtn = (e.clientX || e.clientY ? document.elementFromPoint(e.clientX, e.clientY)?.closest('button[data-mnav]') : null) || downBtn;
             setView(hitBtn ? hitBtn.dataset.mnav : STATE.activeView);
           }
         };
@@ -3568,6 +3588,23 @@
         wakeFab();
         ['touchstart', 'scroll', 'pointermove'].forEach(ev => window.addEventListener(ev, wakeFab, { passive: true }));
 
+        let tFabX = 0, tFabY = 0, tFabMoved = false, lastFabTouchTs = 0;
+        fabCoach.addEventListener('touchstart', e => {
+          e.preventDefault();
+          const t = e.touches && e.touches[0];
+          if (t) { tFabX = t.clientX; tFabY = t.clientY; }
+          tFabMoved = false;
+        }, { passive: false });
+        fabCoach.addEventListener('touchmove', e => {
+          const t = e.touches && e.touches[0];
+          if (t && Math.hypot(t.clientX - tFabX, t.clientY - tFabY) > 8) tFabMoved = true;
+        }, { passive: true });
+        fabCoach.addEventListener('touchend', () => {
+          if (!tFabMoved && !fabDragged) {
+            lastFabTouchTs = performance.now();
+            openCoach();
+          }
+        }, { passive: true });
         fabCoach.addEventListener('pointerdown', e => {
           fabActive = true; fabDragged = false; vx = 0; vy = 0;
           fabStartX = lastX = e.clientX; fabStartY = lastY = e.clientY;
@@ -3613,7 +3650,7 @@
           fabCoach.style.transition = springCss;
           if (!fabDragged) {
             setFabPos(fabOrigL, fabOrigT, 1);
-            openCoach();
+            if (performance.now() - lastFabTouchTs > 350) openCoach();
             return;
           }
           const projX = fabCurL + 25 + vx * 140;
@@ -3625,6 +3662,40 @@
         fabCoach.addEventListener('pointerup', releaseFab);
         fabCoach.addEventListener('pointercancel', releaseFab);
       }
+
+      (() => {
+        let tipTimer = null;
+        const clearTips = (exceptCanvas = null) => {
+          if (typeof Chart === 'undefined' || !Chart.instances) return;
+          Object.values(Chart.instances).forEach(ch => {
+            if (!ch || (exceptCanvas && ch.canvas === exceptCanvas)) return;
+            try {
+              if (ch.tooltip && ch.tooltip.getActiveElements().length) {
+                ch.tooltip.setActiveElements([], { x: 0, y: 0 });
+                ch.setActiveElements([]);
+                ch.update('none');
+              }
+            } catch (_) {}
+          });
+        };
+        const scheduleTipClear = () => {
+          if (tipTimer) clearTimeout(tipTimer);
+          tipTimer = setTimeout(() => clearTips(null), 5000);
+        };
+        document.addEventListener('pointerdown', e => {
+          const canvas = e.target && e.target.closest ? e.target.closest('canvas') : null;
+          if (!canvas) {
+            if (tipTimer) { clearTimeout(tipTimer); tipTimer = null; }
+            clearTips(null);
+          } else {
+            clearTips(canvas);
+            scheduleTipClear();
+          }
+        }, { passive: true });
+        document.addEventListener('pointermove', e => {
+          if (e.target && e.target.closest && e.target.closest('canvas')) scheduleTipClear();
+        }, { passive: true });
+      })();
 
       const smoothScrollToY = y => {
         const top = Math.max(0, Math.round(y));
@@ -3658,7 +3729,17 @@
       window.addEventListener('scroll', updateScrollBot, { passive: true });
       updateScrollBot();
       if (btnScrollBot) {
-        btnScrollBot.addEventListener('click', () => smoothScrollToY(getActiveBottomY()));
+        let lastBotTs = 0;
+        const triggerScrollBot = e => {
+          const now = performance.now();
+          if (now - lastBotTs < 350) return;
+          lastBotTs = now;
+          if (e && e.cancelable) e.preventDefault();
+          smoothScrollToY(getActiveBottomY());
+        };
+        btnScrollBot.addEventListener('touchstart', e => { e.preventDefault(); }, { passive: false });
+        btnScrollBot.addEventListener('touchend', triggerScrollBot, { passive: false });
+        btnScrollBot.addEventListener('click', triggerScrollBot);
       }
 
       const glassSel = document.getElementById('glass-style-select');
@@ -3762,7 +3843,7 @@
   </div>
 
   <!-- Floating Liquid Glass Go-to-Bottom Button -->
-  <button type="button" id="btn-scroll-bot" aria-label="Jump to bottom" title="Jump to bottom" class="fixed fab-above-nav left-3.5 md:bottom-6 md:left-6 z-40 w-10 h-10 rounded-full liquid-glass flex items-center justify-center ed-ink transition-opacity duration-200">
+  <button type="button" id="btn-scroll-bot" aria-label="Jump to bottom" title="Jump to bottom" class="fixed fab-above-nav left-3.5 md:bottom-6 md:left-6 z-40 w-10 h-10 rounded-full liquid-glass flex items-center justify-center ed-ink transition-opacity duration-200 touch-none select-none">
     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
   </button>
 
