@@ -141,7 +141,8 @@
     .theme-input { background-color: var(--bg) !important; border-color: var(--border) !important; color: var(--ink) !important; }
     #weekly-goal-input { color: var(--ink) !important; }
     #seiler-strip { background-color: transparent !important; border-color: var(--border) !important; }
-    body { overscroll-behavior-y: contain; }
+    html, body { height: 100%; overflow: hidden; }
+    #app-scroll { height: 100dvh; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-y: contain; }
     .tab-pane-inactive { height: 0 !important; overflow: hidden !important; opacity: 0 !important; pointer-events: none !important; margin-top: 0 !important; }
     @keyframes coachPulse { 0%, 80%, 100% { opacity: 0.25; transform: scale(0.85); } 40% { opacity: 1; transform: scale(1.1); } }
     .coach-dot { display: inline-block; width: 5px; height: 5px; border-radius: 9999px; background-color: var(--accent); animation: coachPulse 1.2s infinite ease-in-out; }
@@ -150,7 +151,8 @@
     @media (max-width: 767px) { input, textarea, select { font-size: 16px !important; } }
   </style>
 </head>
-<body class="min-h-screen pb-20 md:pb-8 transition-colors duration-200">
+<body class="h-[100dvh] overflow-hidden transition-colors duration-200">
+  <div id="app-scroll" class="pb-24 md:pb-8">
   <div id="ptr-indicator" class="overflow-hidden transition-all duration-200 flex items-center justify-center gap-2 font-mono-num text-[11px] uppercase tracking-wider ed-muted" style="height:0px;opacity:0;">
     <svg id="ptr-icon" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="transition-transform duration-150"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>
     <span id="ptr-text">Pull to sync</span>
@@ -761,6 +763,7 @@
       </div>
     </div>
   </div>
+  </div>
 
   <!-- RUN DETAIL MODAL -->
   <div id="run-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
@@ -864,6 +867,17 @@
   </div>
 
   <script>
+    const getAppScrollEl = () => document.getElementById('app-scroll');
+    const getAppScrollY = () => { const sc = getAppScrollEl(); return sc ? sc.scrollTop : (window.scrollY || 0); };
+    const appScrollToY = (y, smooth = true) => {
+      const sc = getAppScrollEl();
+      const top = Math.max(0, Math.round(y));
+      if (sc) {
+        try { sc.scrollTo({ top, behavior: smooth ? 'smooth' : 'auto' }); } catch (_) { sc.scrollTop = top; }
+      } else {
+        try { window.scrollTo({ top, behavior: smooth ? 'smooth' : 'auto' }); } catch (_) { window.scrollTo(0, top); }
+      }
+    };
     const STATE = {
       timeframe: 14,
       formMode: 'tsb',
@@ -1995,7 +2009,7 @@
             return el && !el.classList.contains('hidden');
           });
           document.addEventListener('touchstart', e => {
-            if (busy || window.scrollY > 2 || modalsOpen() || e.touches.length !== 1) { armed = false; return; }
+            if (busy || getAppScrollY() > 2 || modalsOpen() || e.touches.length !== 1) { armed = false; return; }
             armed = true; pulling = false; dist = 0;
             startY = e.touches[0].clientY;
             startX = e.touches[0].clientX;
@@ -2005,7 +2019,7 @@
             const dy = e.touches[0].clientY - startY;
             const dx = e.touches[0].clientX - startX;
             if (!pulling) {
-              if (dy > 10 && dy > Math.abs(dx) && window.scrollY <= 0) pulling = true;
+              if (dy > 10 && dy > Math.abs(dx) && getAppScrollY() <= 0) pulling = true;
               else if (Math.abs(dx) > 12 || dy < -6) { armed = false; return; }
             }
             if (!pulling) return;
@@ -2830,14 +2844,15 @@
         }, { passive: true });
 
         // Scroll-reactive condense/expand on #mobile-nav (matches iOS 26 Liquid Glass)
-        let lastSY = window.scrollY || 0, expandTimer = null, isCondensed = false;
+        const scrollTarget = getAppScrollEl() || window;
+        let lastSY = getAppScrollY(), expandTimer = null, isCondensed = false;
         const setNavScale = condensed => {
           if (isCondensed === condensed) return;
           isCondensed = condensed;
           mnav.style.transform = condensed ? 'translate3d(0, 3px, 0) scale(0.94)' : 'translate3d(0, 0, 0) scale(1)';
         };
-        window.addEventListener('scroll', () => {
-          const sy = window.scrollY || (document.scrollingElement ? document.scrollingElement.scrollTop : 0);
+        scrollTarget.addEventListener('scroll', () => {
+          const sy = getAppScrollY();
           if (sy > lastSY + 12 && sy > 70) {
             setNavScale(true);
             lastSY = sy;
@@ -2985,7 +3000,7 @@
           const nextIdx = shouldSwitch ? (lastDx < 0 ? idx + 1 : idx - 1) : idx;
           if (nextIdx >= 0 && nextIdx < TAB_ORDER.length && nextIdx !== idx) {
             setView(TAB_ORDER[nextIdx]);
-            if (window.scrollY > 80) window.scrollTo({ top: 0, behavior: 'smooth' });
+            if (getAppScrollY() > 80) appScrollToY(0, true);
           } else {
             tabTrack.style.transition = 'transform 260ms cubic-bezier(0.22, 1, 0.36, 1)';
             tabTrack.style.transform = `translate3d(-${idx * 100}%, 0, 0)`;
@@ -3697,18 +3712,12 @@
         }, { passive: true });
       })();
 
-      const smoothScrollToY = y => {
-        const top = Math.max(0, Math.round(y));
-        try { window.scrollTo({ top, behavior: 'smooth' }); } catch (_) { window.scrollTo(0, top); }
-        if (document.scrollingElement && document.scrollingElement !== document.documentElement) {
-          document.scrollingElement.scrollTo({ top, behavior: 'smooth' });
-        }
-      };
+      const smoothScrollToY = y => appScrollToY(y, true);
       document.querySelectorAll('button[data-ov-jump]').forEach(btn => {
         btn.addEventListener('click', () => {
           const target = document.getElementById(btn.dataset.ovJump);
           if (!target) return;
-          const curY = window.scrollY || (document.scrollingElement ? document.scrollingElement.scrollTop : 0);
+          const curY = getAppScrollY();
           const y = target.getBoundingClientRect().top + curY - 12;
           smoothScrollToY(y);
         });
@@ -3717,16 +3726,16 @@
       const getActiveBottomY = () => {
         const paneMap = { overview: viewOverview, runs: viewRuns, perf: viewPerf, athlete: viewAthlete };
         const activePane = paneMap[STATE.activeView] || viewOverview;
-        const curY = window.scrollY || (document.scrollingElement ? document.scrollingElement.scrollTop : 0);
+        const curY = getAppScrollY();
         return Math.max(0, activePane.getBoundingClientRect().bottom + curY - window.innerHeight + 88);
       };
       const updateScrollBot = () => {
         if (!btnScrollBot) return;
-        const curY = window.scrollY || (document.scrollingElement ? document.scrollingElement.scrollTop : 0);
+        const curY = getAppScrollY();
         const targetY = getActiveBottomY();
         btnScrollBot.classList.toggle('hidden', targetY <= 80 || curY >= targetY - 60);
       };
-      window.addEventListener('scroll', updateScrollBot, { passive: true });
+      (getAppScrollEl() || window).addEventListener('scroll', updateScrollBot, { passive: true });
       updateScrollBot();
       if (btnScrollBot) {
         let lastBotTs = 0;
