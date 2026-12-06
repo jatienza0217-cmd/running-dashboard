@@ -123,14 +123,28 @@
       .fab-above-nav { bottom: calc(max(1.15rem, calc(env(safe-area-inset-bottom) + 0.35rem)) + 3.5rem) !important; }
     }
     .liquid-pill-active {
-      background: rgba(255, 255, 255, 0.16);
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.08) 55%, rgba(255, 255, 255, 0.14) 100%);
+      border: 0.5px solid rgba(255, 255, 255, 0.34);
       color: var(--ink) !important;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.28), inset 0 1px 1px rgba(255, 255, 255, 0.42), inset 0 -1px 1px rgba(0, 0, 0, 0.18);
+      transition: transform 380ms cubic-bezier(0.22, 1.14, 0.36, 1), background 220ms ease, box-shadow 220ms ease;
+    }
+    .liquid-pill-active.is-scrubbing {
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.30) 0%, rgba(255, 255, 255, 0.10) 50%, rgba(255, 255, 255, 0.20) 100%);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.36), inset 0 1.5px 1.5px rgba(255, 255, 255, 0.55), inset 0 -1px 2px rgba(0, 0, 0, 0.22);
     }
     body.light-mode .liquid-pill-active {
-      background: rgba(15, 23, 42, 0.08);
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.72) 0%, rgba(241, 245, 255, 0.42) 55%, rgba(255, 255, 255, 0.58) 100%);
+      border: 0.5px solid rgba(15, 23, 42, 0.10);
       color: var(--ink) !important;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.12), inset 0 1.5px 1px rgba(255, 255, 255, 0.92), inset 0 -1px 1px rgba(15, 23, 42, 0.06);
+    }
+    body.light-mode .liquid-pill-active.is-scrubbing {
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.82) 0%, rgba(235, 240, 255, 0.48) 50%, rgba(255, 255, 255, 0.70) 100%);
+      box-shadow: 0 8px 22px rgba(15, 23, 42, 0.16), inset 0 1.5px 2px rgba(255, 255, 255, 0.98), inset 0 -1px 1.5px rgba(15, 23, 42, 0.08);
+    }
+    #mobile-nav button[data-mnav] {
+      transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease, color 180ms ease;
     }
     .ed-tab-active { color: var(--ink) !important; border-bottom: 2px solid var(--accent) !important; }
     .ed-seg-active { background-color: var(--accent) !important; color: #101D2B !important; font-weight: 600; }
@@ -152,6 +166,7 @@
   </style>
 </head>
 <body class="h-[100dvh] overflow-hidden transition-colors duration-200">
+  <div id="top-scroll-zone" aria-label="Scroll to top" class="fixed top-0 inset-x-0 h-7 z-40 md:hidden touch-none"></div>
   <div id="app-scroll" class="pb-24 md:pb-8">
   <div id="ptr-indicator" class="overflow-hidden transition-all duration-200 flex items-center justify-center gap-2 font-mono-num text-[11px] uppercase tracking-wider ed-muted" style="height:0px;opacity:0;">
     <svg id="ptr-icon" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="transition-transform duration-150"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>
@@ -2864,17 +2879,31 @@
           expandTimer = setTimeout(() => setNavScale(false), 950);
         }, { passive: true });
 
+        const applyLensMag = pos => {
+          btns.forEach((b, i) => {
+            const prox = Math.max(0, 1 - Math.abs(pos - i));
+            b.style.transform = `scale(${(1 + 0.09 * prox).toFixed(3)})`;
+            const on = Math.round(pos) === i;
+            b.classList.toggle('ed-ink', on);
+            b.classList.toggle('font-semibold', on);
+            b.classList.toggle('ed-muted', !on);
+          });
+        };
+        const resetLensMag = () => { btns.forEach(b => { b.style.transform = ''; }); };
+
         mnav.addEventListener('pointerdown', e => {
           if (e.clientY > window.innerHeight - 18) { active = false; return; }
           active = true; scrubbed = false; cancelled = false;
           downBtn = e.target && e.target.closest ? e.target.closest('button[data-mnav]') : null;
           startX = prevX = e.clientX; startY = e.clientY; prevT = performance.now();
           isCondensed = false;
-          mnav.style.transform = 'translate3d(0, 0, 0) scale(1.02)';
+          mnav.style.transform = 'translate3d(0, 0, 0) scale(1.015)';
           curPos = Math.max(0, TAB_ORDER.indexOf(STATE.activeView));
           try { mnav.setPointerCapture(e.pointerId); } catch (_) {}
-          pill.style.transition = 'transform 160ms cubic-bezier(0.22, 1.2, 0.36, 1)';
-          pill.style.transform = `translate3d(${curPos * 100}%, 0, 0) scale(1.08)`;
+          pill.classList.add('is-scrubbing');
+          pill.style.transition = 'transform 180ms cubic-bezier(0.22, 1.18, 0.36, 1)';
+          pill.style.transform = `translate3d(${curPos * 100}%, 0, 0) scaleX(1.08) scaleY(1.22)`;
+          applyLensMag(curPos);
         });
 
         mnav.addEventListener('pointermove', e => {
@@ -2884,6 +2913,8 @@
           if (!scrubbed && Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) {
             cancelled = true;
             mnav.style.transform = 'translate3d(0, 0, 0) scale(1)';
+            pill.classList.remove('is-scrubbing');
+            resetLensMag();
             setView(STATE.activeView, { instant: true });
             return;
           }
@@ -2892,26 +2923,24 @@
           const nowT = performance.now();
           const vel = Math.abs(e.clientX - prevX) / Math.max(4, nowT - prevT);
           prevX = e.clientX; prevT = nowT;
-          const stretchX = 1.06 + Math.min(0.18, vel * 0.12);
+          const stretchX = 1.09 + Math.min(0.20, vel * 0.14);
+          const stretchY = 1.22 + Math.min(0.08, vel * 0.05);
           const rect = mnav.getBoundingClientRect();
           const innerW = Math.max(1, rect.width - 8);
           const raw = ((e.clientX - rect.left - 4) / innerW) * TAB_ORDER.length - 0.5;
           curPos = Math.max(0, Math.min(TAB_ORDER.length - 1, raw));
           pill.style.transition = 'none';
-          pill.style.transform = `translate3d(${curPos * 100}%, 0, 0) scaleX(${stretchX.toFixed(3)}) scaleY(1.08)`;
-          const hoverIdx = Math.round(curPos);
-          btns.forEach((b, i) => {
-            const on = i === hoverIdx;
-            b.classList.toggle('ed-ink', on);
-            b.classList.toggle('font-semibold', on);
-            b.classList.toggle('ed-muted', !on);
-          });
+          pill.style.transform = `translate3d(${curPos * 100}%, 0, 0) scaleX(${stretchX.toFixed(3)}) scaleY(${stretchY.toFixed(3)})`;
+          applyLensMag(curPos);
         });
 
         const endScrub = e => {
           if (!active) return;
           active = false;
           mnav.style.transform = 'translate3d(0, 0, 0) scale(1)';
+          pill.classList.remove('is-scrubbing');
+          pill.style.transition = 'transform 380ms cubic-bezier(0.22, 1.14, 0.36, 1)';
+          resetLensMag();
           try { mnav.releasePointerCapture(e.pointerId); } catch (_) {}
           if (cancelled) { setView(STATE.activeView); return; }
           if (scrubbed) {
@@ -3736,6 +3765,20 @@
         btnScrollBot.classList.toggle('hidden', targetY <= 80 || curY >= targetY - 60);
       };
       (getAppScrollEl() || window).addEventListener('scroll', updateScrollBot, { passive: true });
+      const topZone = document.getElementById('top-scroll-zone');
+      if (topZone) {
+        let lastTopTs = 0;
+        const goTop = e => {
+          const now = performance.now();
+          if (now - lastTopTs < 350) return;
+          lastTopTs = now;
+          if (e && e.cancelable) e.preventDefault();
+          appScrollToY(0, true);
+        };
+        topZone.addEventListener('touchstart', e => { if (getAppScrollY() > 20) e.preventDefault(); }, { passive: false });
+        topZone.addEventListener('touchend', goTop, { passive: false });
+        topZone.addEventListener('click', goTop);
+      }
       updateScrollBot();
       if (btnScrollBot) {
         let lastBotTs = 0;
