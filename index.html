@@ -174,8 +174,8 @@
     .theme-input { background-color: var(--bg) !important; border-color: var(--border) !important; color: var(--ink) !important; }
     #weekly-goal-input { color: var(--ink) !important; }
     #seiler-strip { background-color: transparent !important; border-color: var(--border) !important; }
-    html, body { height: 100%; overflow: hidden; }
-    #app-scroll { position: fixed; inset: 0; height: 100%; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-y: contain; }
+    html, body { height: 100%; height: 100lvh; min-height: 100lvh; overflow: hidden; }
+    #app-scroll { position: fixed; top: 0; left: 0; right: 0; bottom: 0; height: 100lvh; min-height: 100lvh; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-y: contain; }
     .tab-pane-inactive { height: 0 !important; overflow: hidden !important; opacity: 0 !important; pointer-events: none !important; margin-top: 0 !important; }
     @keyframes coachPulse { 0%, 80%, 100% { opacity: 0.25; transform: scale(0.85); } 40% { opacity: 1; transform: scale(1.1); } }
     .coach-dot { display: inline-block; width: 5px; height: 5px; border-radius: 9999px; background-color: var(--accent); animation: coachPulse 1.2s infinite ease-in-out; }
@@ -4206,25 +4206,27 @@
 
         if (syncUrl) {
           try {
-            let res;
-            if (atts.length || histHasMedia) {
-              res = await fetch(syncUrl, {
-                method: 'POST',
-                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                body: JSON.stringify({
-                  coach: qForModel,
-                  ctx,
-                  hist,
-                  attachments: atts.map(a => ({ name: a.name, mimeType: a.mimeType, kind: a.kind, data: a.data }))
-                })
-              });
-            } else {
-              const coachUrl = `${syncUrl}?coach=${encodeURIComponent(qForModel)}&ctx=${encodeURIComponent(JSON.stringify(ctx))}&hist=${encodeURIComponent(JSON.stringify(hist.map(h => ({ role: h.role, text: h.text }))))}`;
-              res = await fetch(coachUrl);
-            }
-            const raw = await res.text();
+            const payload = {
+              coach: qForModel,
+              ctx,
+              hist: hist.map(h => ({ role: h.role, text: String(h.text || '').slice(0, 1200) })),
+              attachments: atts.map(a => ({ name: a.name, mimeType: a.mimeType, kind: a.kind, data: a.data }))
+            };
+            let res = await fetch(syncUrl, {
+              method: 'POST',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify(payload)
+            });
+            let raw = await res.text();
             let data = null;
             try { data = JSON.parse(raw); } catch (_) {}
+            if ((!data || (!data.reply && !data.error)) && !atts.length) {
+              const shortHist = hist.slice(-2).map(h => ({ role: h.role, text: String(h.text || '').slice(0, 280) }));
+              const coachUrl = `${syncUrl}?coach=${encodeURIComponent(qForModel)}&ctx=${encodeURIComponent(JSON.stringify(ctx))}&hist=${encodeURIComponent(JSON.stringify(shortHist))}`;
+              res = await fetch(coachUrl);
+              raw = await res.text();
+              try { data = JSON.parse(raw); } catch (_) {}
+            }
             if (data && data.reply) {
               if (data.savedNote) {
                 STATE.coachNotes = [data.savedNote, ...(STATE.coachNotes || [])].slice(0, 20);
@@ -4239,13 +4241,13 @@
               placeholder.textContent = `Gemini error: ${data.error}`;
               return;
             }
-            if (atts.length && !apiKey) {
-              placeholder.textContent = `Server returned no reply (${raw.slice(0, 180)}). Make sure doPost(e) is saved and deployed as a New version.`;
+            if (!apiKey) {
+              placeholder.textContent = `Coach server returned no reply (${raw.slice(0, 140) || 'empty response'}). Try re-deploying Apps Script as a New version.`;
               return;
             }
           } catch (err) {
-            if (atts.length && !apiKey) {
-              placeholder.textContent = `Attachment request failed (${err && err.message ? err.message : 'network error'}). Make sure doPost(e) is deployed as a New version.`;
+            if (!apiKey) {
+              placeholder.textContent = `Coach request failed (${err && err.message ? err.message : 'network error'}). Check connection or re-sync.`;
               return;
             }
           }
@@ -4367,8 +4369,22 @@
         }
         if (!('ontouchstart' in window)) coachInput.focus();
       };
+      const resetViewportScroll = () => {
+        if (window.scrollY !== 0 || window.scrollX !== 0) window.scrollTo(0, 0);
+      };
+      document.addEventListener('focusout', () => {
+        setTimeout(resetViewportScroll, 60);
+        setTimeout(resetViewportScroll, 280);
+      });
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', () => {
+          if (window.visualViewport.height >= window.innerHeight - 40) resetViewportScroll();
+        });
+      }
       const closeCoach = () => {
         if (coachDrawer.classList.contains('hidden') || coachAnimating) return;
+        if (document.activeElement && typeof document.activeElement.blur === 'function') document.activeElement.blur();
+        resetViewportScroll();
         coachAnimating = true;
         const fc = getFabCenter();
         if (coachPanel) {
