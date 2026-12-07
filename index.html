@@ -609,7 +609,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
           <div>
             <h2 class="text-base font-semibold">Recent Runs</h2>
-            <p class="text-xs text-slate-500 theme-muted">Click any column header to sort · Nov 19 – Dec 3, 2026</p>
+            <p id="runs-range-sub" class="text-xs text-slate-500 theme-muted">Click any column header to sort · Live</p>
           </div>
           <input id="run-search" type="text" placeholder="Filter by location or session..." class="px-0 py-1.5 text-sm bg-transparent border-b ed-rule focus:outline-none focus:border-[#79BCE0] w-full sm:w-64 ed-ink placeholder:opacity-60">
         </div>
@@ -1942,6 +1942,23 @@
           return 0;
         });
 
+      const rangeEl = document.getElementById('runs-range-sub');
+      if (rangeEl) {
+        const dates = filtered.map(r => r.date).filter(Boolean).sort();
+        if (dates.length) {
+          const fmtD = (iso, withYr) => {
+            const [y, m, d] = iso.split('-').map(Number);
+            const dt = new Date(Date.UTC(y, m - 1, d, 12, 0, 0));
+            return dt.toLocaleDateString('en-US', withYr ? { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' } : { month: 'short', day: 'numeric', timeZone: 'UTC' });
+          };
+          const minD = dates[0], maxD = dates[dates.length - 1];
+          const sameYr = minD.slice(0, 4) === maxD.slice(0, 4);
+          const span = minD === maxD ? fmtD(maxD, true) : `${fmtD(minD, !sameYr)} – ${fmtD(maxD, true)}`;
+          rangeEl.textContent = `Click any column header to sort · ${span}`;
+        } else {
+          rangeEl.textContent = 'Click any column header to sort · No matching runs';
+        }
+      }
       const tbody = document.getElementById('runs-tbody');
       tbody.innerHTML = filtered.map(r => `
         <tr class="ed-row-hover transition">
