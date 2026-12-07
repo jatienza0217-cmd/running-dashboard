@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>STRIDE · Running Log</title>
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.PNG">
   <link rel="icon" type="image/png" href="apple-touch-icon.PNG">
@@ -270,7 +270,7 @@
               <div id="kpi-rhr-sub" class="font-mono-num text-[11px] ed-muted mt-1">Wk avg 42.2 bpm</div>
             </div>
             <div class="border-l ed-rule pl-4">
-              <div class="font-mono-num text-[10px] uppercase tracking-[0.14em] ed-muted">Form (TSB)</div>
+              <div class="font-mono-num text-[10px] uppercase tracking-[0.14em] ed-muted" title="Same-day CTL minus ATL">Training Form (TSB)</div>
               <div id="kpi-tsb" class="font-mono-num text-2xl sm:text-3xl font-semibold mt-1">+1.1</div>
               <div id="kpi-tsb-sub" class="font-mono-num text-[11px] ed-neutral mt-1">CTL 43.1 · ATL 42.1 · Ramp -1.2/wk</div>
             </div>
@@ -432,6 +432,13 @@
 
       <!-- SECTION 04 — COACH'S JOURNAL -->
       <section id="ov-sec-journal" class="pb-4 scroll-mt-4">
+        <div id="taper-monitor-card" class="hidden mb-5 p-4 border ed-rule ed-surface" style="border-radius: 10px;">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+            <span id="taper-badge" class="font-mono-num text-[10px] uppercase tracking-[0.18em] ed-accent">Race Taper Monitor</span>
+            <span id="taper-verdict" class="font-mono-num text-[11px] font-semibold ed-pos">—</span>
+          </div>
+          <div id="taper-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs"></div>
+        </div>
         <div class="flex items-baseline justify-between mb-6">
           <div>
             <span class="font-mono-num text-[11px] uppercase tracking-[0.16em] ed-neutral">Section 04 // Coach's Journal</span>
@@ -514,6 +521,17 @@
         </div>
         <div id="pb-filters" class="flex flex-wrap gap-1.5 mb-4"></div>
         <div id="pb-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-2 tabular-nums"></div>
+      </div>
+
+      <div class="py-2 border-t ed-rule pt-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <h2 class="text-base font-semibold">Aerobic Development (Last 30d vs. Prior 30d)</h2>
+            <p class="text-xs text-slate-500 theme-muted">Steady easy runs (145–160 bpm, ≥25 min) &amp; long-run progression; excludes races &amp; intervals</p>
+          </div>
+          <span id="aerobic-dev-badge" class="font-mono-num text-[11px] uppercase tracking-wider ed-accent">—</span>
+        </div>
+        <div id="perf-aerobic-dev" class="grid grid-cols-2 sm:grid-cols-4 gap-4"></div>
       </div>
 
       <div class="py-2">
@@ -755,13 +773,14 @@
               </tr>
             </thead>
             <tbody class="divide-y ed-rule text-xs sm:text-sm">
-              <tr><td class="py-2.5 pr-4 font-mono-num font-semibold ed-pos">Z1 Recovery</td><td class="py-2.5 pr-4 font-mono-num">≤ 152 bpm</td><td id="ath-z1" class="py-2.5 pr-4 font-mono-num ed-muted">40.5%</td><td class="py-2.5 ed-muted">Very easy shakeouts, recovery miles</td></tr>
-              <tr><td class="py-2.5 pr-4 font-mono-num font-semibold ed-accent">Z2 Aerobic Easy</td><td class="py-2.5 pr-4 font-mono-num">153–161 bpm</td><td id="ath-z2" class="py-2.5 pr-4 font-mono-num ed-muted">39.4%</td><td class="py-2.5 ed-muted">Conversational base (148–158 bpm sweet spot; hard cap 160)</td></tr>
-              <tr><td class="py-2.5 pr-4 font-mono-num font-semibold ed-neutral">Z3 Tempo</td><td class="py-2.5 pr-4 font-mono-num">162–170 bpm</td><td id="ath-z3" class="py-2.5 pr-4 font-mono-num ed-muted">13.9%</td><td class="py-2.5 ed-muted">Steady HM rhythm &amp; Garmin 10K sub-55 pacer effort</td></tr>
-              <tr><td class="py-2.5 pr-4 font-mono-num font-semibold ed-warn">Z4 Threshold</td><td class="py-2.5 pr-4 font-mono-num">171–179 bpm</td><td id="ath-z4" class="py-2.5 pr-4 font-mono-num ed-muted">5.9%</td><td class="py-2.5 ed-muted">Cruise intervals &amp; ~5:10/km lactate threshold</td></tr>
-              <tr><td class="py-2.5 pr-4 font-mono-num font-semibold ed-neg">Z5+ VO2 / Max</td><td class="py-2.5 pr-4 font-mono-num">180–198 bpm</td><td id="ath-z5" class="py-2.5 pr-4 font-mono-num ed-muted">0.3%</td><td class="py-2.5 ed-muted">Short intervals &amp; finishing kicks</td></tr>
+              <tr><td class="py-2.5 pr-4 font-mono-num font-semibold ed-pos">Z1 Recovery</td><td id="ath-z1-rng" class="py-2.5 pr-4 font-mono-num">≤ 152 bpm</td><td id="ath-z1" class="py-2.5 pr-4 font-mono-num ed-muted">—</td><td class="py-2.5 ed-muted">Very easy shakeouts, recovery miles</td></tr>
+              <tr><td class="py-2.5 pr-4 font-mono-num font-semibold ed-accent">Z2 Aerobic Easy</td><td id="ath-z2-rng" class="py-2.5 pr-4 font-mono-num">153–161 bpm</td><td id="ath-z2" class="py-2.5 pr-4 font-mono-num ed-muted">—</td><td class="py-2.5 ed-muted">Easy target 148–158 bpm (cap 160; formal Z2 ceiling 161)</td></tr>
+              <tr><td class="py-2.5 pr-4 font-mono-num font-semibold ed-neutral">Z3 Tempo</td><td id="ath-z3-rng" class="py-2.5 pr-4 font-mono-num">162–170 bpm</td><td id="ath-z3" class="py-2.5 pr-4 font-mono-num ed-muted">—</td><td class="py-2.5 ed-muted">Steady HM rhythm &amp; Garmin 10K sub-55 pacer effort</td></tr>
+              <tr><td class="py-2.5 pr-4 font-mono-num font-semibold ed-warn">Z4 Threshold</td><td id="ath-z4-rng" class="py-2.5 pr-4 font-mono-num">171–179 bpm</td><td id="ath-z4" class="py-2.5 pr-4 font-mono-num ed-muted">—</td><td class="py-2.5 ed-muted">Cruise intervals &amp; lactate threshold</td></tr>
+              <tr><td class="py-2.5 pr-4 font-mono-num font-semibold ed-neg">Z5+ VO2 / Max</td><td id="ath-z5-rng" class="py-2.5 pr-4 font-mono-num">180–198 bpm</td><td id="ath-z5" class="py-2.5 pr-4 font-mono-num ed-muted">—</td><td class="py-2.5 ed-muted">Short intervals &amp; finishing kicks</td></tr>
             </tbody>
           </table>
+          <p class="font-mono-num text-[11px] ed-muted mt-3 leading-relaxed">Optical HR (COROS arm band) note: wear snug 2–3 fingers above the elbow to minimize cadence lock or cold-start lag. S1/Z1+Z2 easy% is an upper bound since Z2 (153–161) may straddle LT1.</p>
         </div>
       </div>
 
@@ -891,6 +910,18 @@
               <option value="tinted">Tinted (Higher Contrast)</option>
             </select>
           </div>
+          <div>
+            <label for="tz-select" class="block text-xs font-semibold text-slate-700 mb-1">Dashboard Timezone</label>
+            <select id="tz-select" class="w-full px-3 py-1.5 text-xs rounded-lg border border-slate-200 bg-white text-slate-900 focus:outline-none">
+              <option value="Asia/Manila">Asia/Manila (Default · UTC+8)</option>
+              <option value="auto">Auto (Device Timezone)</option>
+              <option value="Asia/Taipei">Asia/Taipei (UTC+8)</option>
+              <option value="America/Los_Angeles">America/Los_Angeles (Pacific)</option>
+              <option value="Europe/London">Europe/London</option>
+              <option value="Europe/Paris">Europe/Paris</option>
+              <option value="Asia/Tokyo">Asia/Tokyo</option>
+            </select>
+          </div>
         </div>
         <div id="import-status" class="text-xs text-emerald-600 hidden"></div>
       </div>
@@ -903,6 +934,30 @@
   </div>
 
   <script>
+    const escHtml = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    const getActiveTz = () => {
+      try {
+        const pref = localStorage.getItem('stride_tz_pref_v1') || 'Asia/Manila';
+        if (pref === 'auto') return Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Manila';
+        return pref;
+      } catch (_) { return 'Asia/Manila'; }
+    };
+    const getTodayIso = () => {
+      if (STATE.meta && STATE.meta.todayIso) return STATE.meta.todayIso;
+      try { return new Intl.DateTimeFormat('en-CA', { timeZone: getActiveTz() }).format(new Date()); } catch (_) {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      }
+    };
+    const getWeekStartIso = (isoStr) => {
+      if (!isoStr && STATE.meta && STATE.meta.weekStartIso) return STATE.meta.weekStartIso;
+      const iso = isoStr || getTodayIso();
+      const [y, m, d] = iso.split('-').map(Number);
+      const dt = new Date(Date.UTC(y, m - 1, d, 12, 0, 0));
+      const dow = (dt.getUTCDay() + 6) % 7;
+      dt.setUTCDate(dt.getUTCDate() - dow);
+      return dt.toISOString().slice(0, 10);
+    };
     const getAppScrollEl = () => document.getElementById('app-scroll');
     const getAppScrollY = () => { const sc = getAppScrollEl(); return sc ? sc.scrollTop : (window.scrollY || 0); };
     const appScrollToY = (y, smooth = true) => {
@@ -1129,9 +1184,9 @@
         const cEasy = st.getPropertyValue('--accent').trim() || '#2563EB';
         const cQual = st.getPropertyValue('--load').trim() || '#EA580C';
         const cLong = st.getPropertyValue('--indigo').trim() || '#4F46E5';
-        const nowObj = new Date();
-        const nowDow = (nowObj.getDay() + 6) % 7;
-        const todayIsoStr = `${nowObj.getFullYear()}-${String(nowObj.getMonth() + 1).padStart(2, '0')}-${String(nowObj.getDate()).padStart(2, '0')}`;
+        const todayIsoStr = getTodayIso();
+        const [ty, tm, td] = todayIsoStr.split('-').map(Number);
+        const nowDow = (new Date(Date.UTC(ty, tm - 1, td, 12, 0, 0)).getUTCDay() + 6) % 7;
         const activePlan = (STATE.trainingPlans || []).find(w => todayIsoStr >= w.start && todayIsoStr <= w.end);
         const planned = activePlan ? activePlan.days : (STATE.plannedWeek || []);
         const dayRuns = STATE.dailyWeek || [];
@@ -1250,18 +1305,19 @@
       hOpts.plugins.tooltip.callbacks = {
         label: ctx => ` HRV: ${ctx.parsed.y} ms (Sleep ${slice[ctx.dataIndex].sleep.toFixed(1)}h)`
       };
+      const hrvRoll = slice.map((_, idx) => {
+        const win = slice.slice(Math.max(0, idx - 6), idx + 1).map(x => x.hrv).filter(v => v != null && v > 0);
+        return win.length ? Number((win.reduce((a, b) => a + b, 0) / win.length).toFixed(1)) : null;
+      });
+      hOpts.plugins.legend = { display: true, labels: { color: p.muted, boxWidth: 10, font: { size: 10 } } };
       charts.hrv = new Chart(document.getElementById('chart-hrv'), {
         type: 'line',
         data: {
           labels: slice.map(d => d.date),
-          datasets: [{
-            data: slice.map(d => d.hrv),
-            borderColor: p.pos,
-            fill: false,
-            borderWidth: 2.5,
-            pointRadius: 3.5,
-            tension: 0.3
-          }]
+          datasets: [
+            { label: 'Daily HRV', data: slice.map(d => d.hrv), borderColor: p.pos, fill: false, borderWidth: 2, pointRadius: 3, tension: 0.2 },
+            { label: '7d Avg', data: hrvRoll, borderColor: p.accent, borderDash: [4, 4], fill: false, borderWidth: 1.8, pointRadius: 0, tension: 0.25 }
+          ]
         },
         options: hOpts
       });
@@ -1271,18 +1327,19 @@
       const rOpts = baseOpts(' bpm');
       rOpts.scales.y.suggestedMin = 36;
       rOpts.scales.y.suggestedMax = 50;
+      const rhrRoll = slice.map((_, idx) => {
+        const win = slice.slice(Math.max(0, idx - 6), idx + 1).map(x => x.rhr).filter(v => v != null && v > 0);
+        return win.length ? Number((win.reduce((a, b) => a + b, 0) / win.length).toFixed(1)) : null;
+      });
+      rOpts.plugins.legend = { display: true, labels: { color: p.muted, boxWidth: 10, font: { size: 10 } } };
       charts.rhr = new Chart(document.getElementById('chart-rhr'), {
         type: 'line',
         data: {
           labels: slice.map(d => d.date),
-          datasets: [{
-            data: slice.map(d => d.rhr),
-            borderColor: p.inkLine,
-            fill: false,
-            borderWidth: 2.5,
-            pointRadius: 3.5,
-            tension: 0.3
-          }]
+          datasets: [
+            { label: 'Daily RHR', data: slice.map(d => d.rhr), borderColor: p.inkLine, fill: false, borderWidth: 2, pointRadius: 3, tension: 0.2 },
+            { label: '7d Avg', data: rhrRoll, borderColor: p.load, borderDash: [4, 4], fill: false, borderWidth: 1.8, pointRadius: 0, tension: 0.25 }
+          ]
         },
         options: rOpts
       });
@@ -1299,6 +1356,33 @@
             return ` Form: ${d.tsb >= 0 ? '+' : ''}${d.tsb} (CTL ${d.ctl}, ATL ${d.atl})`;
           }
         };
+        const tsbBandsPlugin = {
+          id: 'tsbBands',
+          beforeDatasetsDraw(ch) {
+            const { ctx, chartArea, scales } = ch;
+            if (!chartArea || !scales.y) return;
+            const y0 = scales.y.getPixelForValue(0);
+            const y5 = scales.y.getPixelForValue(5);
+            const yN10 = scales.y.getPixelForValue(-10);
+            ctx.save();
+            ctx.fillStyle = 'rgba(52, 211, 153, 0.07)';
+            const topFresh = Math.max(chartArea.top, Math.min(chartArea.bottom, y5));
+            if (topFresh > chartArea.top) ctx.fillRect(chartArea.left, chartArea.top, chartArea.width, topFresh - chartArea.top);
+            ctx.fillStyle = 'rgba(255, 117, 143, 0.07)';
+            const botFat = Math.max(chartArea.top, Math.min(chartArea.bottom, yN10));
+            if (chartArea.bottom > botFat) ctx.fillRect(chartArea.left, botFat, chartArea.width, chartArea.bottom - botFat);
+            if (y0 >= chartArea.top && y0 <= chartArea.bottom) {
+              ctx.beginPath();
+              ctx.setLineDash([4, 4]);
+              ctx.strokeStyle = 'rgba(165, 176, 214, 0.45)';
+              ctx.lineWidth = 1;
+              ctx.moveTo(chartArea.left, y0);
+              ctx.lineTo(chartArea.right, y0);
+              ctx.stroke();
+            }
+            ctx.restore();
+          }
+        };
         charts.form = new Chart(document.getElementById('chart-form'), {
           type: 'line',
           data: {
@@ -1309,10 +1393,11 @@
               fill: false,
               borderWidth: 2.5,
               pointRadius: 3.5,
-              tension: 0.3
+              tension: 0
             }]
           },
-          options: fOpts
+          options: fOpts,
+          plugins: [tsbBandsPlugin]
         });
       } else if (STATE.formMode === 'ctl') {
         document.getElementById('title-form').textContent = 'Fitness (CTL) vs Fatigue (ATL)';
@@ -1722,7 +1807,7 @@
           <td class="py-3 pr-4 whitespace-nowrap text-slate-500 theme-muted">${fmtFullDate(r.date)}</td>
           <td class="py-3 pr-4 font-medium">
             <button type="button" data-run-idx="${r._idx}" class="text-left ed-accent hover:underline font-medium inline-flex items-center gap-1">
-              <span>${r.name}</span>
+              <span>${escHtml(r.name)}</span>
             </button>
           </td>
           <td class="py-3 pr-4 text-right font-semibold">${r.dist.toFixed(2)} km</td>
@@ -1747,9 +1832,10 @@
       const prev7W = wArr.slice(-7);
       const avgHrv7 = prev7W.length ? (prev7W.reduce((a, b) => a + (b.hrv || 0), 0) / prev7W.length) : latestW.hrv;
       const wkKm = (STATE.dailyWeek || []).reduce((a, b) => a + (b.km || 0), 0);
-      const mon = new Date(now); mon.setDate(now.getDate() - ((now.getDay() + 6) % 7));
-      const monIso = `${mon.getFullYear()}-${String(mon.getMonth() + 1).padStart(2, '0')}-${String(mon.getDate()).padStart(2, '0')}`;
-      const todayIso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+      const todayIso = getTodayIso();
+      const monIso = getWeekStartIso(todayIso);
+      const [my, mm, md] = monIso.split('-').map(Number);
+      const mon = new Date(Date.UTC(my, mm - 1, md, 12, 0, 0));
       const wkRuns = (STATE.runs || []).filter(r => r.date >= monIso);
       const todayRuns = wkRuns.filter(r => r.date === todayIso);
       const wkLoad = wkRuns.reduce((a, r) => a + (r.load || 0), 0);
@@ -1786,8 +1872,9 @@
         : (daysToA !== null && daysToA >= 0 ? `${daysToA}d to ${profObj.aRace || 'A-Race'}` : '');
 
       const r0 = STATE.runs && STATE.runs[0];
-      const recent10 = (STATE.runs || []).slice(0, 10).filter(r => r.eff > 0);
-      const avgEff10 = recent10.length ? recent10.reduce((s, r) => s + r.eff, 0) / recent10.length : (r0 ? r0.eff : 0);
+      const aStats = STATE.athleteStats || {};
+      const recentSteady = (STATE.runs || []).slice(0, 16).filter(r => r.eff > 0 && r.hr >= 145 && r.hr <= 162).map(r => r.eff).sort((a, b) => a - b);
+      const medEffBase = (aStats.eff30 != null && (aStats.effN || 0) >= 3) ? aStats.eff30 : (recentSteady.length ? recentSteady[Math.floor(recentSteady.length / 2)] : (r0 ? r0.eff : 0));
       const sumTitleEl = document.getElementById('journal-summary-title');
       if (sumTitleEl) sumTitleEl.textContent = `${activePlan ? activePlan.name.toUpperCase() : 'PLAN EXECUTION'}${raceCue ? ' · ' + raceCue.toUpperCase() : ''}`;
 
@@ -1799,7 +1886,7 @@
         }
       } else if (todayRuns.length) {
         const tr = todayRuns[0];
-        const effDiff = tr.eff - avgEff10;
+        const effDiff = medEffBase ? (tr.eff - medEffBase) : 0;
         const effTag = effDiff >= 0.03 ? 'stronger than your 10-run avg' : (effDiff <= -0.04 ? 'slightly taxed vs. your 10-run avg' : 'steady with your 10-run avg');
         sumHtml += `Done for today: <span class="font-mono-num ed-ink">${tr.dist.toFixed(2)} km</span> at ${tr.pace} (${tr.hr} bpm, Load ${tr.load})—aerobic efficiency <span class="font-mono-num ed-ink">${tr.eff.toFixed(2)}</span> (${effTag}). `;
         sumHtml += `Week sits at <span class="font-mono-num ed-ink">${wkKm.toFixed(1)} / ${planGoalKm} km</span> (${Math.round((wkKm / Math.max(1, planGoalKm)) * 100)}%).`;
@@ -1807,8 +1894,8 @@
         const planStr = todayPlan ? `<span class="font-mono-num ed-ink">${todayPlan.km.toFixed(1)} km</span> (${todayPlan.note || todayPlan.type})` : 'scheduled session';
         sumHtml += `Today's target is ${planStr}; week sits at <span class="font-mono-num ed-ink">${wkKm.toFixed(1)} / ${planGoalKm} km</span> with <span class="font-mono-num ed-ink">${remPlanKm.toFixed(1)} km</span> left on the plan. `;
         if (r0) {
-          const effDiff = r0.eff - avgEff10;
-          sumHtml += `Last run (${fmtFullDate(r0.date)}, ${r0.dist.toFixed(1)} km) showed ${effDiff >= 0.02 ? 'improving' : 'steady'} efficiency (<span class="font-mono-num ed-ink">${r0.eff.toFixed(2)}</span> vs. ${avgEff10.toFixed(2)} avg).`;
+          const effDiff = medEffBase ? (r0.eff - medEffBase) : 0;
+          sumHtml += `Last run (${fmtFullDate(r0.date)}, ${r0.dist.toFixed(1)} km) showed ${effDiff >= 0.02 ? 'improving' : 'steady'} efficiency (<span class="font-mono-num ed-ink">${r0.eff.toFixed(2)}</span> vs. ${medEffBase.toFixed(2)} ${aStats.effN ? `easy med (${aStats.effN})` : 'med'}).`;
         }
       }
       const sumEl = document.getElementById('journal-summary');
@@ -1816,44 +1903,53 @@
 
       const tsb = latestW.tsb || 0;
       const ramp = latestW.ramp != null ? latestW.ramp : null;
+      const hrvBase = aStats.hrv90 || avgHrv7 || latestW.hrv || 0;
+      const hrvVals = wArr.map(x => x.hrv).filter(v => v != null && v > 0);
+      const hrvMeanAll = hrvVals.length ? hrvVals.reduce((a, b) => a + b, 0) / hrvVals.length : hrvBase;
+      const hrvSd = Math.max(4, hrvVals.length > 2 ? Math.sqrt(hrvVals.reduce((s, v) => s + (v - hrvMeanAll) ** 2, 0) / hrvVals.length) : 6);
+      const hrvLow = avgHrv7 < (hrvBase - 0.75 * hrvSd);
+      const secondStrainSignal = (rhrDelta >= 2.5) || ((latestW.sleep || 0) > 0 && latestW.sleep < 7.0);
+      const dialBack = hrvLow && secondStrainSignal;
+
       const recTitleEl = document.getElementById('journal-rec-title');
-      const actionTag = (todayPlan && todayPlan.km === 0 && !todayRuns.length) ? 'REST & ABSORB' : (todayRuns.length ? 'POST-RUN RECOVERY' : (hrvPct <= -8 || tsb < -12 ? 'DIAL EFFORT BACK' : 'GREEN FOR TRAINING'));
+      const actionTag = (todayPlan && todayPlan.km === 0 && !todayRuns.length) ? 'REST & ABSORB' : (todayRuns.length ? 'POST-RUN RECOVERY' : (dialBack ? 'DIAL EFFORT BACK' : 'STEADY / ON PLAN'));
       if (recTitleEl) recTitleEl.textContent = `Today's Call · ${actionTag} (Form ${tsb >= 0 ? '+' : ''}${tsb})`;
 
       let recHtml = '';
       if (hr < 17) {
         if (todayRuns.length) {
-          recHtml = `Session banked (Form <span class="font-mono-num ed-ink">${tsb >= 0 ? '+' : ''}${tsb}</span>, ATL <span class="font-mono-num ed-ink">${latestW.atl}</span>). Shift straight into recovery: hydrate with electrolytes, hit 25–30g protein + carbs within 45 min, and skip bonus miles${tmrPlan ? ` before ${tmrName}'s ${tmrPlan.km > 0 ? tmrPlan.km.toFixed(1) + ' km' : 'rest'}` : ''}.`;
+          recHtml = `Session banked (Form <span class="font-mono-num ed-ink">${tsb >= 0 ? '+' : ''}${tsb}</span>, ATL <span class="font-mono-num ed-ink">${latestW.atl}</span>). Hydrate with electrolytes, hit 25–30g protein + carbs within 45 min, and skip bonus miles${tmrPlan ? ` before ${tmrName}'s ${tmrPlan.km > 0 ? tmrPlan.km.toFixed(1) + ' km' : 'rest'}` : ''}.`;
         } else if (todayPlan && todayPlan.km === 0) {
-          recHtml = `Your body is still absorbing recent load (ATL <span class="font-mono-num ed-ink">${latestW.atl}</span>, HRV <span class="font-mono-num ed-ink">${hrvPct >= 0 ? '+' : ''}${hrvPct}%</span> vs. 7d avg). <span class="ed-ink font-medium">Action:</span> Keep today strictly off your feet—10 min light hip/calf mobility only so Form rebounds toward neutral before ${tmrName}'s <span class="font-mono-num ed-ink">${tmrPlan ? tmrPlan.km.toFixed(1) : '7.2'} km</span> easy run.`;
+          recHtml = `Scheduled Rest Day—recovery signals are ${hrvLow ? 'slightly below baseline' : 'near baseline'} (7d HRV <span class="font-mono-num ed-ink">${avgHrv7.toFixed(1)} ms</span> vs ${hrvBase.toFixed(1)} ms base). <span class="ed-ink font-medium">Action:</span> Stay off your feet today—10 min light hip/calf mobility only before ${tmrName}'s <span class="font-mono-num ed-ink">${tmrPlan && tmrPlan.km ? tmrPlan.km.toFixed(1) : '7.2'} km</span> easy run.`;
         } else if (todayPlan && todayPlan.type === 'quality') {
-          recHtml = (hrvPct <= -8 || tsb < -12)
-            ? `Fatigue is elevated (Form <span class="font-mono-num ed-ink">${tsb >= 0 ? '+' : ''}${tsb}</span>, HRV <span class="font-mono-num ed-ink">${hrvPct}%</span>). <span class="ed-ink font-medium">Action:</span> Trim 1–2 reps or extend float recoveries by 30s today—protect race-week freshness over forcing splits.`
-            : `Form (<span class="font-mono-num ed-ink">${tsb >= 0 ? '+' : ''}${tsb}</span>) and HRV (<span class="font-mono-num ed-ink">${latestW.hrv} ms</span>) support quality work. <span class="ed-ink font-medium">Action:</span> Nail warm-up drills, run intervals smooth (not all-out), and cap peaks below LTHR (180 bpm).`;
+          recHtml = dialBack
+            ? `7d HRV (<span class="font-mono-num ed-ink">${avgHrv7.toFixed(1)} ms</span>) is below your personal baseline with secondary strain (RHR/sleep). <span class="ed-ink font-medium">Action:</span> Trim 1–2 reps or extend float recoveries by 30s—protect freshness over forcing splits.`
+            : `Recovery signals are near baseline and load is manageable (Form <span class="font-mono-num ed-ink">${tsb >= 0 ? '+' : ''}${tsb}</span>); go by how your legs feel. <span class="ed-ink font-medium">Action:</span> Run intervals smooth, and cap peaks below LTHR (180 bpm).`;
         } else {
-          recHtml = (hrvPct <= -8 || tsb < -12)
-            ? `Acute fatigue is lingering (ATL <span class="font-mono-num ed-ink">${latestW.atl}</span>, HRV <span class="font-mono-num ed-ink">${hrvPct}%</span>). <span class="ed-ink font-medium">Action:</span> Keep today strictly conversational at <span class="font-mono-num ed-ink">145–155 bpm</span> (Z1/low Z2) and shorten by 10–15% if legs feel heavy after 2 km.`
-            : `Readiness supports today's aerobic work (CTL <span class="font-mono-num ed-ink">${latestW.ctl}</span>, Form <span class="font-mono-num ed-ink">${tsb >= 0 ? '+' : ''}${tsb}</span>). <span class="ed-ink font-medium">Action:</span> Hold <span class="font-mono-num ed-ink">148–158 bpm</span> (≤160 bpm cap) to build economy without adding taper fatigue.`;
+          recHtml = dialBack
+            ? `7d HRV is suppressed alongside elevated RHR or short sleep. <span class="ed-ink font-medium">Action:</span> Keep today strictly conversational at <span class="font-mono-num ed-ink">145–155 bpm</span> (Z1/low Z2) and trim 10–15% if legs feel heavy.`
+            : `Recovery signals are near baseline and training load is manageable—go by how your legs feel. <span class="ed-ink font-medium">Action:</span> Hold <span class="font-mono-num ed-ink">148–158 bpm</span> (≤160 bpm cap) for easy aerobic miles.`;
         }
       } else {
-        recHtml = `Evening wind-down: Form is <span class="font-mono-num ed-ink">${tsb >= 0 ? '+' : ''}${tsb}</span>${ramp !== null ? ` (Ramp ${ramp >= 0 ? '+' : ''}${ramp}/wk)` : ''}. ${tmrPlan && tmrPlan.km === 0 ? `Tomorrow is Rest—stay hydrated and sleep 7.5h+ to lock in adaptation.` : `Prep tomorrow's ${tmrName} <span class="font-mono-num ed-ink">${tmrPlan ? tmrPlan.km.toFixed(1) + ' km' : 'run'}</span> (${tsb < -8 ? 'keep effort easy in Z1/Z2' : 'ready for target effort'}).`}`;
+        recHtml = `Evening wind-down: Training Form is <span class="font-mono-num ed-ink">${tsb >= 0 ? '+' : ''}${tsb}</span>${latestW.formPrev != null ? ` (prev ${latestW.formPrev >= 0 ? '+' : ''}${latestW.formPrev})` : ''}. ${tmrPlan && tmrPlan.km === 0 ? `Tomorrow is Rest—stay hydrated and sleep 7.5h+ to lock in adaptation.` : `Prep tomorrow's ${tmrName} <span class="font-mono-num ed-ink">${tmrPlan && tmrPlan.km ? tmrPlan.km.toFixed(1) + ' km' : 'run'}</span> (${dialBack ? 'favor easy Z1/Z2 effort' : 'ready for planned effort'}).`}`;
       }
       const formMeaning = tsb < -25
-        ? 'deep overload (<-25—high fatigue, prioritize recovery)'
+        ? 'heavy overload (<-25); prioritize recovery'
         : (tsb < -10
-          ? 'productive build zone (-30 to -10: carrying fatigue to build fitness)'
+          ? 'carrying acute training load (-30 to -10); monitor legs'
           : (tsb <= 5
-            ? 'neutral balance (-10 to +5: absorbing load, ready for steady work)'
-            : (tsb <= 25 ? 'fresh race zone (+5 to +25: fatigue cleared, legs primed)' : 'very fresh (>+25: well-rested, watch for detraining)')));
+            ? 'neutral balance (-10 to +5); manageable load'
+            : 'positive freshness (>+5); lower recent fatigue relative to fitness'));
       let rampMeaning = '';
       if (ramp !== null) {
         const rStr = `${ramp >= 0 ? '+' : ''}${ramp}/wk`;
-        if (ramp > 7) rampMeaning = ` · <span class="ed-ink font-medium">Ramp ${rStr}:</span> fitness is jumping fast (>+7/wk spikes injury risk).`;
-        else if (ramp >= 3) rampMeaning = ` · <span class="ed-ink font-medium">Ramp ${rStr}:</span> fitness is climbing inside the safe +3 to +5/wk sweet spot.`;
-        else if (ramp >= 0) rampMeaning = ` · <span class="ed-ink font-medium">Ramp ${rStr}:</span> steady fitness maintenance (0 to +3/wk).`;
-        else rampMeaning = ` · <span class="ed-ink font-medium">Ramp ${rStr}:</span> tapering/shedding fatigue (<0/wk) to sharpen up.`;
+        const ctlPct = latestW.ctl > 0 ? ` (${((ramp / latestW.ctl) * 100).toFixed(1)}% of CTL)` : '';
+        const isTapering = ramp < 0 && daysToA !== null && daysToA <= 14;
+        if (ramp >= 0) rampMeaning = ` · <span class="ed-ink font-medium">CTL change ${rStr}${ctlPct}:</span> fitness trending up.`;
+        else if (isTapering) rampMeaning = ` · <span class="ed-ink font-medium">CTL change ${rStr}${ctlPct}:</span> race-window taper—shedding fatigue.`;
+        else rampMeaning = ` · <span class="ed-ink font-medium">CTL change ${rStr}${ctlPct}:</span> volume/load stepping down.`;
       }
-      recHtml += `<div class="mt-2 pt-2 border-t ed-rule text-xs ed-muted"><span class="ed-ink font-medium">Form (${tsb >= 0 ? '+' : ''}${tsb} = Fitness − Fatigue):</span> ${formMeaning}${rampMeaning}</div>`;
+      recHtml += `<div class="mt-2 pt-2 border-t ed-rule text-xs ed-muted"><span class="ed-ink font-medium">Training Form (${tsb >= 0 ? '+' : ''}${tsb} = same-day CTL − ATL):</span> ${formMeaning}${rampMeaning}</div>`;
       const recEl = document.getElementById('journal-rec');
       if (recEl) recEl.innerHTML = recHtml;
 
@@ -1861,8 +1957,47 @@
       const slH = Math.floor(sl), slM = Math.round((sl - slH) * 60);
       const slStr = `${slH}h ${String(slM).padStart(2, '0')}m`;
       const warnTitleEl = document.getElementById('journal-warn-title');
+      // Race Taper Monitor (visible within 21 days of A-race)
+      const taperCard = document.getElementById('taper-monitor-card');
+      if (taperCard) {
+        if (daysToA !== null && daysToA >= 0 && daysToA <= 21) {
+          taperCard.classList.remove('hidden');
+          const qualPlanN = activePlan && Array.isArray(activePlan.days) ? activePlan.days.filter(d => d.type === 'quality').length : 0;
+          const qualDoneN = wkRuns.filter(r => r.hr >= 165 || /vo2|tempo|800|400|1k|threshold|interval/i.test(r.name || '')).length;
+          const longDone = wkRuns.some(r => r.dist >= 12);
+          const tsbTargetTxt = tsb >= 5 && tsb <= 15 ? 'In race window (+5..+15)' : (tsb < 5 ? 'Building freshness toward +5..+15' : 'Fresh (>+15)');
+          const hrvTrendTxt = avgHrv7 >= hrvBase - 3 ? `Holding (${avgHrv7.toFixed(0)} ms)` : `Rebounding (${avgHrv7.toFixed(0)} vs ${hrvBase.toFixed(0)} ms)`;
+          const goNoGo = (dialBack && daysToA <= 3) ? 'CAUTIOUS · EASE UP' : (daysToA <= 7 && tsb < -10 ? 'TAPER PRIORITY · PROTECT REST' : 'ON TRACK · GO');
+          const tBadge = document.getElementById('taper-badge');
+          const tVerd = document.getElementById('taper-verdict');
+          const tGrid = document.getElementById('taper-grid');
+          if (tBadge) tBadge.textContent = `Taper Monitor · ${daysToA}d to ${profObj.aRace || 'A-Race'} (${profObj.aGoal || 'Sub-2:00'})`;
+          if (tVerd) {
+            tVerd.textContent = goNoGo;
+            tVerd.className = `font-mono-num text-[11px] font-semibold ${goNoGo.startsWith('ON TRACK') ? 'ed-pos' : 'ed-warn'}`;
+          }
+          if (tGrid) {
+            const pSum = activePlan && activePlan.plannedKmSum ? activePlan.plannedKmSum : planGoalKm;
+            const cells = [
+              ['Week Volume', `${wkKm.toFixed(1)} / ${planGoalKm} km`, `Plan sum ${pSum} km`],
+              ['Key Sessions', `Q ${qualDoneN}/${qualPlanN} · LR ${longDone ? '✓' : '—'}`, activePlan ? activePlan.name : 'Taper phase'],
+              ['Form Trajectory', `${tsb >= 0 ? '+' : ''}${tsb} TSB`, tsbTargetTxt],
+              ['HRV Trend', `${latestW.hrv ?? '—'} ms today`, hrvTrendTxt]
+            ];
+            tGrid.innerHTML = cells.map(([k, v, s]) => `
+              <div class="border-l ed-rule pl-2.5">
+                <div class="font-mono-num text-[10px] uppercase ed-muted">${k}</div>
+                <div class="font-mono-num text-sm font-semibold ed-ink mt-0.5">${v}</div>
+                <div class="font-mono-num text-[10px] ed-muted mt-0.5">${s}</div>
+              </div>
+            `).join('');
+          }
+        } else {
+          taperCard.classList.add('hidden');
+        }
+      }
+
       // Sync Proof Strip & Shape vs Goal Contrast Card
-      const aStats = STATE.athleteStats || {};
       const pRunsEl = document.getElementById('proof-runs');
       const pKmEl = document.getElementById('proof-km');
       const pRaceEl = document.getElementById('proof-race');
@@ -1919,7 +2054,8 @@
         document.getElementById('kpi-rhr').textContent = `${latest.rhr} bpm`;
         document.getElementById('kpi-rhr-sub').textContent = `Wk avg ${rhr7.toFixed(1)} bpm`;
         document.getElementById('kpi-tsb').textContent = `${latest.tsb >= 0 ? '+' : ''}${latest.tsb}`;
-        document.getElementById('kpi-tsb-sub').textContent = `CTL ${latest.ctl} · ATL ${latest.atl}${latest.ramp != null ? ' · Ramp ' + (latest.ramp >= 0 ? '+' : '') + latest.ramp + '/wk' : ''}`;
+        const prevStr = latest.formPrev != null ? ` · Prev ${latest.formPrev >= 0 ? '+' : ''}${latest.formPrev}` : '';
+        document.getElementById('kpi-tsb-sub').textContent = `CTL ${latest.ctl} · ATL ${latest.atl}${prevStr}${latest.ramp != null ? ' · Ramp ' + (latest.ramp >= 0 ? '+' : '') + latest.ramp + '/wk' : ''}`;
         document.getElementById('badge-hrv-today').textContent = `Today: ${latest.hrv} ms`;
         document.getElementById('badge-rhr-today').textContent = `Today: ${latest.rhr} bpm`;
       }
@@ -1939,6 +2075,14 @@
       }
       if (Array.isArray(payload.fitnessHistory) && payload.fitnessHistory.length) {
         STATE.fitnessHistory = payload.fitnessHistory;
+      } else if (Array.isArray(STATE.wellness) && STATE.wellness.length && Array.isArray(STATE.fitnessHistory)) {
+        const lastIso = STATE.fitnessHistory.length ? (STATE.fitnessHistory[STATE.fitnessHistory.length - 1].iso || '') : '';
+        const lastEftp = STATE.fitnessHistory.length ? STATE.fitnessHistory[STATE.fitnessHistory.length - 1].eftp : (payload.athleteStats?.eftp || null);
+        STATE.wellness.forEach(w => {
+          if (w.iso && w.iso > lastIso && w.ctl != null) {
+            STATE.fitnessHistory.push({ iso: w.iso, date: w.date, ctl: w.ctl, eftp: lastEftp });
+          }
+        });
       }
       if (payload.vo2max) {
         STATE.vo2max = payload.vo2max;
@@ -1948,40 +2092,14 @@
       if (payload.athleteStats) {
         STATE.athleteStats = payload.athleteStats;
       }
+      if (payload.meta) STATE.meta = payload.meta;
+      if (payload.fueling) STATE.fueling = payload.fueling;
+      if (Array.isArray(payload.checkins)) STATE.checkins = payload.checkins;
       if (Array.isArray(payload.trainingPlans) && payload.trainingPlans.length) {
-        const parsePlanDayKm = (raw, fallbackKm) => {
-          const s = String(raw || '').trim();
-          if (!s || /^rest$/i.test(s)) return 0;
-          const parenTot = s.match(/\((\d+(?:\.\d+)?)\s*k(?:m)?(?:\s*total)?\)\s*$/i);
-          if (parenTot) return parseFloat(parenTot[1]);
-          const leadParen = s.match(/^(\d+(?:\.\d+)?)\s*k(?:m)?\s*\(/i);
-          if (leadParen) return parseFloat(leadParen[1]);
-          const cleaned = s.replace(/\d+:\d+(?:\s*[-–]\s*\d+:\d+)?\s*\/\s*km/gi, '');
-          let sum = 0;
-          const withoutReps = cleaned.replace(/(\d+)\s*[x×]\s*(\d+(?:\.\d+)?)\s*(km|m|k)\b/gi, (_, n, d, u) => {
-            sum += parseInt(n, 10) * parseFloat(d) * (/^m$/i.test(u) ? 0.001 : 1);
-            return ' ';
-          });
-          let m;
-          const segRe = /(\d+(?:\.\d+)?)\s*(?:km|k)\b/gi;
-          while ((m = segRe.exec(withoutReps)) !== null) sum += parseFloat(m[1]);
-          if (sum > 0) return Math.round(sum * 10) / 10;
-          return Number.isFinite(fallbackKm) ? fallbackKm : 0;
-        };
-        const wedFixByWeek = { '2026-11-30': 8.8, '2026-12-07': 8.0, '2026-12-14': 5.0 };
-        STATE.trainingPlans = payload.trainingPlans.map(w => ({
-          ...w,
-          days: Array.isArray(w.days) ? w.days.map((d, idx) => {
-            const rawTxt = d.raw || d.text || d.workout || d.note || '';
-            let km = parsePlanDayKm(rawTxt, Number(d.km) || 0);
-            if (idx === 2 && km <= 2.6 && wedFixByWeek[w.start]) km = wedFixByWeek[w.start];
-            return { ...d, km };
-          }) : d
-        }));
+        STATE.trainingPlans = payload.trainingPlans;
       }
       {
-        const nowO = new Date();
-        const tIso = `${nowO.getFullYear()}-${String(nowO.getMonth() + 1).padStart(2, '0')}-${String(nowO.getDate()).padStart(2, '0')}`;
+        const tIso = getTodayIso();
         const curPlan = (STATE.trainingPlans || []).find(w => tIso >= w.start && tIso <= w.end);
         if (curPlan && curPlan.goalKm > 0) {
           let ovWeek = '';
@@ -1997,23 +2115,30 @@
         STATE.coachNotes = payload.coachNotes;
       }
       if (payload.cloudProfile) {
-        if (payload.cloudProfile.profile) {
-          try {
-            localStorage.setItem('stride_athlete_profile_v1', JSON.stringify(payload.cloudProfile.profile));
-            if (payload.cloudProfile.profile.racePlan) {
-              localStorage.setItem('stride_race_plan_v1', JSON.stringify(payload.cloudProfile.profile.racePlan));
-            }
-          } catch (_) {}
-        }
-        if (payload.cloudProfile.garminPreds) {
-          try { localStorage.setItem('stride_garmin_preds_v1', JSON.stringify(payload.cloudProfile.garminPreds)); } catch (_) {}
+        const cloudTs = Number(payload.cloudProfile.updatedAt || 0);
+        let localTs = 0;
+        try { localTs = Number(localStorage.getItem('stride_profile_updated_at_v1') || 0); } catch (_) {}
+        if (!localTs || !cloudTs || cloudTs >= localTs) {
+          if (payload.cloudProfile.profile) {
+            try {
+              localStorage.setItem('stride_athlete_profile_v1', JSON.stringify(payload.cloudProfile.profile));
+              if (payload.cloudProfile.profile.racePlan) {
+                localStorage.setItem('stride_race_plan_v1', JSON.stringify(payload.cloudProfile.profile.racePlan));
+              }
+            } catch (_) {}
+          }
+          if (payload.cloudProfile.garminPreds) {
+            try { localStorage.setItem('stride_garmin_preds_v1', JSON.stringify(payload.cloudProfile.garminPreds)); } catch (_) {}
+          }
+          if (cloudTs) { try { localStorage.setItem('stride_profile_updated_at_v1', String(cloudTs)); } catch (_) {} }
         }
       }
       const ts = opts.cachedAt ? new Date(opts.cachedAt) : new Date();
       const tStr = ts.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      const errNote = payload.meta && Array.isArray(payload.meta.errors) && payload.meta.errors.length ? ' · Partial' : '';
       document.getElementById('sync-subtitle').textContent = opts.cachedAt
-        ? `Last synced ${tStr} · Refreshing...`
-        : `Live synced from Google Sheets · ${tStr}`;
+        ? `Cached · ${tStr} · Refreshing...`
+        : `Live (${getActiveTz().split('/').pop().replace(/_/g, ' ')}) · ${tStr}${errNote}`;
       updateGoalUI();
       renderCharts();
       renderRunsTable();
@@ -2022,24 +2147,46 @@
       if (window.renderAthlete) window.renderAthlete();
     }
 
+    let __syncSeq = 0;
+    let __lastPayloadSig = '';
     async function syncFromAppsScript(url) {
+      const seq = ++__syncSeq;
       const statusEl = document.getElementById('import-status');
+      const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const timer = ctrl ? setTimeout(() => ctrl.abort(), 15000) : null;
       try {
         statusEl.textContent = 'Syncing from Google Sheets...';
         statusEl.className = 'text-xs text-blue-600';
         statusEl.classList.remove('hidden');
-        const res = await fetch(url);
+        const sep = url.includes('?') ? '&' : '?';
+        const reqUrl = `${url}${sep}tz=${encodeURIComponent(getActiveTz())}`;
+        const res = await fetch(reqUrl, ctrl ? { signal: ctrl.signal } : undefined);
+        if (timer) clearTimeout(timer);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
+        if (seq !== __syncSeq) return;
+        if (!data || (!Array.isArray(data.wellness) && !Array.isArray(data.runs))) {
+          throw new Error('Invalid sync payload');
+        }
         try {
           localStorage.setItem('stride_live_cache_v1', JSON.stringify({ ts: Date.now(), data }));
         } catch (_) {}
         window.__lastLiveSyncAt = Date.now();
-        applyLivePayload(data);
+        const sig = JSON.stringify({ w: data.wellness?.slice(-1), r: data.runs?.slice(0, 2), p: data.trainingPlans?.length, c: data.coachNotes?.length, m: data.meta?.todayIso });
+        if (sig !== __lastPayloadSig) {
+          __lastPayloadSig = sig;
+          applyLivePayload(data);
+        } else {
+          const tStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+          document.getElementById('sync-subtitle').textContent = `Live (${getActiveTz().split('/').pop().replace(/_/g, ' ')}) · ${tStr}`;
+        }
         statusEl.textContent = 'Live sync complete!';
         statusEl.className = 'text-xs text-emerald-600';
       } catch (err) {
-        statusEl.textContent = `Sync failed: ${err.message}`;
+        if (timer) clearTimeout(timer);
+        if (seq !== __syncSeq) return;
+        const msg = err && err.name === 'AbortError' ? 'Timed out (15s)' : (err.message || String(err));
+        statusEl.textContent = `Sync failed: ${msg}`;
         statusEl.className = 'text-xs text-rose-600';
         statusEl.classList.remove('hidden');
       }
@@ -2072,13 +2219,31 @@
     }
 
     function parseSimpleCsv(text) {
-      const lines = text.trim().split(/\r?\n/);
-      if (lines.length < 2) return [];
-      const headers = lines[0].split(',').map(h => h.trim());
-      return lines.slice(1).map(line => {
-        const vals = line.split(',');
+      const rows = [];
+      let row = [], cell = '', inQ = false;
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i], nxt = text[i + 1];
+        if (inQ) {
+          if (ch === '"' && nxt === '"') { cell += '"'; i++; }
+          else if (ch === '"') inQ = false;
+          else cell += ch;
+        } else {
+          if (ch === '"') inQ = true;
+          else if (ch === ',') { row.push(cell.trim()); cell = ''; }
+          else if (ch === '\n' || ch === '\r') {
+            if (ch === '\r' && nxt === '\n') i++;
+            row.push(cell.trim());
+            if (row.some(c => c !== '')) rows.push(row);
+            row = []; cell = '';
+          } else cell += ch;
+        }
+      }
+      if (cell.length || row.length) { row.push(cell.trim()); if (row.some(c => c !== '')) rows.push(row); }
+      if (rows.length < 2) return [];
+      const headers = rows[0];
+      return rows.slice(1).map(vals => {
         const obj = {};
-        headers.forEach((h, i) => { obj[h] = (vals[i] || '').trim(); });
+        headers.forEach((h, i) => { obj[h] = vals[i] || ''; });
         return obj;
       });
     }
@@ -2107,8 +2272,10 @@
         document.getElementById('apps-script-url').value = savedUrl;
         const cachedRaw = localStorage.getItem('stride_live_cache_v1');
         if (cachedRaw) {
-          const cached = JSON.parse(cachedRaw);
-          if (cached && cached.data) applyLivePayload(cached.data, { cachedAt: cached.ts });
+          try {
+            const cached = JSON.parse(cachedRaw);
+            if (cached && cached.data) applyLivePayload(cached.data, { cachedAt: cached.ts });
+          } catch (_) { localStorage.removeItem('stride_live_cache_v1'); }
         } else {
           document.getElementById('sync-subtitle').textContent = 'Syncing live data from Google Sheets...';
         }
@@ -2219,6 +2386,53 @@
           return `<button type="button" data-pb-filter="${lbl}" class="px-2.5 py-1 text-xs font-mono-num uppercase px-2.5 py-1 border ed-rule transition ${cls}">${lbl}</button>`;
         }).join('');
 
+        // Populate Aerobic Development Tracker (Last 30d vs Prior 30d)
+        const aeroEl = document.getElementById('perf-aerobic-dev');
+        const aeroBadge = document.getElementById('aerobic-dev-badge');
+        if (aeroEl) {
+          const tIso = getTodayIso();
+          const tMs = new Date(tIso + 'T12:00:00Z').getTime();
+          const allR = STATE.runs || [];
+          const inWin = (r, d0, d1) => {
+            const ms = new Date(r.date + 'T12:00:00Z').getTime();
+            const daysAgo = (tMs - ms) / 86400000;
+            return daysAgo >= d0 && daysAgo < d1;
+          };
+          const isEasySteady = r => r.hr >= 145 && r.hr <= 160 && (r.durSec || 0) >= 1500 && !/race|5k|10k|hm|marathon|vo2|interval|800|400|tempo/i.test(r.name || '');
+          const cur30 = allR.filter(r => inWin(r, 0, 30));
+          const prev30 = allR.filter(r => inWin(r, 30, 60));
+          const curEasy = cur30.filter(isEasySteady);
+          const prevEasy = prev30.filter(isEasySteady);
+          const med = arr => { if (!arr.length) return null; const s = arr.slice().sort((a, b) => a - b); const m = Math.floor(s.length / 2); return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+          const fmtP = sec => sec ? `${Math.floor(sec / 60)}:${String(Math.round(sec % 60)).padStart(2, '0')}/km` : '—';
+          const cPace = med(curEasy.map(r => r.paceSec).filter(Boolean));
+          const pPace = med(prevEasy.map(r => r.paceSec).filter(Boolean));
+          const cEff = med(curEasy.map(r => r.eff).filter(Boolean));
+          const pEff = med(prevEasy.map(r => r.eff).filter(Boolean));
+          const cLr = cur30.reduce((m, r) => Math.max(m, r.dist || 0), 0);
+          const pLr = prev30.reduce((m, r) => Math.max(m, r.dist || 0), 0);
+          const easyShare = arr => {
+            let z12 = 0, tot = 0;
+            arr.forEach(r => { if (Array.isArray(r.zSecs)) { z12 += (r.zSecs[0] || 0) + (r.zSecs[1] || 0); tot += r.zSecs.reduce((a, b) => a + b, 0); } });
+            return tot > 0 ? Math.round((z12 / tot) * 100) : null;
+          };
+          const cZ12 = easyShare(cur30), pZ12 = easyShare(prev30);
+          if (aeroBadge) aeroBadge.textContent = `${curEasy.length} vs ${prevEasy.length} easy runs`;
+          const cards = [
+            ['Easy Pace (Med)', fmtP(cPace), pPace ? `Prior 30d: ${fmtP(pPace)}` : 'Prior: —'],
+            ['Easy Efficiency', cEff != null ? cEff.toFixed(2) : '—', pEff != null ? `Prior 30d: ${pEff.toFixed(2)}` : 'Prior: —'],
+            ['Longest Run', cLr > 0 ? `${cLr.toFixed(1)} km` : '—', pLr > 0 ? `Prior 30d: ${pLr.toFixed(1)} km` : 'Prior: —'],
+            ['Z1+Z2 Easy Share', cZ12 != null ? `${cZ12}%` : '—', pZ12 != null ? `Prior 30d: ${pZ12}%` : 'Prior: —']
+          ];
+          aeroEl.innerHTML = cards.map(([k, v, s]) => `
+            <div class="border-l ed-rule pl-3">
+              <div class="font-mono-num text-[10px] uppercase tracking-wider ed-muted">${k}</div>
+              <div class="font-mono-num text-xl font-semibold ed-ink mt-1">${v}</div>
+              <div class="font-mono-num text-[11px] ed-muted mt-0.5">${s}</div>
+            </div>
+          `).join('');
+        }
+
         const visiblePbs = allActive ? STATE.pbs : STATE.pbs.filter(p => STATE.pbFilter.includes(p.label));
         const pbGrid = document.getElementById('pb-grid');
         pbGrid.innerHTML = visiblePbs.map(pb => {
@@ -2313,11 +2527,15 @@
       function pushProfileToCloud(profileObj, predsObj) {
         const u = document.getElementById('apps-script-url') && document.getElementById('apps-script-url').value.trim();
         if (!u) return;
+        const ts = Date.now();
+        try { localStorage.setItem('stride_profile_updated_at_v1', String(ts)); } catch (_) {}
         fetch(u, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({
             action: 'saveProfile',
+            updatedAt: ts,
+            tz: getActiveTz(),
             profile: profileObj || getAthleteProfile(),
             garminPreds: predsObj || getGarminPreds()
           })
@@ -2374,16 +2592,16 @@
         const gPreds = getGarminPreds();
         const gVal = gPreds[activeDist] || '—';
         const predSwitcher = `<div class="inline-flex border ed-rule mt-1.5">${['5K','10K','HM','FM'].map(d => `<button type="button" data-pred-dist="${d}" class="px-1.5 py-0.5 text-[9px] font-mono-num uppercase ${d === activeDist ? 'ed-seg-active' : 'ed-muted ed-hover-ink'}">${d}</button>`).join('')}</div>`;
-        const vo2 = STATE.vo2max || a.vo2max || 48;
+        const vo2 = STATE.vo2max || a.vo2max || null;
         const stats = [
-          { k: 'All-Time Runs', v: String(a.allRuns ?? 428), s: `${a.outdoorRuns ?? 425} Run + ${a.virtualRuns ?? 3} VirtualRun` },
-          { k: 'All-Time Volume', v: `${Math.round(a.allKm ?? 3306).toLocaleString()} km`, s: `${(a.allHrs ?? 409.0).toFixed(1)} hrs · Max ${(a.longestKm ?? 21.22).toFixed(2)} km` },
+          { k: 'All-Time Runs', v: a.allRuns != null ? String(a.allRuns) : '—', s: a.allRuns != null ? `${a.outdoorRuns ?? 0} Run + ${a.virtualRuns ?? 0} VirtualRun` : 'Insufficient data' },
+          { k: 'All-Time Volume', v: a.allKm != null ? `${Math.round(a.allKm).toLocaleString()} km` : '—', s: a.allHrs != null ? `${a.allHrs.toFixed(1)} hrs · Max ${a.longestKm != null ? a.longestKm.toFixed(2) : '—'} km` : 'Insufficient data' },
           { k: `Garmin ${activeDist} Pred`, v: gVal, s: `Riegel ${riegelVal} · PB ${activePbStr}`, extra: predSwitcher },
-          { k: 'Threshold / eFTP', v: a.threshPace || '5:10/km', s: `${a.eftp ?? 294} W · VO2 Max ${vo2}` },
-          { k: 'Live Form (TSB)', v: `${latest.tsb >= 0 ? '+' : ''}${latest.tsb ?? '—'}`, s: `CTL ${latest.ctl ?? '—'} · ATL ${latest.atl ?? '—'}` },
-          { k: '30d Efficiency', v: (a.eff30 ?? 1.59).toFixed(2), s: `Avg cadence ${Math.round(a.cad30 ?? 192)} spm` },
-          { k: '90d HRV / RHR', v: `${latest.hrv ?? '96'} ms`, s: `90d avg ${(a.hrv90 ?? 98.1).toFixed(1)} ms · RHR ${latest.rhr ?? '43'} bpm` },
-          { k: '90d Sleep Avg', v: `${(a.sleep90 ?? 6.90).toFixed(2)} hrs`, s: `Avg Score ${Math.round(a.sleepScore90 ?? 78)} · ${(a.sleep90 ?? 6.90) < 7 ? 'Key limiter' : 'On target'}` }
+          { k: 'Threshold / eFTP', v: a.threshPace || '—', s: `${a.eftp != null ? a.eftp + ' W' : '— W'} · VO2 Max ${vo2 ?? '—'}` },
+          { k: 'Live Form (TSB)', v: latest.tsb != null ? `${latest.tsb >= 0 ? '+' : ''}${latest.tsb}` : '—', s: `CTL ${latest.ctl ?? '—'} · ATL ${latest.atl ?? '—'}` },
+          { k: '30d Easy Efficiency', v: a.eff30 != null ? a.eff30.toFixed(2) : '—', s: `${a.effN ? `Median (${a.effN} easy runs)` : 'Insufficient data'} · Cad ${a.cad30 != null ? Math.round(a.cad30) + ' spm' : '—'}` },
+          { k: '90d HRV / RHR', v: latest.hrv != null ? `${latest.hrv} ms` : '—', s: `90d avg ${a.hrv90 != null ? a.hrv90.toFixed(1) + ' ms' : '—'} · RHR ${latest.rhr ?? '—'} bpm` },
+          { k: '90d Sleep Avg', v: a.sleep90 != null ? `${a.sleep90.toFixed(2)} hrs` : '—', s: a.sleep90 != null ? `Avg Score ${a.sleepScore90 ?? '—'} · ${a.sleep90 < 7 ? 'Key limiter' : 'On target'}` : 'Insufficient data' }
         ];
         const athGrid = document.getElementById('ath-stats-grid');
         athGrid.innerHTML = stats.map(st => `
@@ -2401,6 +2619,20 @@
           });
         });
 
+        if (a.zones && a.zones.z1 && a.zones.z2 && a.zones.z3 && a.zones.z4) {
+          const z = a.zones;
+          const rngs = [
+            `≤ ${z.z1} bpm`,
+            `${z.z1 + 1}–${z.z2} bpm`,
+            `${z.z2 + 1}–${z.z3} bpm`,
+            `${z.z3 + 1}–${z.z4} bpm`,
+            `${z.z4 + 1}–${z.hrMax || 198} bpm`
+          ];
+          rngs.forEach((txt, i) => {
+            const rEl = document.getElementById(`ath-z${i + 1}-rng`);
+            if (rEl) rEl.textContent = txt;
+          });
+        }
         if (Array.isArray(a.hrZones90) && a.hrZones90.length === 5) {
           a.hrZones90.forEach((pct, idx) => {
             const el = document.getElementById(`ath-z${idx + 1}`);
@@ -2414,7 +2646,7 @@
             { date: '2026-12-04', cat: 'HR & Zones', note: 'COROS arm band validated (150–158 bpm conversational, Z2 cap 161).' },
             { date: '2026-12-04', cat: 'Recovery', note: 'Sleep 6.90h avg is main limiter; swap Fri Dec 11 to easy + strides.' }
           ];
-          const esc = s => String(s).replace(/</g, '&lt;').replace(/>/g, '&gt;');
+          const esc = escHtml;
           brainEl.innerHTML = notes.slice(0, 6).map(n => `
             <div class="border-l ed-rule pl-2.5 py-0.5">
               <div class="font-mono-num text-[10px] ed-accent">${esc(n.date)} · ${esc(n.cat)}</div>
@@ -2638,7 +2870,7 @@
           else if (plan.strategy === 'negative') m = frac < 0.2 ? 1.018 : (frac < 0.65 ? 1.003 : (frac < 0.88 ? 0.988 : 0.972));
           if (course && course.kind === 'gpx') {
             const gradePct = ((eleAtKm(i + len) - eleAtKm(i)) / (len * 1000)) * 100;
-            m *= Math.max(0.92, Math.min(1.12, 1 + gradePct * 0.028));
+            m *= Math.max(0.90, Math.min(1.20, gradePct >= 0 ? (1 + gradePct * 0.033) : (1 + gradePct * 0.018)));
           }
           return m;
         });
@@ -2677,7 +2909,7 @@
           const midFrac = ((startKm + endKm) * 0.5) / meta.km;
           const hr = plan.dist === '5K' ? (midFrac < 0.4 ? '172–178' : '180–192') :
             plan.dist === '10K' ? (midFrac < 0.5 ? '164–172' : '172–180') :
-            plan.dist === 'HM' ? (midFrac < 0.35 ? '158–166 (Z3)' : midFrac < 0.8 ? '166–174 (Z3/Z4)' : '174–184 (Z4+)') :
+            plan.dist === 'HM' ? (midFrac < 0.35 ? '158–166 (Z3)' : midFrac < 0.88 ? '166–178 (≤LTHR)' : '176–184 (Final Kick)') :
             (midFrac < 0.5 ? '152–160 (Z2)' : midFrac < 0.85 ? '160–168 (Z3)' : '168–178 (Z4)');
           const customCue = Array.isArray(plan.customCues) && plan.customCues[bi] ? plan.customCues[bi] : null;
           const cue = customCue || (bi === 0 ? 'Controlled start, settle into rhythm' :
@@ -2692,10 +2924,13 @@
         });
 
         const openPace = kmPaces[0], midPace = kmPaces[Math.floor(kmPaces.length * 0.5)], closePace = kmPaces[kmPaces.length - 1];
-        const defaultFuelTitle = plan.dist === '5K' || plan.dist === '10K' ? 'Light' : plan.dist === 'HM' ? '2–3 Gels' : '6–8 Gels';
+        const sf = STATE.fueling || { gelIntervalMin: 32, plannedGels: 4 };
+        const hmGels = sf.plannedGels || 4;
+        const hmInt = sf.gelIntervalMin || 32;
+        const defaultFuelTitle = plan.dist === '5K' || plan.dist === '10K' ? 'Light' : plan.dist === 'HM' ? `${hmGels} Gels` : '6–8 Gels';
         const defaultFuelDetail = plan.dist === '5K' ? 'None needed (pre-race sip)' :
           plan.dist === '10K' ? 'Water at 5 km · Optional 1 gel' :
-          plan.dist === 'HM' ? '2–3 gels (~35m, ~70m) · 45–60 g/hr' : '60–80 g carbs/hr · Gel every 25–30m';
+          plan.dist === 'HM' ? `${hmGels} gels (every ~${hmInt} min) + water` : '60–80 g carbs/hr · Gel every 25–30m';
         document.getElementById('rp-summary').innerHTML = [
           { k: 'Avg Pace', v: fmtPace(avgPace), s: `Target ${fmtHMS(totalSec)}` },
           { k: 'Opening Km', v: fmtPace(openPace), s: 'Controlled start' },
@@ -3812,10 +4047,14 @@
         }
       });
 
+      let __coachBusy = false;
       async function handleCoachAsk(question) {
+        if (__coachBusy) return;
         const qRaw = question.trim();
         const atts = pendingAttachments.slice();
         if (!qRaw && !atts.length) return;
+        __coachBusy = true;
+        try {
         const q = qRaw || 'Please analyze the attached file(s) in the context of my training.';
         const wantsPredSync = atts.some(a => a.kind === 'image') || /garmin|predict|5k|10k|half|marathon/i.test(q);
         const wantsPlanSync = /fuel|gel|carb|hydrat|salt|water|electrolyte|split|race plan|pacing|cue/i.test(q);
@@ -3962,9 +4201,9 @@
               ...hist.map(h => ({ role: h.role, parts: Array.isArray(h.parts) && h.parts.length ? h.parts : [{ text: h.text }] })),
               { role: 'user', parts: userParts }
             ];
-            const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`, {
+            const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent', {
               method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
+              headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
               body: JSON.stringify({
                 systemInstruction: { parts: [{ text: 'You are STRIDE, a smart, conversational running coach. Answer naturally like Gemini, grounding any numbers in the athlete context and any attached images or files.' }] },
                 contents
@@ -3986,6 +4225,7 @@
         }
 
         placeholder.textContent = buildLocalCoachReply(q);
+        } finally { __coachBusy = false; }
       }
 
       const fabCoach = document.getElementById('fab-coach');
@@ -4197,6 +4437,16 @@
         glassSel.addEventListener('change', () => {
           try { localStorage.setItem('stride_glass_style_v1', glassSel.value); } catch (_) {}
           applyGlassStyle(glassSel.value);
+        });
+      }
+      const tzSel = document.getElementById('tz-select');
+      if (tzSel) {
+        try { tzSel.value = localStorage.getItem('stride_tz_pref_v1') || 'Asia/Manila'; } catch (_) { tzSel.value = 'Asia/Manila'; }
+        tzSel.addEventListener('change', () => {
+          try { localStorage.setItem('stride_tz_pref_v1', tzSel.value); } catch (_) {}
+          __lastPayloadSig = '';
+          const u = document.getElementById('apps-script-url')?.value.trim();
+          if (u) syncFromAppsScript(u);
         });
       }
       const wtSel = document.getElementById('week-type-select');
