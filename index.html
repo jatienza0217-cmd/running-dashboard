@@ -4229,14 +4229,91 @@
       }
 
       const fabCoach = document.getElementById('fab-coach');
+      const coachPanel = document.getElementById('coach-panel');
+      const coachHandle = document.getElementById('coach-drag-handle');
+      const btnExpandCoach = document.getElementById('btn-expand-coach');
+      const iconExpandCoach = document.getElementById('icon-expand-coach');
+      let coachExpanded = false;
+      let coachAnimating = false;
       const setFabVisible = vis => { if (fabCoach) fabCoach.classList.toggle('hidden', !vis); };
+      const applyCoachSize = expanded => {
+        coachExpanded = expanded;
+        if (!coachPanel || !coachHandle) return;
+        coachPanel.style.height = expanded ? '100dvh' : '';
+        coachPanel.classList.toggle('rounded-none', expanded);
+        coachPanel.classList.toggle('rounded-t-[22px]', !expanded);
+        coachHandle.style.paddingTop = expanded ? 'max(0.75rem, calc(env(safe-area-inset-top) + 0.5rem))' : '';
+        if (iconExpandCoach) {
+          iconExpandCoach.innerHTML = expanded
+            ? '<polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" x2="21" y1="10" y2="3"/><line x1="3" x2="10" y1="21" y2="14"/>'
+            : '<polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" x2="14" y1="3" y2="10"/><line x1="3" x2="10" y1="21" y2="14"/>';
+        }
+      };
+      if (btnExpandCoach) {
+        btnExpandCoach.addEventListener('click', () => applyCoachSize(!coachExpanded));
+      }
+      const getFabCenter = () => {
+        if (!fabCoach) return { x: window.innerWidth - 36, y: window.innerHeight - 100 };
+        const wasHidden = fabCoach.classList.contains('hidden');
+        if (wasHidden) { fabCoach.style.visibility = 'hidden'; fabCoach.classList.remove('hidden'); }
+        const r = fabCoach.getBoundingClientRect();
+        if (wasHidden) { fabCoach.classList.add('hidden'); fabCoach.style.visibility = ''; }
+        return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+      };
       const openCoach = () => {
-        coachDrawer.classList.remove('hidden');
+        if (coachAnimating) return;
+        const fc = getFabCenter();
+        applyCoachSize(false);
         setFabVisible(false);
+        coachDrawer.style.opacity = '0';
+        coachDrawer.classList.remove('hidden');
         if (!coachMsgs.children.length) {
           appendCoachMsg('coach', 'Ready. I am connected to your live Running AI metrics—ask about today\'s readiness, ramp rate, mileage, last run, or race predictions.');
         }
+        if (coachPanel) {
+          const pr = coachPanel.getBoundingClientRect();
+          const dx = fc.x - (pr.left + pr.width / 2);
+          const dy = fc.y - (pr.top + pr.height / 2);
+          coachPanel.style.transition = 'none';
+          coachPanel.style.transform = `translate3d(${dx}px, ${dy}px, 0) scale(0.12)`;
+          coachPanel.style.opacity = '0';
+          void coachPanel.offsetWidth;
+          requestAnimationFrame(() => {
+            coachDrawer.style.opacity = '1';
+            coachPanel.style.transition = 'transform 380ms cubic-bezier(0.22, 1.12, 0.36, 1), opacity 220ms ease, height 280ms cubic-bezier(0.22, 1, 0.36, 1)';
+            coachPanel.style.transform = 'translate3d(0, 0, 0) scale(1)';
+            coachPanel.style.opacity = '1';
+          });
+        } else {
+          coachDrawer.style.opacity = '1';
+        }
         if (!('ontouchstart' in window)) coachInput.focus();
+      };
+      const closeCoach = () => {
+        if (coachDrawer.classList.contains('hidden') || coachAnimating) return;
+        coachAnimating = true;
+        const fc = getFabCenter();
+        if (coachPanel) {
+          const pr = coachPanel.getBoundingClientRect();
+          const dx = fc.x - (pr.left + pr.width / 2);
+          const dy = fc.y - (pr.top + pr.height / 2);
+          coachDrawer.style.opacity = '0';
+          coachPanel.style.transition = 'transform 260ms cubic-bezier(0.4, 0, 0.2, 1), opacity 220ms ease';
+          coachPanel.style.transform = `translate3d(${dx}px, ${dy}px, 0) scale(0.12)`;
+          coachPanel.style.opacity = '0';
+          setTimeout(() => {
+            coachDrawer.classList.add('hidden');
+            coachPanel.style.transition = '';
+            coachPanel.style.transform = '';
+            coachPanel.style.opacity = '';
+            setFabVisible(true);
+            coachAnimating = false;
+          }, 270);
+        } else {
+          coachDrawer.classList.add('hidden');
+          setFabVisible(true);
+          coachAnimating = false;
+        }
       };
       document.getElementById('btn-open-coach').addEventListener('click', openCoach);
       if (fabCoach) {
@@ -4473,8 +4550,65 @@
         openCoach();
         handleCoachAsk('Based on my Athlete Profile, Dec 13 Garmin 10K (sub-55), Dec 19/20 Half Marathon, and today\'s readiness, how should I structure this week and my taper?');
       });
-      document.getElementById('btn-close-coach').addEventListener('click', () => { coachDrawer.classList.add('hidden'); setFabVisible(true); });
-      coachDrawer.addEventListener('click', e => { if (e.target === coachDrawer) { coachDrawer.classList.add('hidden'); setFabVisible(true); } });
+      document.getElementById('btn-close-coach').addEventListener('click', closeCoach);
+      coachDrawer.addEventListener('click', e => { if (e.target === coachDrawer) closeCoach(); });
+      // Swipe down on header (or top of chat) to dismiss like an iOS sheet
+      (() => {
+        if (!coachPanel || !coachHandle) return;
+        let swActive = false, swY0 = 0, swPrevY = 0, swPrevT = 0, swVy = 0, swDy = 0;
+        const startSwipe = (y) => {
+          swActive = true; swY0 = swPrevY = y; swPrevT = performance.now(); swVy = 0; swDy = 0;
+          coachPanel.style.transition = 'none';
+        };
+        const moveSwipe = (y, e) => {
+          if (!swActive) return;
+          const nowT = performance.now();
+          const dt = Math.max(4, nowT - swPrevT);
+          swVy = (y - swPrevY) / dt;
+          swPrevY = y; swPrevT = nowT;
+          swDy = Math.max(0, y - swY0);
+          if (swDy > 0 && e && e.cancelable) e.preventDefault();
+          coachPanel.style.transform = `translate3d(0, ${swDy}px, 0)`;
+          coachDrawer.style.opacity = String(Math.max(0.25, 1 - swDy / 380));
+        };
+        const endSwipe = () => {
+          if (!swActive) return;
+          swActive = false;
+          if (swDy > 90 || swVy > 0.45) {
+            closeCoach();
+          } else {
+            coachDrawer.style.opacity = '1';
+            coachPanel.style.transition = 'transform 300ms cubic-bezier(0.22, 1.12, 0.36, 1)';
+            coachPanel.style.transform = 'translate3d(0, 0, 0)';
+          }
+        };
+        coachHandle.addEventListener('touchstart', e => {
+          if (e.target.closest('button')) return;
+          if (e.touches.length === 1) startSwipe(e.touches[0].clientY);
+        }, { passive: true });
+        coachHandle.addEventListener('touchmove', e => {
+          if (swActive && e.touches.length === 1) moveSwipe(e.touches[0].clientY, e);
+        }, { passive: false });
+        coachHandle.addEventListener('touchend', endSwipe, { passive: true });
+        coachHandle.addEventListener('touchcancel', endSwipe, { passive: true });
+
+        let msgPull = false, msgY0 = 0;
+        coachMsgs.addEventListener('touchstart', e => {
+          if (e.touches.length === 1 && coachMsgs.scrollTop <= 2) { msgPull = true; msgY0 = e.touches[0].clientY; }
+          else msgPull = false;
+        }, { passive: true });
+        coachMsgs.addEventListener('touchmove', e => {
+          if (!msgPull || e.touches.length !== 1) return;
+          const dy = e.touches[0].clientY - msgY0;
+          if (dy > 10 && coachMsgs.scrollTop <= 2) {
+            if (!swActive) startSwipe(msgY0);
+            moveSwipe(e.touches[0].clientY, e);
+          } else if (dy < -4 && !swActive) {
+            msgPull = false;
+          }
+        }, { passive: false });
+        coachMsgs.addEventListener('touchend', () => { msgPull = false; endSwipe(); }, { passive: true });
+      })();
       const submitCoachForm = () => {
         const v = coachInput.value;
         if (!v.trim() && !pendingAttachments.length) return;
@@ -4503,14 +4637,24 @@
 
 
   <!-- BUILT-IN AI COACH CHAT DRAWER -->
-  <div id="coach-drawer" class="hidden fixed inset-0 z-50 bg-[#101D2B]/70 backdrop-blur-sm flex justify-end">
-    <div class="w-full max-w-md h-[100dvh] max-h-[100dvh] ed-surface border-l ed-rule flex flex-col overflow-hidden" style="background-color: var(--bg);">
-      <div class="px-5 py-4 border-b ed-rule flex items-center justify-between gap-3">
-        <div>
-          <div class="font-mono-num text-[10px] uppercase tracking-[0.18em] ed-accent">STRIDE // AI Coach</div>
-          <h3 class="text-base font-bold mt-0.5">Live Data Assistant</h3>
+  <div id="coach-drawer" class="hidden fixed inset-0 z-50 bg-[#0E1026]/55 backdrop-blur-sm flex items-end md:items-center justify-center md:justify-end md:p-4" style="transition: opacity 280ms ease;">
+    <div id="coach-panel" class="w-full max-w-md h-[70dvh] max-h-[100dvh] rounded-t-[22px] md:rounded-[20px] ed-surface border ed-rule flex flex-col overflow-hidden shadow-2xl will-change-transform" style="background-color: var(--bg);">
+      <div id="coach-drag-handle" class="px-5 pt-2 pb-3 border-b ed-rule touch-none select-none cursor-grab active:cursor-grabbing shrink-0">
+        <div class="w-10 h-1 rounded-full mx-auto mb-2.5 opacity-25" style="background-color: var(--ink);"></div>
+        <div class="flex items-center justify-between gap-3">
+          <div>
+            <div class="font-mono-num text-[10px] uppercase tracking-[0.18em] ed-accent">STRIDE // AI Coach</div>
+            <h3 class="text-base font-bold mt-0.5">Live Data Assistant</h3>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button type="button" id="btn-expand-coach" aria-label="Expand chat" title="Expand to full screen" class="w-8 h-8 rounded-full border ed-rule ed-surface ed-muted ed-hover-ink flex items-center justify-center transition">
+              <svg id="icon-expand-coach" xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" x2="14" y1="3" y2="10"/><line x1="3" x2="10" y1="21" y2="14"/></svg>
+            </button>
+            <button type="button" id="btn-close-coach" aria-label="Close chat" title="Close" class="w-8 h-8 rounded-full border ed-rule ed-surface ed-muted ed-hover-ink flex items-center justify-center transition">
+              <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+            </button>
+          </div>
         </div>
-        <button type="button" id="btn-close-coach" class="px-2 py-1 border ed-rule font-mono-num text-xs ed-muted ed-hover-ink">ESC</button>
       </div>
 
       <div class="px-5 py-2.5 border-b ed-rule flex flex-wrap gap-1.5">
