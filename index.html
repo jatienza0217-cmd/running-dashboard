@@ -2646,14 +2646,24 @@
         const pbLabelMap = { '5K': '5K', '10K': '10K', 'HM': 'Half Marathon', 'FM': 'Marathon' };
         const activePb = (STATE.pbs || []).find(x => x.label === pbLabelMap[activeDist]);
         const activePbStr = activePb && activePb.time && activePb.time !== '—' ? activePb.time : '—';
+        const fmtPredPace = (timeStr, km) => {
+          if (!timeStr || !km || !/^\d+(?::\d+){1,2}$/.test(String(timeStr).trim())) return '';
+          const parts = String(timeStr).trim().split(':').map(Number);
+          const sec = parts.length === 3 ? parts[0] * 3600 + parts[1] * 60 + parts[2] : parts[0] * 60 + parts[1];
+          if (!sec || sec <= 0) return '';
+          const pSec = Math.round(sec / km);
+          return `${Math.floor(pSec / 60)}:${String(pSec % 60).padStart(2, '0')}/km`;
+        };
         const gPreds = getGarminPreds();
         const gVal = gPreds[activeDist] || '—';
+        const gPace = fmtPredPace(gVal, distKmMap[activeDist]);
+        const rPace = fmtPredPace(riegelVal, distKmMap[activeDist]);
         const predSwitcher = `<div class="inline-flex border ed-rule mt-1.5">${['5K','10K','HM','FM'].map(d => `<button type="button" data-pred-dist="${d}" class="px-1.5 py-0.5 text-[9px] font-mono-num uppercase ${d === activeDist ? 'ed-seg-active' : 'ed-muted ed-hover-ink'}">${d}</button>`).join('')}</div>`;
         const vo2 = STATE.vo2max || a.vo2max || null;
         const stats = [
           { k: 'All-Time Runs', v: a.allRuns != null ? String(a.allRuns) : '—', s: a.allRuns != null ? `${a.outdoorRuns ?? 0} Run + ${a.virtualRuns ?? 0} VirtualRun` : 'Insufficient data' },
           { k: 'All-Time Volume', v: a.allKm != null ? `${Math.round(a.allKm).toLocaleString()} km` : '—', s: a.allHrs != null ? `${a.allHrs.toFixed(1)} hrs · Max ${a.longestKm != null ? a.longestKm.toFixed(2) : '—'} km` : 'Insufficient data' },
-          { k: `Garmin ${activeDist} Pred`, v: gVal, s: `Riegel ${riegelVal} · PB ${activePbStr}`, extra: predSwitcher },
+          { k: `Garmin ${activeDist} Pred`, v: gPace ? `${gVal} <span class="text-xs font-medium ed-accent ml-1">${gPace}</span>` : gVal, s: `Riegel ${riegelVal}${rPace ? ` (${rPace})` : ''} · PB ${activePbStr}`, extra: predSwitcher },
           { k: 'Threshold / eFTP', v: a.threshPace || '—', s: `${a.eftp != null ? a.eftp + ' W' : '— W'} · VO2 Max ${vo2 ?? '—'}` },
           { k: 'Live Form (TSB)', v: latest.tsb != null ? `${latest.tsb >= 0 ? '+' : ''}${latest.tsb}` : '—', s: `CTL ${latest.ctl ?? '—'} · ATL ${latest.atl ?? '—'}` },
           { k: '30d Easy Efficiency', v: a.eff30 != null ? a.eff30.toFixed(2) : '—', s: `${a.effN ? `Median (${a.effN} easy runs)` : 'Insufficient data'} · Cad ${a.cad30 != null ? Math.round(a.cad30) + ' spm' : '—'}` },
