@@ -4,8 +4,27 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>STRIDE · Running Log</title>
-  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.PNG">
-  <link rel="icon" type="image/png" href="apple-touch-icon.PNG">
+  <link id="apple-touch-icon-link" rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.PNG?v=2">
+  <link id="favicon-link" rel="icon" type="image/png" href="apple-touch-icon.PNG?v=2">
+  <script>
+    (function () {
+      var candidates = ['apple-touch-icon.PNG?v=2', 'apple-touch-icon.png?v=2'];
+      function setIcon(href) {
+        var a = document.getElementById('apple-touch-icon-link');
+        var f = document.getElementById('favicon-link');
+        if (a) a.setAttribute('href', href);
+        if (f) f.setAttribute('href', href);
+      }
+      if (typeof fetch === 'function' && location.protocol.indexOf('http') === 0) {
+        fetch(candidates[0], { method: 'HEAD', cache: 'no-store' }).then(function (r) {
+          if (r.ok) return;
+          return fetch(candidates[1], { method: 'HEAD', cache: 'no-store' }).then(function (r2) {
+            if (r2 && r2.ok) setIcon(candidates[1]);
+          });
+        }).catch(function () {});
+      }
+    })();
+  </script>
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="STRIDE">
@@ -16,7 +35,7 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700;800&family=Montserrat:wght@800;900&display=swap" rel="stylesheet">
   <style>
     :root {
       --bg: #0E1026;
@@ -163,6 +182,44 @@
     .coach-dot:nth-child(2) { animation-delay: 0.2s; }
     .coach-dot:nth-child(3) { animation-delay: 0.4s; }
     @media (max-width: 767px) { input, textarea, select { font-size: 16px !important; } }
+    #coach-panel {
+      background: var(--surface);
+      border: 1.5px solid rgba(123, 134, 255, 0.36);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.68), 0 0 0 1px rgba(34, 211, 238, 0.18), 0 10px 34px rgba(168, 85, 247, 0.16);
+    }
+    body.light #coach-panel {
+      background: #FFFFFF;
+      border: 1.5px solid rgba(99, 102, 241, 0.32);
+      box-shadow: 0 20px 50px rgba(14, 16, 38, 0.20), 0 0 0 1px rgba(34, 211, 238, 0.22);
+    }
+    #coach-drawer.coach-expanded {
+      pointer-events: auto;
+      padding: 0 !important;
+      background-color: rgba(14, 16, 38, 0.55);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+    #coach-drawer.coach-expanded #coach-panel {
+      width: 100%;
+      max-width: none;
+      height: 100dvh;
+      border-radius: 0;
+      border-width: 0;
+      background: var(--bg);
+      box-shadow: none;
+    }
+    @media (min-width: 768px) {
+      #coach-drawer.coach-expanded { padding: 1rem !important; }
+      #coach-drawer.coach-expanded #coach-panel { max-width: 32rem; border-radius: 20px; border-width: 1px; }
+    }
+    @media (max-width: 767px) {
+      #coach-drawer:not(.coach-expanded) {
+        padding-bottom: calc(max(0.75rem, calc(env(safe-area-inset-bottom) - 0.65rem)) + 3.85rem);
+      }
+    }
+    #coach-drawer.coach-expanded #coach-drag-handle {
+      padding-top: max(1.25rem, calc(env(safe-area-inset-top) + 1.65rem));
+    }
   </style>
 </head>
 <body class="h-[100dvh] overflow-hidden transition-colors duration-200">
@@ -177,7 +234,7 @@
     <header class="pb-3 md:pb-5 border-b ed-rule grid grid-cols-[1fr_auto] md:flex md:flex-row md:items-end md:justify-between gap-y-2.5 gap-x-3 md:gap-4">
       <div class="min-w-0">
         <div class="flex items-center gap-3">
-          <span class="text-xl sm:text-2xl font-extrabold tracking-[0.14em] uppercase">STRIDE</span>
+          <span class="text-[22px] sm:text-[26px] font-black tracking-[0.05em] uppercase leading-none" style="font-family: 'Montserrat', 'Manrope', sans-serif;">STRIDE</span>
           <span class="font-mono-num text-[11px] uppercase tracking-[0.16em] ed-muted hidden sm:inline">Training &amp; Recovery</span>
         </div>
         <p id="sync-subtitle" class="font-mono-num text-xs ed-muted mt-1 truncate">Synced from Intervals.icu · Updated Thu, Dec 3, 2026</p>
@@ -4236,21 +4293,40 @@
       let coachExpanded = false;
       let coachAnimating = false;
       const setFabVisible = vis => { if (fabCoach) fabCoach.classList.toggle('hidden', !vis); };
-      const applyCoachSize = expanded => {
+      const applyCoachSize = (expanded, animateFlip = true) => {
         coachExpanded = expanded;
-        if (!coachPanel || !coachHandle) return;
-        coachPanel.style.height = expanded ? '100dvh' : '';
-        coachPanel.classList.toggle('rounded-none', expanded);
-        coachPanel.classList.toggle('rounded-t-[22px]', !expanded);
-        coachHandle.style.paddingTop = expanded ? 'max(0.75rem, calc(env(safe-area-inset-top) + 0.5rem))' : '';
+        if (!coachPanel || !coachDrawer) return;
+        const canFlip = animateFlip && !coachDrawer.classList.contains('hidden');
+        const before = canFlip ? coachPanel.getBoundingClientRect() : null;
+        coachDrawer.classList.toggle('coach-expanded', expanded);
         if (iconExpandCoach) {
           iconExpandCoach.innerHTML = expanded
             ? '<polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" x2="21" y1="10" y2="3"/><line x1="3" x2="10" y1="21" y2="14"/>'
             : '<polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" x2="14" y1="3" y2="10"/><line x1="3" x2="10" y1="21" y2="14"/>';
         }
+        if (btnExpandCoach) {
+          btnExpandCoach.setAttribute('aria-label', expanded ? 'Collapse chat' : 'Expand chat');
+          btnExpandCoach.setAttribute('title', expanded ? 'Collapse to medium' : 'Expand to full screen');
+        }
+        if (canFlip && before && before.width > 0) {
+          const after = coachPanel.getBoundingClientRect();
+          const dx = (before.left + before.width / 2) - (after.left + after.width / 2);
+          const dy = (before.top + before.height / 2) - (after.top + after.height / 2);
+          const sx = before.width / Math.max(1, after.width);
+          const sy = before.height / Math.max(1, after.height);
+          coachPanel.style.transition = 'none';
+          coachPanel.style.transform = `translate3d(${dx}px, ${dy}px, 0) scale(${sx}, ${sy})`;
+          void coachPanel.offsetWidth;
+          requestAnimationFrame(() => {
+            coachPanel.style.transition = 'transform 340ms cubic-bezier(0.32, 0.72, 0, 1), opacity 220ms ease';
+            coachPanel.style.transform = 'translate3d(0, 0, 0) scale(1, 1)';
+          });
+        } else {
+          coachPanel.style.transform = 'translate3d(0, 0, 0)';
+        }
       };
       if (btnExpandCoach) {
-        btnExpandCoach.addEventListener('click', () => applyCoachSize(!coachExpanded));
+        btnExpandCoach.addEventListener('click', () => applyCoachSize(!coachExpanded, true));
       }
       const getFabCenter = () => {
         if (!fabCoach) return { x: window.innerWidth - 36, y: window.innerHeight - 100 };
@@ -4263,7 +4339,7 @@
       const openCoach = () => {
         if (coachAnimating) return;
         const fc = getFabCenter();
-        applyCoachSize(false);
+        applyCoachSize(false, false);
         setFabVisible(false);
         coachDrawer.style.opacity = '0';
         coachDrawer.classList.remove('hidden');
@@ -4275,14 +4351,16 @@
           const dx = fc.x - (pr.left + pr.width / 2);
           const dy = fc.y - (pr.top + pr.height / 2);
           coachPanel.style.transition = 'none';
-          coachPanel.style.transform = `translate3d(${dx}px, ${dy}px, 0) scale(0.12)`;
+          coachPanel.style.transform = `translate3d(${dx}px, ${dy}px, 0) scale(0.14)`;
           coachPanel.style.opacity = '0';
           void coachPanel.offsetWidth;
           requestAnimationFrame(() => {
-            coachDrawer.style.opacity = '1';
-            coachPanel.style.transition = 'transform 380ms cubic-bezier(0.22, 1.12, 0.36, 1), opacity 220ms ease, height 280ms cubic-bezier(0.22, 1, 0.36, 1)';
-            coachPanel.style.transform = 'translate3d(0, 0, 0) scale(1)';
-            coachPanel.style.opacity = '1';
+            requestAnimationFrame(() => {
+              coachDrawer.style.opacity = '1';
+              coachPanel.style.transition = 'transform 360ms cubic-bezier(0.32, 0.72, 0, 1), opacity 200ms ease';
+              coachPanel.style.transform = 'translate3d(0, 0, 0) scale(1)';
+              coachPanel.style.opacity = '1';
+            });
           });
         } else {
           coachDrawer.style.opacity = '1';
@@ -4298,17 +4376,18 @@
           const dx = fc.x - (pr.left + pr.width / 2);
           const dy = fc.y - (pr.top + pr.height / 2);
           coachDrawer.style.opacity = '0';
-          coachPanel.style.transition = 'transform 260ms cubic-bezier(0.4, 0, 0.2, 1), opacity 220ms ease';
-          coachPanel.style.transform = `translate3d(${dx}px, ${dy}px, 0) scale(0.12)`;
+          coachPanel.style.transition = 'transform 280ms cubic-bezier(0.32, 0.72, 0, 1), opacity 220ms ease';
+          coachPanel.style.transform = `translate3d(${dx}px, ${dy}px, 0) scale(0.14)`;
           coachPanel.style.opacity = '0';
           setTimeout(() => {
             coachDrawer.classList.add('hidden');
+            coachDrawer.classList.remove('coach-expanded');
             coachPanel.style.transition = '';
             coachPanel.style.transform = '';
             coachPanel.style.opacity = '';
             setFabVisible(true);
             coachAnimating = false;
-          }, 270);
+          }, 290);
         } else {
           coachDrawer.classList.add('hidden');
           setFabVisible(true);
@@ -4552,7 +4631,7 @@
       });
       document.getElementById('btn-close-coach').addEventListener('click', closeCoach);
       coachDrawer.addEventListener('click', e => { if (e.target === coachDrawer) closeCoach(); });
-      // Swipe down on header (or top of chat) to dismiss like an iOS sheet
+      // Swipe up on header to expand; swipe down on header (or top of chat) to collapse or close
       (() => {
         if (!coachPanel || !coachHandle) return;
         let swActive = false, swY0 = 0, swPrevY = 0, swPrevT = 0, swVy = 0, swDy = 0;
@@ -4566,20 +4645,34 @@
           const dt = Math.max(4, nowT - swPrevT);
           swVy = (y - swPrevY) / dt;
           swPrevY = y; swPrevT = nowT;
-          swDy = Math.max(0, y - swY0);
-          if (swDy > 0 && e && e.cancelable) e.preventDefault();
-          coachPanel.style.transform = `translate3d(0, ${swDy}px, 0)`;
-          coachDrawer.style.opacity = String(Math.max(0.25, 1 - swDy / 380));
+          swDy = y - swY0;
+          if (!coachExpanded && swDy < 0) {
+            if (e && e.cancelable) e.preventDefault();
+            const lift = Math.max(-36, swDy * 0.28);
+            const stretch = 1 + Math.min(0.035, Math.abs(swDy) * 0.00025);
+            coachPanel.style.transform = `translate3d(0, ${lift}px, 0) scale(${stretch})`;
+          } else {
+            const downDy = Math.max(0, swDy);
+            if (downDy > 0 && e && e.cancelable) e.preventDefault();
+            coachPanel.style.transform = `translate3d(0, ${downDy}px, 0)`;
+            if (coachExpanded) coachDrawer.style.opacity = String(Math.max(0.5, 1 - downDy / 420));
+          }
         };
         const endSwipe = () => {
           if (!swActive) return;
           swActive = false;
-          if (swDy > 90 || swVy > 0.45) {
+          coachDrawer.style.opacity = '1';
+          if (!coachExpanded && (swDy < -50 || swVy < -0.35)) {
+            applyCoachSize(true, true);
+          } else if (coachExpanded && swDy > 220) {
+            closeCoach();
+          } else if (coachExpanded && (swDy > 65 || swVy > 0.4)) {
+            applyCoachSize(false, true);
+          } else if (!coachExpanded && (swDy > 75 || swVy > 0.4)) {
             closeCoach();
           } else {
-            coachDrawer.style.opacity = '1';
-            coachPanel.style.transition = 'transform 300ms cubic-bezier(0.22, 1.12, 0.36, 1)';
-            coachPanel.style.transform = 'translate3d(0, 0, 0)';
+            coachPanel.style.transition = 'transform 320ms cubic-bezier(0.32, 0.72, 0, 1)';
+            coachPanel.style.transform = 'translate3d(0, 0, 0) scale(1)';
           }
         };
         coachHandle.addEventListener('touchstart', e => {
@@ -4637,10 +4730,10 @@
 
 
   <!-- BUILT-IN AI COACH CHAT DRAWER -->
-  <div id="coach-drawer" class="hidden fixed inset-0 z-50 bg-[#0E1026]/55 backdrop-blur-sm flex items-end md:items-center justify-center md:justify-end md:p-4" style="transition: opacity 280ms ease;">
-    <div id="coach-panel" class="w-full max-w-md h-[70dvh] max-h-[100dvh] rounded-t-[22px] md:rounded-[20px] ed-surface border ed-rule flex flex-col overflow-hidden shadow-2xl will-change-transform" style="background-color: var(--bg);">
+  <div id="coach-drawer" class="hidden fixed inset-0 z-50 pointer-events-none flex items-end md:items-center justify-center md:justify-end p-3 sm:p-4" style="transition: opacity 280ms ease, background-color 240ms ease;">
+    <div id="coach-panel" class="pointer-events-auto w-full max-w-md h-[48dvh] md:h-[62dvh] max-h-[100dvh] rounded-[22px] flex flex-col overflow-hidden will-change-transform">
       <div id="coach-drag-handle" class="px-5 pt-2 pb-3 border-b ed-rule touch-none select-none cursor-grab active:cursor-grabbing shrink-0">
-        <div class="w-10 h-1 rounded-full mx-auto mb-2.5 opacity-25" style="background-color: var(--ink);"></div>
+        <div class="w-10 h-1 rounded-full mx-auto mb-2.5 opacity-40" style="background-color: var(--ink);"></div>
         <div class="flex items-center justify-between gap-3">
           <div>
             <div class="font-mono-num text-[10px] uppercase tracking-[0.18em] ed-accent">STRIDE // AI Coach</div>
