@@ -225,11 +225,11 @@
 <body class="h-full overflow-hidden transition-colors duration-200">
   <div id="top-scroll-zone" aria-label="Scroll to top" class="fixed top-0 inset-x-0 z-40 md:hidden touch-none" style="height: calc(env(safe-area-inset-top, 20px) + 28px);"></div>
   <div id="app-scroll" class="pb-16 md:pb-8">
-  <div id="ptr-indicator" class="overflow-hidden transition-all duration-200 flex items-center justify-center gap-2 font-mono-num text-[11px] uppercase tracking-wider ed-muted" style="height:0px;opacity:0;">
-    <svg id="ptr-icon" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="transition-transform duration-150"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>
-    <span id="ptr-text">Pull to sync</span>
-  </div>
   <div id="app-shell" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-6" style="padding-top: max(1.5rem, calc(env(safe-area-inset-top) + 1.85rem));">
+    <div id="ptr-indicator" class="overflow-hidden transition-all duration-200 flex items-center justify-center gap-2 font-mono-num text-[11px] uppercase tracking-wider ed-muted" style="height:0px;opacity:0;">
+      <svg id="ptr-icon" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="transition-transform duration-150"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>
+      <span id="ptr-text">Pull to sync</span>
+    </div>
     <!-- HEADER -->
     <header class="pb-3 md:pb-5 border-b ed-rule grid grid-cols-[1fr_auto] md:flex md:flex-row md:items-end md:justify-between gap-y-2.5 gap-x-3 md:gap-4">
       <div class="min-w-0">
@@ -4372,14 +4372,49 @@
       const resetViewportScroll = () => {
         if (window.scrollY !== 0 || window.scrollX !== 0) window.scrollTo(0, 0);
       };
+      const coachInputWrap = document.getElementById('coach-input-wrap');
+      const updateCoachViewport = () => {
+        const vv = window.visualViewport;
+        if (!vv || !coachDrawer || coachDrawer.classList.contains('hidden')) return;
+        const kbOpen = vv.height < window.innerHeight - 80;
+        if (kbOpen) {
+          coachDrawer.style.top = `${vv.offsetTop}px`;
+          coachDrawer.style.height = `${vv.height}px`;
+          coachDrawer.style.bottom = 'auto';
+          if (!coachExpanded) {
+            coachDrawer.style.paddingBottom = '10px';
+            if (coachPanel) coachPanel.style.maxHeight = `${Math.max(220, vv.height - 20)}px`;
+          } else {
+            coachDrawer.style.paddingBottom = '';
+            if (coachPanel) coachPanel.style.maxHeight = '100%';
+          }
+          if (coachInputWrap) coachInputWrap.style.paddingBottom = '0.75rem';
+          requestAnimationFrame(() => {
+            if (coachMsgs) coachMsgs.scrollTop = coachMsgs.scrollHeight;
+          });
+        } else {
+          coachDrawer.style.top = '';
+          coachDrawer.style.height = '';
+          coachDrawer.style.bottom = '';
+          coachDrawer.style.paddingBottom = '';
+          if (coachPanel) coachPanel.style.maxHeight = '';
+          if (coachInputWrap) coachInputWrap.style.paddingBottom = 'max(0.75rem, env(safe-area-inset-bottom))';
+          resetViewportScroll();
+        }
+      };
       document.addEventListener('focusout', () => {
-        setTimeout(resetViewportScroll, 60);
-        setTimeout(resetViewportScroll, 280);
+        setTimeout(() => { updateCoachViewport(); resetViewportScroll(); }, 80);
+        setTimeout(() => { updateCoachViewport(); resetViewportScroll(); }, 300);
       });
-      if (window.visualViewport) {
-        window.visualViewport.addEventListener('resize', () => {
-          if (window.visualViewport.height >= window.innerHeight - 40) resetViewportScroll();
+      if (coachInput) {
+        coachInput.addEventListener('focus', () => {
+          setTimeout(updateCoachViewport, 60);
+          setTimeout(updateCoachViewport, 300);
         });
+      }
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', updateCoachViewport);
+        window.visualViewport.addEventListener('scroll', updateCoachViewport);
       }
       const closeCoach = () => {
         if (coachDrawer.classList.contains('hidden') || coachAnimating) return;
@@ -4398,6 +4433,12 @@
           setTimeout(() => {
             coachDrawer.classList.add('hidden');
             coachDrawer.classList.remove('coach-expanded');
+            coachDrawer.style.top = '';
+            coachDrawer.style.height = '';
+            coachDrawer.style.bottom = '';
+            coachDrawer.style.paddingBottom = '';
+            if (coachPanel) coachPanel.style.maxHeight = '';
+            if (coachInputWrap) coachInputWrap.style.paddingBottom = 'max(0.75rem, env(safe-area-inset-bottom))';
             coachPanel.style.transition = '';
             coachPanel.style.transform = '';
             coachPanel.style.opacity = '';
@@ -4775,7 +4816,7 @@
 
       <div id="coach-messages" class="flex-1 min-h-0 overflow-y-auto px-5 py-4 space-y-4 text-sm"></div>
 
-      <div class="px-5 py-3 border-t ed-rule space-y-2.5 shrink-0" style="padding-bottom: max(0.75rem, env(safe-area-inset-bottom));">
+      <div id="coach-input-wrap" class="px-5 py-3 border-t ed-rule space-y-2.5 shrink-0" style="padding-bottom: max(0.75rem, env(safe-area-inset-bottom));">
 
         <div id="coach-attachments" class="hidden flex flex-wrap gap-2"></div>
         <form id="coach-form" class="flex gap-2 items-center">
