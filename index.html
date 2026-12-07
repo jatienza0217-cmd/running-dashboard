@@ -120,7 +120,7 @@
       .liquid-glass { background: var(--surface) !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
     }
     @media (max-width: 767px) {
-      .fab-above-nav { bottom: calc(max(1.15rem, calc(env(safe-area-inset-bottom) + 0.35rem)) + 3.5rem) !important; }
+      .fab-above-nav { bottom: calc(max(1.15rem, calc(env(safe-area-inset-bottom) + 0.35rem)) + 3.9rem) !important; }
     }
     .liquid-pill-active {
       background: linear-gradient(160deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.08) 55%, rgba(255, 255, 255, 0.14) 100%);
@@ -196,9 +196,14 @@
             <button type="button" id="range-7d" class="px-2 sm:px-2.5 py-1 text-[10px] sm:text-[11px] font-mono-num uppercase ed-muted transition">7D</button>
             <button type="button" id="range-14d" class="px-2 sm:px-2.5 py-1 text-[10px] sm:text-[11px] font-mono-num uppercase ed-seg-active transition">14D</button>
           </div>
-          <button type="button" id="btn-open-coach" class="inline-flex items-center px-2 sm:px-3 py-1 border ed-rule text-[10px] sm:text-[11px] font-mono-num uppercase tracking-wider ed-accent ed-hover-ink transition whitespace-nowrap shrink-0">Ask Coach</button>
-          <button type="button" id="btn-open-import" class="inline-flex items-center px-2 sm:px-3 py-1 border ed-rule text-[10px] sm:text-[11px] font-mono-num uppercase tracking-wider ed-muted ed-hover-ink transition whitespace-nowrap shrink-0">Sync</button>
-          <button type="button" id="btn-theme" aria-label="Toggle theme" class="px-2 sm:px-2.5 py-1 border ed-rule text-[10px] sm:text-[11px] font-mono-num uppercase ed-muted ed-hover-ink transition whitespace-nowrap shrink-0">Light</button>
+          <button type="button" id="btn-open-coach" class="inline-flex items-center h-8 px-2.5 sm:px-3 border ed-rule text-[10px] sm:text-[11px] font-mono-num uppercase tracking-wider ed-accent ed-hover-ink transition whitespace-nowrap shrink-0">Ask Coach</button>
+          <button type="button" id="btn-theme" aria-label="Switch to light mode" title="Toggle theme" class="w-8 h-8 rounded-[10px] border ed-rule ed-surface ed-ink inline-flex items-center justify-center hover:opacity-85 transition shrink-0">
+            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="transition-transform duration-200">
+              <circle cx="12" cy="12" r="9"/>
+              <path d="M12 3a9 9 0 0 0 0 18Z" fill="currentColor" stroke="none"/>
+            </svg>
+          </button>
+          <button type="button" id="btn-open-import" class="inline-flex items-center justify-center h-8 px-3.5 rounded-[10px] text-xs font-bold tracking-tight text-[#0E1026] hover:opacity-90 active:scale-[0.98] transition whitespace-nowrap shrink-0" style="background: linear-gradient(135deg, #22D3EE 0%, #A855F7 100%);">Sync Now</button>
         </div>
       </div>
     </header>
@@ -692,7 +697,7 @@
             </div>
             <div id="rp-course-map-wrap" class="hidden lg:col-span-5 flex flex-col">
               <div class="relative w-full h-52 sm:h-56 rounded-lg border ed-rule overflow-hidden" style="background-color: var(--bg);">
-                <canvas id="chart-rp-map" class="w-full h-full block cursor-grab active:cursor-grabbing touch-none"></canvas>
+                <canvas id="chart-rp-map" class="w-full h-full block cursor-grab active:cursor-grabbing touch-pan-y"></canvas>
                 <div class="absolute top-2 left-2.5 pointer-events-none font-mono-num text-[9px] uppercase tracking-[0.12em] ed-muted opacity-80">1 km dots · 5 km badges</div>
                 <div class="absolute top-2 right-2 flex items-center gap-1 z-10">
                   <button type="button" id="btn-map-zoom-in" title="Zoom in" class="w-7 h-7 rounded border ed-rule ed-surface ed-ink text-xs font-bold flex items-center justify-center hover:opacity-90">+</button>
@@ -2043,7 +2048,12 @@
     function applyTheme() {
       document.body.classList.toggle('light-mode', !STATE.dark);
       const tBtn = document.getElementById('btn-theme');
-      if (tBtn) tBtn.textContent = STATE.dark ? 'Light' : 'Dark';
+      if (tBtn) {
+        tBtn.setAttribute('aria-label', STATE.dark ? 'Switch to light mode' : 'Switch to dark mode');
+        tBtn.title = STATE.dark ? 'Switch to light mode' : 'Switch to dark mode';
+        const svg = tBtn.querySelector('svg');
+        if (svg) svg.style.transform = STATE.dark ? 'rotate(0deg)' : 'rotate(180deg)';
+      }
 
 
       document.querySelectorAll('.theme-text').forEach(el => {
@@ -2906,14 +2916,22 @@
             window._rpDrawMap = drawCourseMap;
             if (!window._rpMapBound) {
               window._rpMapBound = true;
-              const zoomBy = f => {
+              const zoomAt = (factor, anchorX = 0, anchorY = 0) => {
                 const st = window._rpMapState; if (!st) return;
-                st.zoom = Math.max(1, Math.min(6, Number((st.zoom * f).toFixed(2))));
-                if (st.zoom === 1) { st.panX = 0; st.panY = 0; }
+                const prevZoom = st.zoom;
+                const nextZoom = Math.max(1, Math.min(6, prevZoom * factor));
+                if (nextZoom <= 1.01) {
+                  st.zoom = 1; st.panX = 0; st.panY = 0;
+                } else {
+                  const ratio = nextZoom / prevZoom;
+                  st.zoom = nextZoom;
+                  st.panX = anchorX - (anchorX - st.panX) * ratio;
+                  st.panY = anchorY - (anchorY - st.panY) * ratio;
+                }
                 window._rpDrawMap();
               };
-              document.getElementById('btn-map-zoom-in')?.addEventListener('click', () => zoomBy(1.4));
-              document.getElementById('btn-map-zoom-out')?.addEventListener('click', () => zoomBy(1 / 1.4));
+              document.getElementById('btn-map-zoom-in')?.addEventListener('click', () => zoomAt(1.4, 0, 0));
+              document.getElementById('btn-map-zoom-out')?.addEventListener('click', () => zoomAt(1 / 1.4, 0, 0));
               document.getElementById('btn-map-zoom-reset')?.addEventListener('click', () => {
                 const st = window._rpMapState; if (!st) return;
                 st.zoom = 1; st.panX = 0; st.panY = 0;
@@ -2921,11 +2939,12 @@
               });
               let dragging = false, lx = 0, ly = 0;
               mapCanvas.addEventListener('pointerdown', e => {
+                if (e.pointerType === 'touch') return;
                 dragging = true; lx = e.clientX; ly = e.clientY;
                 try { mapCanvas.setPointerCapture(e.pointerId); } catch (_) {}
               });
               mapCanvas.addEventListener('pointermove', e => {
-                if (!dragging || !window._rpMapState) return;
+                if (e.pointerType === 'touch' || !dragging || !window._rpMapState) return;
                 window._rpMapState.panX += e.clientX - lx;
                 window._rpMapState.panY += e.clientY - ly;
                 lx = e.clientX; ly = e.clientY;
@@ -2938,14 +2957,77 @@
               };
               mapCanvas.addEventListener('pointerup', endDrag);
               mapCanvas.addEventListener('pointercancel', endDrag);
+
+              let pinching = false, prevPinchDist = 0, prevMidX = 0, prevMidY = 0;
+              let tPanning = false, tLx = 0, tLy = 0;
+              mapCanvas.addEventListener('touchstart', e => {
+                const st = window._rpMapState; if (!st) return;
+                if (e.touches.length === 2) {
+                  e.preventDefault();
+                  pinching = true; tPanning = false;
+                  const [a, b] = [e.touches[0], e.touches[1]];
+                  prevPinchDist = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) || 1;
+                  const r = mapCanvas.getBoundingClientRect();
+                  prevMidX = ((a.clientX + b.clientX) / 2) - (r.left + r.width / 2);
+                  prevMidY = ((a.clientY + b.clientY) / 2) - (r.top + r.height / 2);
+                } else if (e.touches.length === 1 && st.zoom > 1.02) {
+                  tPanning = true; pinching = false;
+                  tLx = e.touches[0].clientX; tLy = e.touches[0].clientY;
+                }
+              }, { passive: false });
+              mapCanvas.addEventListener('touchmove', e => {
+                const st = window._rpMapState; if (!st) return;
+                if (pinching && e.touches.length === 2) {
+                  e.preventDefault();
+                  const [a, b] = [e.touches[0], e.touches[1]];
+                  const dist = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) || 1;
+                  const r = mapCanvas.getBoundingClientRect();
+                  const midX = ((a.clientX + b.clientX) / 2) - (r.left + r.width / 2);
+                  const midY = ((a.clientY + b.clientY) / 2) - (r.top + r.height / 2);
+                  const prevZoom = st.zoom;
+                  const nextZoom = Math.max(1, Math.min(6, prevZoom * (dist / prevPinchDist)));
+                  if (nextZoom <= 1.01) {
+                    st.zoom = 1; st.panX = 0; st.panY = 0;
+                  } else {
+                    const ratio = nextZoom / prevZoom;
+                    st.zoom = nextZoom;
+                    st.panX = midX - (prevMidX - st.panX) * ratio;
+                    st.panY = midY - (prevMidY - st.panY) * ratio;
+                  }
+                  prevPinchDist = dist; prevMidX = midX; prevMidY = midY;
+                  window._rpDrawMap();
+                } else if (tPanning && e.touches.length === 1 && st.zoom > 1.02) {
+                  e.preventDefault();
+                  const t = e.touches[0];
+                  st.panX += t.clientX - tLx;
+                  st.panY += t.clientY - tLy;
+                  tLx = t.clientX; tLy = t.clientY;
+                  window._rpDrawMap();
+                }
+              }, { passive: false });
+              mapCanvas.addEventListener('touchend', e => {
+                if (e.touches.length < 2) pinching = false;
+                if (e.touches.length === 0) tPanning = false;
+                if (e.touches.length === 1 && window._rpMapState && window._rpMapState.zoom > 1.02) {
+                  tPanning = true; tLx = e.touches[0].clientX; tLy = e.touches[0].clientY;
+                }
+              }, { passive: true });
               mapCanvas.addEventListener('wheel', e => {
                 e.preventDefault();
-                zoomBy(e.deltaY < 0 ? 1.18 : 1 / 1.18);
+                const r = mapCanvas.getBoundingClientRect();
+                const ax = e.clientX - (r.left + r.width / 2);
+                const ay = e.clientY - (r.top + r.height / 2);
+                zoomAt(e.deltaY < 0 ? 1.18 : 1 / 1.18, ax, ay);
               }, { passive: false });
-              mapCanvas.addEventListener('dblclick', () => {
+              mapCanvas.addEventListener('dblclick', e => {
                 const st = window._rpMapState; if (!st) return;
-                if (st.zoom > 1.2) { st.zoom = 1; st.panX = 0; st.panY = 0; } else { st.zoom = 2.2; }
-                window._rpDrawMap();
+                if (st.zoom > 1.2) {
+                  st.zoom = 1; st.panX = 0; st.panY = 0;
+                  window._rpDrawMap();
+                } else {
+                  const r = mapCanvas.getBoundingClientRect();
+                  zoomAt(2.2, e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2));
+                }
               });
             }
             requestAnimationFrame(drawCourseMap);
@@ -3122,7 +3204,7 @@
         }
         document.querySelectorAll('#mobile-nav button[data-mnav]').forEach(b => {
           const on = b.dataset.mnav === view;
-          b.classList.toggle('ed-ink', on);
+          b.classList.toggle('ed-accent', on);
           b.classList.toggle('font-semibold', on);
           b.classList.toggle('ed-muted', !on);
         });
@@ -3195,7 +3277,7 @@
             const prox = Math.max(0, 1 - Math.abs(pos - i));
             b.style.transform = `scale(${(1 + 0.09 * prox).toFixed(3)})`;
             const on = Math.round(pos) === i;
-            b.classList.toggle('ed-ink', on);
+            b.classList.toggle('ed-accent', on);
             b.classList.toggle('font-semibold', on);
             b.classList.toggle('ed-muted', !on);
           });
@@ -4216,12 +4298,24 @@
   </button>
 
   <!-- iOS Liquid Glass Floating Mobile Bottom Navigation -->
-  <nav id="mobile-nav" class="md:hidden fixed inset-x-3 z-40 liquid-glass rounded-full p-1 grid grid-cols-4 font-mono-num text-[10px] uppercase tracking-wider touch-none select-none" style="bottom: max(1.15rem, calc(env(safe-area-inset-bottom) + 0.35rem));">
+  <nav id="mobile-nav" class="md:hidden fixed inset-x-3 z-40 liquid-glass rounded-full p-1 grid grid-cols-4 font-sans text-[10px] tracking-tight touch-none select-none" style="bottom: max(1.15rem, calc(env(safe-area-inset-bottom) + 0.35rem));">
     <div id="mnav-pill" class="absolute top-1 bottom-1 left-1 rounded-full liquid-pill-active pointer-events-none" style="width: calc((100% - 0.5rem) / 4); transition: transform 320ms cubic-bezier(0.22, 1.18, 0.36, 1);"></div>
-    <button type="button" data-mnav="overview" class="relative z-10 py-2 rounded-full text-center ed-ink font-semibold transition-colors">Overview</button>
-    <button type="button" data-mnav="runs" class="relative z-10 py-2 rounded-full text-center ed-muted transition-colors">Run Log</button>
-    <button type="button" data-mnav="perf" class="relative z-10 py-2 rounded-full text-center ed-muted transition-colors">Perf</button>
-    <button type="button" data-mnav="athlete" class="relative z-10 py-2 rounded-full text-center ed-muted transition-colors">Athlete</button>
+    <button type="button" data-mnav="overview" class="relative z-10 py-1.5 rounded-full flex flex-col items-center justify-center gap-0.5 ed-accent font-semibold transition-colors">
+      <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
+      <span>Overview</span>
+    </button>
+    <button type="button" data-mnav="runs" class="relative z-10 py-1.5 rounded-full flex flex-col items-center justify-center gap-0.5 ed-muted transition-colors">
+      <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></svg>
+      <span>Run Log</span>
+    </button>
+    <button type="button" data-mnav="perf" class="relative z-10 py-1.5 rounded-full flex flex-col items-center justify-center gap-0.5 ed-muted transition-colors">
+      <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+      <span>Performance</span>
+    </button>
+    <button type="button" data-mnav="athlete" class="relative z-10 py-1.5 rounded-full flex flex-col items-center justify-center gap-0.5 ed-muted transition-colors">
+      <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span>Athlete</span>
+    </button>
   </nav>
 </body>
 </html>
