@@ -35,9 +35,11 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700;800&family=Montserrat:wght@800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&family=Geist:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700;800&family=Montserrat:wght@800;900&family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
   <style>
     :root {
+      --font-sans: 'Manrope', system-ui, -apple-system, sans-serif;
+      --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
       --bg: #0E1026;
       --surface: #171B3A;
       --elevated: #222854;
@@ -52,7 +54,7 @@
       --neutral: #7B86FF;
     }
     body {
-      font-family: 'Manrope', system-ui, -apple-system, sans-serif;
+      font-family: var(--font-sans);
       background-color: var(--bg);
       background-image: radial-gradient(ellipse 85% 42% at 50% -8%, rgba(100, 108, 255, 0.24), rgba(168, 85, 247, 0.08) 45%, transparent 72%);
       background-repeat: no-repeat;
@@ -136,7 +138,13 @@
     body.light-mode .ed-grad-card {
       background: linear-gradient(135deg, rgba(85, 97, 255, 0.08) 0%, rgba(168, 85, 247, 0.04) 55%, rgba(34, 211, 238, 0.06) 100%);
     }
-    .font-mono-num { font-family: 'IBM Plex Mono', ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+    .font-mono-num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+    body.font-manrope { --font-sans: 'Manrope', system-ui, sans-serif; --font-mono: 'IBM Plex Mono', ui-monospace, monospace; }
+    body.font-geist { --font-sans: 'Geist', system-ui, sans-serif; --font-mono: 'Geist Mono', ui-monospace, monospace; }
+    body.font-inter { --font-sans: 'Inter', system-ui, sans-serif; --font-mono: 'JetBrains Mono', ui-monospace, monospace; }
+    body.font-plex { --font-sans: 'IBM Plex Sans', system-ui, sans-serif; --font-mono: 'IBM Plex Mono', ui-monospace, monospace; }
+    body.font-space { --font-sans: 'Space Grotesk', system-ui, sans-serif; --font-mono: 'Space Mono', ui-monospace, monospace; }
+    body.font-dm { --font-sans: 'DM Sans', system-ui, sans-serif; --font-mono: 'DM Mono', ui-monospace, monospace; }
     .tabular-nums { font-variant-numeric: tabular-nums; }
     .ed-rule { border-color: var(--border); }
     #runs-tbody > tr + tr, .divide-y.ed-rule > :not([hidden]) ~ :not([hidden]) {
@@ -290,7 +298,7 @@
       <div class="min-w-0">
         <div class="flex items-center gap-3">
           <span class="text-[22px] sm:text-[26px] font-black tracking-[0.05em] uppercase leading-none" style="font-family: 'Montserrat', 'Manrope', sans-serif;">STRIDE</span>
-          <span class="font-mono-num text-[11px] uppercase tracking-[0.16em] ed-muted hidden sm:inline">Training &amp; Recovery</span>
+          <span class="font-mono-num text-[11px] uppercase tracking-[0.08em] ed-muted hidden sm:inline">Training &amp; Recovery</span>
         </div>
         <p id="sync-subtitle" class="font-mono-num text-xs ed-muted mt-1 truncate">Synced from Intervals.icu · Updated Thu, Dec 3, 2026</p>
       </div>
@@ -347,7 +355,7 @@
       <section class="pb-3 border-b ed-rule">
         <div class="flex flex-wrap items-baseline justify-between gap-2 mb-4">
           <div>
-            <span id="hero-week-range" class="font-mono-num text-[11px] uppercase tracking-[0.18em] ed-accent">Week 49 · Nov 30 – Dec 06, 2026</span>
+            <span id="hero-week-range" class="font-mono-num text-[11px] uppercase tracking-[0.10em] ed-accent">Week 49 · Nov 30 – Dec 06, 2026</span>
             <h1 id="hero-week-title" class="text-xl sm:text-2xl font-bold tracking-tight mt-1">Steady aerobic build with strong autonomic rebound.</h1>
           </div>
           <span id="hero-week-sub" class="font-mono-num text-xs ed-muted">2 SESSIONS LOGGED · LOAD 161</span>
@@ -356,7 +364,7 @@
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
           <div class="lg:col-span-7 lg:pr-8 lg:border-r ed-rule">
             <div class="flex flex-wrap items-center justify-between gap-3">
-              <span class="font-mono-num text-[11px] uppercase tracking-[0.16em] ed-muted">Weekly Mileage</span>
+              <span class="font-mono-num text-[11px] uppercase tracking-[0.08em] ed-muted">Weekly Mileage</span>
               <label class="inline-flex items-center gap-1.5 font-mono-num text-[11px] uppercase ed-muted border-b ed-rule pb-0.5">
                 <span>Target</span>
                 <input id="weekly-goal-input" type="number" min="1" max="500" step="1" value="40" aria-label="Weekly mileage goal in km" class="w-9 bg-transparent font-semibold text-right focus:outline-none">
@@ -364,36 +372,36 @@
               </label>
             </div>
             <div class="flex items-baseline gap-4 mt-2">
-              <div id="kpi-mileage" class="font-mono-num text-5xl sm:text-6xl font-semibold tracking-tight">22.24 km</div>
-              <span id="badge-mileage" class="font-mono-num text-xs ed-accent">22.24 km total</span>
+              <div id="kpi-mileage" class="font-mono-num text-5xl sm:text-6xl font-semibold tracking-tight whitespace-nowrap">22.24 <span class="text-2xl sm:text-3xl font-normal ed-muted">km</span></div>
+              <span id="badge-mileage" class="text-xs font-medium ed-accent">22.24 km total</span>
             </div>
             <div class="mt-4 w-full h-1.5 overflow-hidden" style="background-color: var(--elevated);">
               <div id="kpi-mileage-bar" class="h-1.5 transition-all duration-300" style="width: 56%; background: linear-gradient(90deg, #FF758F 0%, #A855F7 52%, #22D3EE 100%);"></div>
             </div>
-            <div id="kpi-mileage-sub" class="mt-2 font-mono-num text-xs ed-muted">56% of 40 km target · 17.8 km remaining</div>
+            <div id="kpi-mileage-sub" class="mt-2 text-xs ed-muted">56% of 40 km target · 17.8 km remaining</div>
           </div>
 
-          <div class="lg:col-span-5 grid grid-cols-3 gap-4 pt-2 lg:pt-0">
-            <div class="border-l ed-rule pl-4">
-              <div class="font-mono-num text-[10px] uppercase tracking-[0.14em] ed-muted">Avg HRV</div>
-              <div id="kpi-hrv" class="font-mono-num text-2xl sm:text-3xl font-semibold mt-1">99.8 ms</div>
-              <div id="kpi-hrv-sub" class="font-mono-num text-[11px] ed-pos mt-1">+6.4 ms · Today 98</div>
+          <div class="lg:col-span-5 grid grid-cols-3 gap-3 sm:gap-4 pt-2 lg:pt-0">
+            <div class="border-l ed-rule pl-3 sm:pl-4">
+              <div class="font-mono-num text-[10px] uppercase tracking-[0.08em] ed-muted">Avg HRV</div>
+              <div id="kpi-hrv" class="font-mono-num text-xl sm:text-3xl font-semibold mt-1 whitespace-nowrap">99.8<span class="text-xs sm:text-sm font-normal ed-muted ml-1">ms</span></div>
+              <div id="kpi-hrv-sub" class="text-[11px] ed-pos mt-1">+6.4 ms · Today 98</div>
             </div>
-            <div class="border-l ed-rule pl-4">
-              <div class="font-mono-num text-[10px] uppercase tracking-[0.14em] ed-muted">Resting HR</div>
-              <div id="kpi-rhr" class="font-mono-num text-2xl sm:text-3xl font-semibold mt-1">42 bpm</div>
-              <div id="kpi-rhr-sub" class="font-mono-num text-[11px] ed-muted mt-1">Wk avg 42.2 bpm</div>
+            <div class="border-l ed-rule pl-3 sm:pl-4">
+              <div class="font-mono-num text-[10px] uppercase tracking-[0.08em] ed-muted">Resting HR</div>
+              <div id="kpi-rhr" class="font-mono-num text-xl sm:text-3xl font-semibold mt-1 whitespace-nowrap">42<span class="text-xs sm:text-sm font-normal ed-muted ml-1">bpm</span></div>
+              <div id="kpi-rhr-sub" class="text-[11px] ed-muted mt-1">Wk avg 42.2 bpm</div>
             </div>
-            <div class="border-l ed-rule pl-4">
-              <div class="font-mono-num text-[10px] uppercase tracking-[0.14em] ed-muted" title="Same-day CTL minus ATL">Training Form (TSB)</div>
-              <div id="kpi-tsb" class="font-mono-num text-2xl sm:text-3xl font-semibold mt-1">+1.1</div>
-              <div id="kpi-tsb-sub" class="font-mono-num text-[11px] ed-neutral mt-1">CTL 43.1 · ATL 42.1 · Ramp -1.2/wk</div>
+            <div class="border-l ed-rule pl-3 sm:pl-4">
+              <div class="font-mono-num text-[10px] uppercase tracking-[0.08em] ed-muted" title="Same-day CTL minus ATL">Training Form (TSB)</div>
+              <div id="kpi-tsb" class="font-mono-num text-xl sm:text-3xl font-semibold mt-1 whitespace-nowrap">+1.1</div>
+              <div id="kpi-tsb-sub" class="text-[11px] ed-neutral mt-1">CTL 43.1 · ATL 42.1 · Ramp -1.2/wk</div>
             </div>
           </div>
         </div>
 
         <!-- Compact 3-Stat Proof Strip -->
-        <div id="ov-proof-strip" class="mt-4 pt-3 border-t ed-rule flex flex-wrap items-center gap-x-5 gap-y-1.5 font-mono-num text-xs">
+        <div id="ov-proof-strip" class="mt-4 pt-3 border-t ed-rule flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs">
           <div><span id="proof-runs" class="font-semibold ed-ink">428</span> <span class="ed-muted">runs logged</span></div>
           <span class="ed-muted opacity-40 hidden sm:inline">&middot;</span>
           <div><span id="proof-km" class="font-semibold ed-ink">3,306 km</span> <span class="ed-muted">all-time</span></div>
@@ -406,9 +414,9 @@
       <section id="ov-sec-mileage" class="pb-8 border-b ed-rule scroll-mt-4">
         <div class="flex flex-wrap items-end justify-between gap-4 mb-5">
           <div>
-            <span class="font-mono-num text-[11px] uppercase tracking-[0.16em] ed-accent">Section 01 // Training Volume</span>
+            <span class="font-mono-num text-[11px] uppercase tracking-[0.08em] ed-accent">Section 01 // Training Volume</span>
             <h2 class="text-lg font-bold tracking-tight mt-0.5">Volume vs. Weekly Target</h2>
-            <p id="sub-mileage" class="font-mono-num text-xs ed-muted mt-0.5">Present week · Mon Nov 30 – Sun Dec 06</p>
+            <p id="sub-mileage" class="text-xs ed-muted mt-0.5">Present week · Mon Nov 30 – Sun Dec 06</p>
           </div>
           <div class="inline-flex border ed-rule">
             <button type="button" id="mileage-mode-daily" class="px-2.5 py-1 text-[11px] font-mono-num uppercase ed-seg-active transition">Daily</button>
@@ -431,7 +439,7 @@
       <!-- SECTION 02 — RECOVERY -->
       <section id="ov-sec-recovery" class="pb-8 border-b ed-rule scroll-mt-4">
         <div class="mb-6">
-          <span class="font-mono-num text-[11px] uppercase tracking-[0.16em] ed-pos">Section 02 // Recovery</span>
+          <span class="font-mono-num text-[11px] uppercase tracking-[0.08em] ed-pos">Section 02 // Recovery</span>
           <h2 class="text-lg font-bold tracking-tight mt-0.5">Autonomic &amp; Sleep Telemetry</h2>
         </div>
 
@@ -480,7 +488,7 @@
       <!-- SECTION 03 — TRAINING LOAD -->
       <section id="ov-sec-load" class="pb-8 border-b ed-rule scroll-mt-4">
         <div class="mb-6">
-          <span class="font-mono-num text-[11px] uppercase tracking-[0.16em] ed-load">Section 03 // Training Load</span>
+          <span class="font-mono-num text-[11px] uppercase tracking-[0.08em] ed-load">Section 03 // Training Load</span>
           <h2 class="text-lg font-bold tracking-tight mt-0.5">Fitness, Fatigue &amp; Intensity Distribution</h2>
         </div>
 
@@ -549,14 +557,14 @@
       <section id="ov-sec-journal" class="pb-4 scroll-mt-4">
         <div id="taper-monitor-card" class="hidden mb-5 p-4 border ed-rule ed-surface" style="border-radius: 10px;">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
-            <span id="taper-badge" class="font-mono-num text-[10px] uppercase tracking-[0.18em] ed-accent">Race Taper Monitor</span>
+            <span id="taper-badge" class="font-mono-num text-[10px] uppercase tracking-[0.10em] ed-accent">Race Taper Monitor</span>
             <span id="taper-verdict" class="font-mono-num text-[11px] font-semibold ed-pos">—</span>
           </div>
           <div id="taper-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs"></div>
         </div>
         <div class="flex items-baseline justify-between mb-6">
           <div>
-            <span class="font-mono-num text-[11px] uppercase tracking-[0.16em] ed-neutral">Section 04 // Coach's Journal</span>
+            <span class="font-mono-num text-[11px] uppercase tracking-[0.08em] ed-neutral">Section 04 // Coach's Journal</span>
             <h2 class="text-lg font-bold tracking-tight mt-0.5">Today's Call &amp; Training Execution</h2>
           </div>
           <span id="journal-date" class="font-mono-num text-[11px] ed-muted hidden sm:inline">LIVE EDITION</span>
@@ -565,12 +573,12 @@
         <!-- Side-by-Side Contrast: Current Shape vs A-Race Goal -->
         <div class="mb-7 grid grid-cols-1 sm:grid-cols-2 border ed-rule ed-grad-card divide-y sm:divide-y-0 sm:divide-x ed-rule">
           <div class="p-4">
-            <div class="font-mono-num text-[10px] uppercase tracking-[0.16em] ed-accent">Current Shape</div>
+            <div class="font-mono-num text-[10px] uppercase tracking-[0.08em] ed-accent">Current Shape</div>
             <div id="contrast-current-val" class="font-mono-num text-xl font-semibold mt-1 ed-ink">Garmin 1:52:47 · 5:20/km</div>
             <div id="contrast-current-sub" class="font-mono-num text-[11px] ed-muted mt-1">Threshold 5:10/km · VO2 Max 48 · eFTP 294 W</div>
           </div>
           <div class="p-4">
-            <div class="font-mono-num text-[10px] uppercase tracking-[0.16em] ed-pos">A-Race Target</div>
+            <div class="font-mono-num text-[10px] uppercase tracking-[0.08em] ed-pos">A-Race Target</div>
             <div id="contrast-goal-val" class="font-mono-num text-xl font-semibold mt-1 ed-ink">Sub-2:00 · 5:41/km</div>
             <div id="contrast-goal-sub" class="font-mono-num text-[11px] ed-pos mt-1">+21s/km pace cushion · Taipei HM Dec 20</div>
           </div>
@@ -578,17 +586,17 @@
 
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
           <article class="border-l-2 border-[#79BCE0] pl-4 py-0.5">
-            <div id="journal-summary-title" class="font-mono-num text-[10px] uppercase tracking-[0.18em] ed-accent mb-2">This Week's Execution</div>
+            <div id="journal-summary-title" class="font-mono-num text-[10px] uppercase tracking-[0.10em] ed-accent mb-2">This Week's Execution</div>
             <p id="journal-summary" class="text-sm leading-relaxed ed-muted"></p>
           </article>
 
           <article class="border-l-2 border-[#49A98B] pl-4 py-0.5">
-            <div id="journal-rec-title" class="font-mono-num text-[10px] uppercase tracking-[0.18em] ed-pos mb-2">Form · Recommendation</div>
+            <div id="journal-rec-title" class="font-mono-num text-[10px] uppercase tracking-[0.10em] ed-pos mb-2">Form · Recommendation</div>
             <p id="journal-rec" class="text-sm leading-relaxed ed-muted"></p>
           </article>
 
           <article class="border-l-2 border-[#D97979] pl-4 py-0.5">
-            <div id="journal-warn-title" class="font-mono-num text-[10px] uppercase tracking-[0.18em] ed-warn mb-2">Recovery Watch</div>
+            <div id="journal-warn-title" class="font-mono-num text-[10px] uppercase tracking-[0.10em] ed-warn mb-2">Recovery Watch</div>
             <p id="journal-warn" class="text-sm leading-relaxed ed-muted"></p>
           </article>
         </div>
@@ -677,17 +685,17 @@
       <!-- Race Countdown & Profile Hero -->
       <div class="pb-7 border-b ed-rule flex flex-col lg:flex-row lg:items-end justify-between gap-6">
         <div>
-          <div class="font-mono-num text-[11px] uppercase tracking-[0.18em] ed-accent">Athlete Profile // Peak Phase</div>
+          <div class="font-mono-num text-[11px] uppercase tracking-[0.10em] ed-accent">Athlete Profile // Peak Phase</div>
           <h2 id="ath-arace-title" class="text-2xl sm:text-3xl font-bold tracking-tight mt-1">Taipei Half Marathon</h2>
           <p id="ath-arace-sub" class="font-mono-num text-xs ed-muted mt-1.5">Dec 20, 2026 (Solo HM Dec 19 fallback) · Conservative goal: Sub-2:00 (5:41/km)</p>
         </div>
         <div class="flex flex-wrap items-center gap-6">
           <div class="border-l ed-rule pl-4">
-            <div class="font-mono-num text-[10px] uppercase tracking-[0.14em] ed-muted">A-Race</div>
+            <div class="font-mono-num text-[10px] uppercase tracking-[0.08em] ed-muted">A-Race</div>
             <div id="ath-days-a" class="font-mono-num text-2xl sm:text-3xl font-semibold ed-accent mt-0.5">—</div>
           </div>
           <div class="border-l ed-rule pl-4">
-            <div class="font-mono-num text-[10px] uppercase tracking-[0.14em] ed-muted">Garmin 10K (B-Race)</div>
+            <div class="font-mono-num text-[10px] uppercase tracking-[0.08em] ed-muted">Garmin 10K (B-Race)</div>
             <div id="ath-days-b" class="font-mono-num text-xl sm:text-2xl font-semibold mt-0.5">—</div>
           </div>
           <div class="flex gap-2">
@@ -757,7 +765,7 @@
       <!-- Section 01: Engine & All-Time Baselines -->
       <div>
         <div class="mb-4">
-          <div class="font-mono-num text-[10px] uppercase tracking-[0.18em] ed-accent">Section 01 // Engine &amp; Baselines</div>
+          <div class="font-mono-num text-[10px] uppercase tracking-[0.10em] ed-accent">Section 01 // Engine &amp; Baselines</div>
           <h3 class="text-lg font-bold tracking-tight mt-0.5">Fitness, Predictors &amp; History</h3>
         </div>
         <div id="ath-stats-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-x-6 gap-y-5 border-t border-b ed-rule py-5"></div>
@@ -767,7 +775,7 @@
       <div class="pt-2 space-y-5">
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
           <div>
-            <div class="font-mono-num text-[10px] uppercase tracking-[0.18em] ed-accent">Section 02 // Race Planner</div>
+            <div class="font-mono-num text-[10px] uppercase tracking-[0.10em] ed-accent">Section 02 // Race Planner</div>
             <h3 class="text-lg font-bold tracking-tight mt-0.5">Course Profile, Splits &amp; Fueling</h3>
           </div>
           <div class="flex flex-wrap items-center gap-2">
@@ -820,7 +828,7 @@
         <!-- Course Elevation Profile & Map Preview -->
         <div class="border-t border-b ed-rule py-4 space-y-3">
           <div class="flex items-center justify-between gap-2">
-            <span class="font-mono-num text-[10px] uppercase tracking-[0.14em] ed-muted">Course Elevation Profile</span>
+            <span class="font-mono-num text-[10px] uppercase tracking-[0.08em] ed-muted">Course Elevation Profile</span>
             <button type="button" id="btn-rp-clear-course" class="hidden font-mono-num text-[10px] uppercase ed-muted ed-hover-ink">Clear Course</button>
           </div>
           <div id="rp-course-stats" class="grid grid-cols-2 sm:grid-cols-5 gap-3 sm:gap-4 pt-1 pb-1"></div>
@@ -872,7 +880,7 @@
       <div>
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-4">
           <div>
-            <div class="font-mono-num text-[10px] uppercase tracking-[0.18em] ed-accent">Section 03 // Physiology</div>
+            <div class="font-mono-num text-[10px] uppercase tracking-[0.10em] ed-accent">Section 03 // Physiology</div>
             <h3 class="text-lg font-bold tracking-tight mt-0.5">Validated Heart Rate Zones</h3>
           </div>
           <div class="font-mono-num text-xs ed-muted">COROS Arm Band · Max HR 198 · LTHR 180</div>
@@ -903,7 +911,7 @@
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
         <div class="lg:col-span-7">
           <div class="mb-3">
-            <div class="font-mono-num text-[10px] uppercase tracking-[0.18em] ed-accent">Section 04 // Schedule</div>
+            <div class="font-mono-num text-[10px] uppercase tracking-[0.10em] ed-accent">Section 04 // Schedule</div>
             <h3 class="text-lg font-bold tracking-tight mt-0.5">6-Day Weekly Structure</h3>
           </div>
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 border-t ed-rule pt-4 font-mono-num text-xs">
@@ -919,11 +927,11 @@
         </div>
         <div class="lg:col-span-5 border-t lg:border-t-0 lg:border-l ed-rule pt-4 lg:pt-0 lg:pl-6 space-y-4">
           <div>
-            <div class="font-mono-num text-[10px] uppercase tracking-[0.18em] ed-accent mb-2">Coaching Rules</div>
+            <div class="font-mono-num text-[10px] uppercase tracking-[0.10em] ed-accent mb-2">Coaching Rules</div>
             <p id="ath-notes-display" class="text-sm leading-relaxed ed-muted"></p>
           </div>
           <div class="pt-3 border-t ed-rule">
-            <div class="font-mono-num text-[10px] uppercase tracking-[0.18em] ed-accent mb-2">Coach's Brain (Coach_Log)</div>
+            <div class="font-mono-num text-[10px] uppercase tracking-[0.10em] ed-accent mb-2">Coach's Brain (Coach_Log)</div>
             <div id="ath-brain-list" class="space-y-2 text-xs ed-muted"></div>
           </div>
         </div>
@@ -1026,6 +1034,17 @@
               <option value="terracotta">2 · Warm Charcoal + Terracotta</option>
               <option value="mint">3 · Cool Slate + Mint / Teal</option>
               <option value="pastel">4 · Quiet Neutral + Soft Pastel</option>
+            </select>
+          </div>
+          <div>
+            <label for="font-select" class="block text-xs font-semibold text-slate-700 mb-1">Font Pairing</label>
+            <select id="font-select" class="w-full px-3 py-1.5 text-xs rounded-lg border border-slate-200 bg-white text-slate-900 focus:outline-none">
+              <option value="manrope">Default · Manrope + IBM Plex Mono</option>
+              <option value="geist">1 · Geist + Geist Mono</option>
+              <option value="inter">2 · Inter + JetBrains Mono</option>
+              <option value="plex">3 · IBM Plex Sans + Plex Mono</option>
+              <option value="space">4 · Space Grotesk + Space Mono</option>
+              <option value="dm">5 · DM Sans + DM Mono</option>
             </select>
           </div>
           <div>
@@ -1278,7 +1297,7 @@
       const currentKm = STATE.dailyWeek.reduce((s, d) => s + d.km, 0);
       const pct = Math.min(100, Math.round((currentKm / STATE.weeklyGoal) * 100));
       const rem = Math.max(0, STATE.weeklyGoal - currentKm);
-      document.getElementById('kpi-mileage').textContent = `${currentKm.toFixed(2)} km`;
+      document.getElementById('kpi-mileage').innerHTML = `${currentKm.toFixed(2)} <span class="text-2xl sm:text-3xl font-normal ed-muted">km</span>`;
       document.getElementById('kpi-mileage-bar').style.width = `${pct}%`;
 
       document.getElementById('kpi-mileage-sub').textContent = `${pct}% of ${STATE.weeklyGoal} km goal · ${rem.toFixed(1)} km left`;
@@ -2169,11 +2188,11 @@
         const rhr7 = w7.reduce((s, d) => s + (d.rhr || 0), 0) / Math.max(1, w7.length);
         const hrvPrev = wPrev7.length ? wPrev7.reduce((s, d) => s + (d.hrv || 0), 0) / wPrev7.length : hrv7;
         const hrvDiff = hrv7 - hrvPrev;
-        document.getElementById('kpi-hrv').textContent = `${hrv7.toFixed(1)} ms`;
+        document.getElementById('kpi-hrv').innerHTML = `${hrv7.toFixed(1)}<span class="text-xs sm:text-sm font-normal ed-muted ml-1">ms</span>`;
         const hrvSubEl = document.getElementById('kpi-hrv-sub');
         hrvSubEl.textContent = `${hrvDiff >= 0 ? '+' : ''}${hrvDiff.toFixed(1)} ms · Today ${latest.hrv}`;
         hrvSubEl.className = `font-mono-num text-[11px] ${hrvDiff >= 0 ? 'ed-pos' : 'ed-neg'} mt-1`;
-        document.getElementById('kpi-rhr').textContent = `${latest.rhr} bpm`;
+        document.getElementById('kpi-rhr').innerHTML = `${latest.rhr}<span class="text-xs sm:text-sm font-normal ed-muted ml-1">bpm</span>`;
         document.getElementById('kpi-rhr-sub').textContent = `Wk avg ${rhr7.toFixed(1)} bpm`;
         document.getElementById('kpi-tsb').textContent = `${latest.tsb >= 0 ? '+' : ''}${latest.tsb}`;
         const prevStr = latest.formPrev != null ? ` · Prev ${latest.formPrev >= 0 ? '+' : ''}${latest.formPrev}` : '';
@@ -2564,7 +2583,7 @@
           return `
           <${tag} ${hrefAttr} class="group block py-4 border-b ed-rule ${pb.id ? 'ed-row-hover px-2 -mx-2' : 'opacity-60'} transition">
             <div class="flex items-baseline justify-between gap-3">
-              <span class="font-mono-num text-[11px] uppercase tracking-[0.14em] ed-accent font-semibold">${pb.label}</span>
+              <span class="font-mono-num text-[11px] uppercase tracking-[0.08em] ed-accent font-semibold">${pb.label}</span>
               <span class="font-mono-num text-xs ed-muted">${pb.pace}</span>
             </div>
             <div class="mt-1.5 font-mono-num text-3xl font-semibold tracking-tight ed-ink">${pb.time}</div>
@@ -2738,7 +2757,7 @@
         const athGrid = document.getElementById('ath-stats-grid');
         athGrid.innerHTML = stats.map(st => `
           <div>
-            <div class="font-mono-num text-[10px] uppercase tracking-[0.14em] ed-muted">${st.k}</div>
+            <div class="font-mono-num text-[10px] uppercase tracking-[0.08em] ed-muted">${st.k}</div>
             <div class="font-mono-num text-xl sm:text-2xl font-semibold mt-1 ed-ink">${st.v}</div>
             <div class="font-mono-num text-[11px] ed-muted mt-0.5">${st.s}</div>
             ${st.extra || ''}
@@ -4753,6 +4772,30 @@
           applyPalette(palSel.value, true);
         });
       }
+      const fontSel = document.getElementById('font-select');
+      const FONTS = {
+        manrope: "'Manrope', system-ui, sans-serif",
+        geist: "'Geist', system-ui, sans-serif",
+        inter: "'Inter', system-ui, sans-serif",
+        plex: "'IBM Plex Sans', system-ui, sans-serif",
+        space: "'Space Grotesk', system-ui, sans-serif",
+        dm: "'DM Sans', system-ui, sans-serif"
+      };
+      const applyFontPairing = (name, rerender = false) => {
+        const chosen = FONTS[name] ? name : 'manrope';
+        Object.keys(FONTS).forEach(k => document.body.classList.remove('font-' + k));
+        document.body.classList.add('font-' + chosen);
+        if (window.Chart && Chart.defaults) Chart.defaults.font.family = FONTS[chosen];
+        if (fontSel) fontSel.value = chosen;
+        if (rerender && typeof renderCharts === 'function') renderCharts();
+      };
+      try { applyFontPairing(localStorage.getItem('stride_font_v1') || 'manrope', false); } catch (_) {}
+      if (fontSel) {
+        fontSel.addEventListener('change', () => {
+          try { localStorage.setItem('stride_font_v1', fontSel.value); } catch (_) {}
+          applyFontPairing(fontSel.value, true);
+        });
+      }
       const glassSel = document.getElementById('glass-style-select');
       const applyGlassStyle = mode => {
         document.body.classList.toggle('glass-tinted', mode === 'tinted');
@@ -4906,7 +4949,7 @@
         <div class="w-10 h-1 rounded-full mx-auto mb-2.5 opacity-40" style="background-color: var(--ink);"></div>
         <div class="flex items-center justify-between gap-3">
           <div>
-            <div class="font-mono-num text-[10px] uppercase tracking-[0.18em] ed-accent">STRIDE // AI Coach</div>
+            <div class="font-mono-num text-[10px] uppercase tracking-[0.10em] ed-accent">STRIDE // AI Coach</div>
             <h3 class="text-base font-bold mt-0.5">Live Data Assistant</h3>
           </div>
           <div class="flex items-center gap-1.5">
