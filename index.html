@@ -4159,8 +4159,15 @@
         const weekRunsList = (STATE.runs || []).filter(r => r.date >= monIsoStr);
         const priorWks = (STATE.weeklyMileage || []).slice(-5, -1);
         const roll4Avg = priorWks.length ? Number((priorWks.reduce((a, b) => a + (b.km || 0), 0) / priorWks.length).toFixed(1)) : null;
+        const todayIsoCtx = (STATE.meta && STATE.meta.todayIso) || `${nowD.getFullYear()}-${String(nowD.getMonth() + 1).padStart(2, '0')}-${String(nowD.getDate()).padStart(2, '0')}`;
+        const allPlans = STATE.trainingPlans || [];
+        const curPlanIdx = allPlans.findIndex(w => todayIsoCtx >= w.start && todayIsoCtx <= w.end);
+        const planSlice = curPlanIdx >= 0
+          ? allPlans.slice(Math.max(0, curPlanIdx - 1), curPlanIdx + 4)
+          : allPlans.slice(-4);
         const ctx = {
           asOf: nowD.toLocaleString(),
+          todayIso: todayIsoCtx,
           today: { date: latestW.date, tsb: latestW.tsb, ctl: latestW.ctl, atl: latestW.atl, ramp: latestW.ramp, hrv: latestW.hrv, rhr: latestW.rhr, sleepHrs: latestW.sleep, sleepScore: latestW.score },
           goalKm: STATE.weeklyGoal,
           wkKm: Number(((STATE.dailyWeek || []).reduce((a, b) => a + (b.km || 0), 0)).toFixed(2)),
@@ -4168,9 +4175,16 @@
           wkLoad: weekRunsList.reduce((a, r) => a + (r.load || 0), 0),
           rolling4WkAvgKm: roll4Avg,
           weekType: localStorage.getItem('stride_week_type_v1') || 'normal',
+          trainingPlan: planSlice.map(w => ({
+            name: w.name, start: w.start, end: w.end, goalKm: w.goalKm,
+            current: todayIsoCtx >= w.start && todayIsoCtx <= w.end,
+            days: (w.days || []).map(d => ({ day: d.label, km: d.km, type: d.type, note: d.note }))
+          })),
           weekRuns: weekRunsList.map(r => ({ d: r.date, n: r.name, km: r.dist, p: r.pace, hr: r.hr, ld: r.load, eff: r.eff })),
-          recentRuns: (STATE.runs || []).slice(0, 5).map(r => ({ d: r.date, n: r.name, km: r.dist, p: r.pace, hr: r.hr, ld: r.load, eff: r.eff })),
+          recentRuns: (STATE.runs || []).slice(0, 15).map(r => ({ d: r.date, n: r.name, t: r.type, km: r.dist, dur: r.time, p: r.pace, hr: r.hr, elev: r.elev, cad: r.cadence, ld: r.load, eff: r.eff })),
+          wellness7d: (STATE.wellness || []).slice(-7).map(w => ({ d: w.date, hrv: w.hrv, rhr: w.rhr, slp: w.sleep, sc: w.score, ctl: w.ctl, atl: w.atl, tsb: w.tsb })),
           pbs: (STATE.pbs || []).filter(p => p.time !== '—').slice(0, 6).map(p => `${p.label}:${p.time}`),
+          garminPreds: (() => { try { return JSON.parse(localStorage.getItem('stride_garmin_preds_v1') || 'null'); } catch (_) { return null; } })(),
           profile: (() => { try { return JSON.parse(localStorage.getItem('stride_athlete_profile_v1') || 'null') || DEFAULT_PROFILE; } catch (_) { return DEFAULT_PROFILE; } })()
         };
         const pinNote = `[Pin: Use ctx.today.tsb (${ctx.today.tsb}) as the single authoritative current Form/TSB, and ctx.wkKm (${ctx.wkKm} km across ${ctx.wkSessions} runs) as current weekly total. Efficiency is speed/HR ratio.]`;
@@ -4260,21 +4274,29 @@
               ...hist.map(h => ({ role: h.role, parts: Array.isArray(h.parts) && h.parts.length ? h.parts : [{ text: h.text }] })),
               { role: 'user', parts: userParts }
             ];
-            const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
-              body: JSON.stringify({
-                systemInstruction: { parts: [{ text: 'You are STRIDE, a smart, conversational running coach. Answer naturally like Gemini, grounding any numbers in the athlete context and any attached images or files.' }] },
-                contents
-              })
-            });
-            const data = await res.json();
-            const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-            if (txt) {
-              const cleanTxt = extractAndApplyAll(txt);
-              saveTurn(cleanTxt);
-              placeholder.innerHTML = renderCoachMarkdown(cleanTxt);
-              return;
+            const fbModels = ['gemini-4-hydrogen', 'gemini-3.8-flash', 'gemini-3.5-flash-lite'];
+            let data = null;
+            for (let mi = 0; mi < fbModels.length; mi++) {
+              const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${fbModels[mi]}:generateContent`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+                body: JSON.stringify({
+                  systemInstruction: { parts: [{ text: 'You are STRIDE, a smart, conversational running coach. Answer naturally like Gemini, grounding any numbers in the athlete context and any attached images or files.' }] },
+                  contents
+                })
+              });
+              data = await res.json().catch(() => null);
+              const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+              if (txt) {
+                const cleanTxt = extractAndApplyAll(txt);
+                saveTurn(cleanTxt);
+                placeholder.innerHTML = renderCoachMarkdown(cleanTxt);
+                return;
+              }
+              const msg = data?.error?.message || '';
+              const transient = res.status === 429 || res.status >= 500 || /high demand|overloaded|unavailable|try again/i.test(msg);
+              if (!transient || mi === fbModels.length - 1) break;
+              await new Promise(r => setTimeout(r, 450));
             }
             if (data?.error?.message) {
               placeholder.textContent = `Gemini error: ${data.error.message}`;
