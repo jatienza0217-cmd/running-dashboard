@@ -156,25 +156,44 @@
     body.font-dm { --font-sans: 'DM Sans', system-ui, sans-serif; --font-mono: 'DM Mono', ui-monospace, monospace; }
     .tabular-nums { font-variant-numeric: tabular-nums; }
     .ov-hero-surface {
-      background-color: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      transition: background-color 260ms ease, border-color 260ms ease;
+      background: linear-gradient(155deg, color-mix(in srgb, var(--surface) 76%, transparent) 0%, color-mix(in srgb, var(--surface) 58%, transparent) 100%);
+      backdrop-filter: blur(22px) saturate(185%);
+      -webkit-backdrop-filter: blur(22px) saturate(185%);
+      border: 0.5px solid rgba(255, 255, 255, 0.16);
+      border-radius: 18px;
+      box-shadow: 0 18px 42px -12px rgba(0, 0, 0, 0.45), 0 4px 12px -2px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+      transition: background 260ms ease, border-color 260ms ease, box-shadow 260ms ease;
+    }
+    body.light-mode .ov-hero-surface {
+      background: linear-gradient(155deg, color-mix(in srgb, var(--surface) 84%, transparent) 0%, color-mix(in srgb, var(--surface) 64%, transparent) 100%);
+      border: 0.5px solid rgba(255, 255, 255, 0.78);
+      box-shadow: 0 16px 38px -12px rgba(18, 22, 56, 0.12), 0 4px 12px -2px rgba(18, 22, 56, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.90);
     }
     .ov-hero-surface[data-phase="build"] {
-      background-color: color-mix(in srgb, var(--accent) 7%, var(--surface));
+      background: linear-gradient(155deg, color-mix(in srgb, var(--accent) 9%, color-mix(in srgb, var(--surface) 76%, transparent)) 0%, color-mix(in srgb, var(--surface) 60%, transparent) 100%);
     }
     .ov-hero-surface[data-phase="taper"] {
-      background-color: color-mix(in srgb, var(--pos) 7%, var(--surface));
+      background: linear-gradient(155deg, color-mix(in srgb, var(--pos) 9%, color-mix(in srgb, var(--surface) 76%, transparent)) 0%, color-mix(in srgb, var(--surface) 60%, transparent) 100%);
     }
     .ov-hero-surface[data-phase="recovery"] {
-      background-color: color-mix(in srgb, var(--load) 7%, var(--surface));
+      background: linear-gradient(155deg, color-mix(in srgb, var(--load) 9%, color-mix(in srgb, var(--surface) 76%, transparent)) 0%, color-mix(in srgb, var(--surface) 60%, transparent) 100%);
     }
     .ov-raised-tile {
-      background-color: var(--elevated);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      transition: background-color 240ms ease, border-color 240ms ease;
+      background: color-mix(in srgb, var(--elevated) 54%, transparent);
+      backdrop-filter: blur(12px) saturate(155%);
+      -webkit-backdrop-filter: blur(12px) saturate(155%);
+      border: 0.5px solid rgba(255, 255, 255, 0.12);
+      border-radius: 13px;
+      box-shadow: 0 8px 20px -8px rgba(0, 0, 0, 0.36), inset 0 0.5px 0 rgba(255, 255, 255, 0.13);
+      transition: transform 200ms ease, background 240ms ease, border-color 240ms ease, box-shadow 240ms ease;
+    }
+    body.light-mode .ov-raised-tile {
+      background: color-mix(in srgb, var(--surface) 68%, var(--elevated) 24%);
+      border: 0.5px solid rgba(255, 255, 255, 0.72);
+      box-shadow: 0 6px 16px -6px rgba(18, 22, 56, 0.08), 0 1px 3px rgba(18, 22, 56, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.88);
+    }
+    @media (hover: hover) {
+      .ov-raised-tile:hover { transform: translateY(-1px); }
     }
     #kpi-mileage-bar {
       transition: width 280ms cubic-bezier(0.22, 1, 0.36, 1);
@@ -1563,16 +1582,43 @@
       };
     }
 
+    const strideChartShadowPlugin = {
+      id: 'strideChartShadow',
+      beforeDatasetDraw(chart, args) {
+        const ds = chart.data && chart.data.datasets && chart.data.datasets[args.index];
+        if (!ds) return;
+        const ctx = chart.ctx;
+        ctx.save();
+        const isLine = (ds.type || chart.config.type) === 'line';
+        const col = typeof ds.borderColor === 'string' ? ds.borderColor : '';
+        if (isLine && col.startsWith('#') && col.length === 7) {
+          ctx.shadowColor = col + (STATE.dark ? '55' : '44');
+          ctx.shadowBlur = 12;
+          ctx.shadowOffsetY = 5;
+        } else {
+          ctx.shadowColor = STATE.dark ? 'rgba(0, 0, 0, 0.36)' : 'rgba(18, 22, 56, 0.14)';
+          ctx.shadowBlur = 10;
+          ctx.shadowOffsetY = 4;
+        }
+      },
+      afterDatasetDraw(chart) {
+        chart.ctx.restore();
+      }
+    };
+    if (window.Chart && Chart.register) Chart.register(strideChartShadowPlugin);
+
     function makeAreaGrad(canvasEl, color) {
       const ctx = canvasEl && canvasEl.getContext ? canvasEl.getContext('2d') : null;
       if (!ctx) return 'transparent';
       const g = ctx.createLinearGradient(0, 0, 0, canvasEl.clientHeight || 200);
       if (color.startsWith('#') && (color.length === 7 || color.length === 4)) {
         const hex = color.length === 4 ? '#' + color[1] + color[1] + color[2] + color[2] + color[3] + color[3] : color;
-        g.addColorStop(0, hex + '36');
+        g.addColorStop(0, hex + '46');
+        g.addColorStop(0.55, hex + '16');
         g.addColorStop(1, hex + '00');
       } else {
-        g.addColorStop(0, 'rgba(148, 163, 184, 0.22)');
+        g.addColorStop(0, 'rgba(148, 163, 184, 0.26)');
+        g.addColorStop(0.55, 'rgba(148, 163, 184, 0.08)');
         g.addColorStop(1, 'rgba(148, 163, 184, 0)');
       }
       return g;
