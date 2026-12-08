@@ -155,6 +155,38 @@
     body.font-space { --font-sans: 'Space Grotesk', system-ui, sans-serif; --font-mono: 'Space Mono', ui-monospace, monospace; }
     body.font-dm { --font-sans: 'DM Sans', system-ui, sans-serif; --font-mono: 'DM Mono', ui-monospace, monospace; }
     .tabular-nums { font-variant-numeric: tabular-nums; }
+    .ov-hero-surface {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      transition: background-color 260ms ease, border-color 260ms ease;
+    }
+    .ov-hero-surface[data-phase="build"] {
+      background-color: color-mix(in srgb, var(--accent) 7%, var(--surface));
+    }
+    .ov-hero-surface[data-phase="taper"] {
+      background-color: color-mix(in srgb, var(--pos) 7%, var(--surface));
+    }
+    .ov-hero-surface[data-phase="recovery"] {
+      background-color: color-mix(in srgb, var(--load) 7%, var(--surface));
+    }
+    .ov-raised-tile {
+      background-color: var(--elevated);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      transition: background-color 240ms ease, border-color 240ms ease;
+    }
+    #kpi-mileage-bar {
+      transition: width 280ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
     .ed-rule { border-color: var(--border); }
     #runs-tbody > tr + tr, .divide-y.ed-rule > :not([hidden]) ~ :not([hidden]) {
       border-color: rgba(165, 176, 214, 0.06) !important;
@@ -326,7 +358,7 @@
 <body class="h-full overflow-hidden transition-colors duration-200">
   <div id="top-scroll-zone" aria-label="Scroll to top" class="fixed top-0 inset-x-0 z-40 md:hidden touch-none" style="height: calc(env(safe-area-inset-top, 20px) + 28px);"></div>
   <div id="app-scroll" class="pb-16 md:pb-8">
-  <div id="app-shell" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-6" style="padding-top: max(1.5rem, calc(env(safe-area-inset-top) + 1.85rem));">
+  <div id="app-shell" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-28 md:pb-12" style="padding-top: max(1.5rem, calc(env(safe-area-inset-top) + 1.85rem));">
     <div id="ptr-indicator" class="overflow-hidden transition-all duration-200 flex items-center justify-center gap-2 font-mono-num text-[11px] uppercase tracking-wider ed-muted" style="height:0px;opacity:0;">
       <svg id="ptr-icon" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="transition-transform duration-150"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
       <span id="ptr-text">Pull to sync</span>
@@ -390,7 +422,7 @@
       </div>
 
       <!-- INTRODUCTION & HERO SECTION -->
-      <section class="pb-2">
+      <section id="ov-hero-card" data-phase="normal" class="ov-hero-surface p-5 sm:p-6">
         <div class="flex flex-wrap items-baseline justify-between gap-2 mb-4">
           <div>
             <span id="hero-week-range" class="font-mono-num text-[11px] uppercase tracking-[0.10em] ed-accent">Week 49 · Nov 30 – Dec 06, 2026</span>
@@ -399,8 +431,8 @@
           <span id="hero-week-sub" class="font-mono-num text-xs ed-muted">2 SESSIONS LOGGED · LOAD 161</span>
         </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
-          <div class="lg:col-span-7 lg:pr-8 lg:border-r ed-rule">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end">
+          <div class="lg:col-span-7 lg:pr-6 lg:border-r ed-rule">
             <div class="flex flex-wrap items-center justify-between gap-3">
               <span class="font-mono-num text-[11px] uppercase tracking-[0.08em] ed-muted">Weekly Mileage</span>
               <label class="inline-flex items-center gap-1.5 font-mono-num text-[11px] uppercase ed-muted border-b ed-rule pb-0.5">
@@ -409,42 +441,72 @@
                 <span>km</span>
               </label>
             </div>
-            <div class="flex items-baseline gap-4 mt-2">
-              <div id="kpi-mileage" class="font-mono-num text-5xl sm:text-6xl font-semibold tracking-tight whitespace-nowrap">22.24 <span class="text-2xl sm:text-3xl font-normal ed-muted">km</span></div>
-              <span id="badge-mileage" class="text-xs font-medium ed-accent">22.24 km total</span>
+            <div class="flex flex-wrap items-baseline gap-4 mt-2">
+              <div id="kpi-mileage" class="font-mono-num text-5xl sm:text-6xl font-semibold tracking-tight whitespace-nowrap">22.24 <span class="text-xl sm:text-2xl font-normal ed-muted">km</span></div>
+              <span id="badge-mileage" class="text-xs font-medium ed-accent hidden"></span>
             </div>
-            <div class="mt-4 w-full h-1.5 overflow-hidden" style="background-color: var(--elevated);">
-              <div id="kpi-mileage-bar" class="h-1.5 transition-all duration-300" style="width: 56%;"></div>
+            <div class="mt-4 w-full h-2 rounded-full overflow-hidden" style="background-color: var(--elevated);">
+              <div id="kpi-mileage-bar" class="h-2 rounded-full" style="width: 56%;"></div>
             </div>
-            <div id="kpi-mileage-sub" class="mt-2 text-xs ed-muted">56% of 40 km target · 17.8 km remaining</div>
+            <div id="kpi-mileage-sub" class="mt-2.5 text-xs ed-muted">56% of 40 km target · 17.8 km remaining</div>
           </div>
 
-          <div class="lg:col-span-5 grid grid-cols-3 gap-3 sm:gap-4 pt-2 lg:pt-0">
-            <div class="border-l ed-rule pl-3 sm:pl-4">
+          <div class="lg:col-span-5 grid grid-cols-3 gap-2.5 sm:gap-3 pt-1 lg:pt-0">
+            <div class="ov-raised-tile p-3">
               <div class="font-mono-num text-[10px] uppercase tracking-[0.08em] ed-muted">Avg HRV</div>
-              <div id="kpi-hrv" class="font-mono-num text-xl sm:text-3xl font-semibold mt-1 whitespace-nowrap">99.8<span class="text-xs sm:text-sm font-normal ed-muted ml-1">ms</span></div>
+              <div id="kpi-hrv" class="font-mono-num text-2xl sm:text-3xl font-semibold mt-1 whitespace-nowrap">99.8<span class="text-xs sm:text-sm font-normal ed-muted ml-1">ms</span></div>
               <div id="kpi-hrv-sub" class="text-[11px] ed-pos mt-1">+6.4 ms · Today 98</div>
             </div>
-            <div class="border-l ed-rule pl-3 sm:pl-4">
+            <div class="ov-raised-tile p-3">
               <div class="font-mono-num text-[10px] uppercase tracking-[0.08em] ed-muted">Resting HR</div>
-              <div id="kpi-rhr" class="font-mono-num text-xl sm:text-3xl font-semibold mt-1 whitespace-nowrap">42<span class="text-xs sm:text-sm font-normal ed-muted ml-1">bpm</span></div>
+              <div id="kpi-rhr" class="font-mono-num text-2xl sm:text-3xl font-semibold mt-1 whitespace-nowrap">42<span class="text-xs sm:text-sm font-normal ed-muted ml-1">bpm</span></div>
               <div id="kpi-rhr-sub" class="text-[11px] ed-muted mt-1">Wk avg 42.2 bpm</div>
             </div>
-            <div class="border-l ed-rule pl-3 sm:pl-4">
-              <div class="font-mono-num text-[10px] uppercase tracking-[0.08em] ed-muted" title="Same-day CTL minus ATL">Training Form (TSB)</div>
-              <div id="kpi-tsb" class="font-mono-num text-xl sm:text-3xl font-semibold mt-1 whitespace-nowrap">+1.1</div>
-              <div id="kpi-tsb-sub" class="text-[11px] ed-neutral mt-1">CTL 43.1 · ATL 42.1 · Ramp -1.2/wk</div>
+            <div class="ov-raised-tile p-3">
+              <div class="font-mono-num text-[10px] uppercase tracking-[0.08em] ed-muted" title="Same-day CTL minus ATL">Form (TSB)</div>
+              <div id="kpi-tsb" class="font-mono-num text-2xl sm:text-3xl font-semibold mt-1 whitespace-nowrap">+1.1</div>
+              <div id="kpi-tsb-sub" class="text-[11px] ed-neutral mt-1">CTL 43.1 · ATL 42.1</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Glanceable Recovery & Load Score Rings -->
+        <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="ov-raised-tile p-3.5 flex items-center gap-3.5">
+            <div class="relative w-12 h-12 shrink-0">
+              <svg viewBox="0 0 44 44" class="w-12 h-12 -rotate-90">
+                <circle cx="22" cy="22" r="18" fill="none" stroke="var(--border)" stroke-width="4"></circle>
+                <circle id="ring-recovery-arc" cx="22" cy="22" r="18" fill="none" stroke="var(--pos)" stroke-width="4" stroke-linecap="round" stroke-dasharray="113.1" stroke-dashoffset="22.6" style="transition: stroke-dashoffset 280ms ease, stroke 240ms ease;"></circle>
+              </svg>
+              <span id="ring-recovery-val" class="absolute inset-0 flex items-center justify-center font-mono-num text-xs font-semibold tabular-nums">80</span>
+            </div>
+            <div class="min-w-0">
+              <div class="font-mono-num text-[10px] uppercase tracking-[0.08em] ed-muted">Recovery</div>
+              <div id="ring-recovery-read" class="text-[13px] ed-ink mt-0.5 truncate">Autonomic balance steady</div>
+            </div>
+          </div>
+          <div class="ov-raised-tile p-3.5 flex items-center gap-3.5">
+            <div class="relative w-12 h-12 shrink-0">
+              <svg viewBox="0 0 44 44" class="w-12 h-12 -rotate-90">
+                <circle cx="22" cy="22" r="18" fill="none" stroke="var(--border)" stroke-width="4"></circle>
+                <circle id="ring-load-arc" cx="22" cy="22" r="18" fill="none" stroke="var(--accent)" stroke-width="4" stroke-linecap="round" stroke-dasharray="113.1" stroke-dashoffset="33.9" style="transition: stroke-dashoffset 280ms ease, stroke 240ms ease;"></circle>
+              </svg>
+              <span id="ring-load-val" class="absolute inset-0 flex items-center justify-center font-mono-num text-xs font-semibold tabular-nums">70</span>
+            </div>
+            <div class="min-w-0">
+              <div class="font-mono-num text-[10px] uppercase tracking-[0.08em] ed-muted">Load</div>
+              <div id="ring-load-read" class="text-[13px] ed-ink mt-0.5 truncate">Productive training load</div>
             </div>
           </div>
         </div>
 
         <!-- Compact 3-Stat Proof Strip -->
         <div id="ov-proof-strip" class="mt-4 pt-3 border-t ed-rule flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs">
-          <div><span id="proof-runs" class="font-semibold ed-ink">428</span> <span class="ed-muted">runs logged</span></div>
+          <div><span id="proof-runs" class="font-semibold ed-ink tabular-nums">428</span> <span class="ed-muted">runs logged</span></div>
           <span class="ed-muted opacity-40 hidden sm:inline">&middot;</span>
-          <div><span id="proof-km" class="font-semibold ed-ink">3,306 km</span> <span class="ed-muted">all-time</span></div>
+          <div><span id="proof-km" class="font-semibold ed-ink tabular-nums">3,306 km</span> <span class="ed-muted">all-time</span></div>
           <span class="ed-muted opacity-40 hidden sm:inline">&middot;</span>
-          <div><span id="proof-race" class="font-semibold ed-accent">15d</span> <span id="proof-race-lbl" class="ed-muted">to A-Race</span></div>
+          <div><span id="proof-race" class="font-semibold ed-accent tabular-nums">15d</span> <span id="proof-race-lbl" class="ed-muted">to A-Race</span></div>
         </div>
       </section>
 
@@ -1478,14 +1540,47 @@
 
     const charts = {};
 
+    function cssVar(name, fallback) {
+      const target = document.body || document.documentElement;
+      const v = getComputedStyle(target).getPropertyValue(name).trim();
+      return v || fallback;
+    }
+
     function palette() {
-      return STATE.dark
-        ? { text: '#E8F0F3', muted: '#A7B8C5', grid: 'rgba(232,240,243,0.06)', tipBg: '#192A3A', tipBorder: '#263B4D', accent: '#79BCE0', barIdle: '#263B4D', inkLine: '#A7C6B2', pos: '#49A98B', load: '#E7A65D', warn: '#D97979' }
-        : { text: '#101D2B', muted: '#4A5E70', grid: 'rgba(16,29,43,0.07)', tipBg: '#F3F5F6', tipBorder: '#CBD6DC', accent: '#1E75A8', barIdle: '#D7E0E5', inkLine: '#4B745D', pos: '#2B8A6E', load: '#C67D2E', warn: '#B94E4E' };
+      const isDark = STATE.dark;
+      return {
+        text: cssVar('--ink', isDark ? '#F8FAFC' : '#121638'),
+        muted: cssVar('--muted', isDark ? '#A5B0D6' : '#525B85'),
+        grid: isDark ? 'rgba(248,250,252,0.06)' : 'rgba(18,22,56,0.06)',
+        tipBg: cssVar('--elevated', isDark ? '#222854' : '#E8EBFC'),
+        tipBorder: cssVar('--border', isDark ? 'rgba(165,176,214,0.16)' : '#DCE1F9'),
+        accent: cssVar('--accent', isDark ? '#22D3EE' : '#5561FF'),
+        barIdle: cssVar('--elevated', isDark ? '#222854' : '#E8EBFC'),
+        inkLine: cssVar('--ink', isDark ? '#F8FAFC' : '#121638'),
+        pos: cssVar('--pos', isDark ? '#34D399' : '#10B981'),
+        load: cssVar('--load', isDark ? '#FF758F' : '#F43F5E'),
+        warn: cssVar('--warn', isDark ? '#FB7185' : '#E11D48')
+      };
+    }
+
+    function makeAreaGrad(canvasEl, color) {
+      const ctx = canvasEl && canvasEl.getContext ? canvasEl.getContext('2d') : null;
+      if (!ctx) return 'transparent';
+      const g = ctx.createLinearGradient(0, 0, 0, canvasEl.clientHeight || 200);
+      if (color.startsWith('#') && (color.length === 7 || color.length === 4)) {
+        const hex = color.length === 4 ? '#' + color[1] + color[1] + color[2] + color[2] + color[3] + color[3] : color;
+        g.addColorStop(0, hex + '36');
+        g.addColorStop(1, hex + '00');
+      } else {
+        g.addColorStop(0, 'rgba(148, 163, 184, 0.22)');
+        g.addColorStop(1, 'rgba(148, 163, 184, 0)');
+      }
+      return g;
     }
 
     function baseOpts(unitSuffix) {
       const p = palette();
+      const monoTick = { family: "'IBM Plex Mono', monospace", size: 11 };
       return {
         responsive: true,
         maintainAspectRatio: false,
@@ -1502,12 +1597,12 @@
           }
         },
         scales: {
-          x: { grid: { display: false }, ticks: { color: p.muted, font: { size: 11 }, maxRotation: 0, autoSkip: true } },
+          x: { grid: { display: false }, ticks: { color: p.muted, font: monoTick, maxRotation: 0, autoSkip: true } },
           y: {
             grid: { color: p.grid },
             ticks: {
               color: p.muted,
-              font: { size: 11 },
+              font: monoTick,
               maxTicksLimit: 5,
               callback: v => unitSuffix ? `${v}${unitSuffix}` : v
             }
@@ -1516,15 +1611,96 @@
       };
     }
 
+    function animateCountUp(el, targetVal, decimals, suffixHtml, prefix = '') {
+      if (!el) return;
+      const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const fmt = v => `${prefix}${decimals > 0 ? v.toFixed(decimals) : Math.round(v)}${suffixHtml}`;
+      if (reduced || !Number.isFinite(targetVal)) {
+        el.innerHTML = fmt(targetVal);
+        return;
+      }
+      const startVal = Number(el.dataset.lastVal || 0);
+      el.dataset.lastVal = String(targetVal);
+      if (Math.abs(startVal - targetVal) < 0.01) {
+        el.innerHTML = fmt(targetVal);
+        return;
+      }
+      const t0 = performance.now();
+      const dur = 260;
+      const step = now => {
+        const t = Math.min(1, (now - t0) / dur);
+        const eased = 1 - Math.pow(1 - t, 3);
+        const cur = startVal + (targetVal - startVal) * eased;
+        el.innerHTML = fmt(cur);
+        if (t < 1) requestAnimationFrame(step);
+        else el.innerHTML = fmt(targetVal);
+      };
+      requestAnimationFrame(step);
+    }
+
+    function updateGlanceRings(latest, hrv7, rhr7) {
+      if (!latest) return;
+      const circ = 2 * Math.PI * 18;
+      const hrvDeltaPct = hrv7 > 0 ? ((latest.hrv - hrv7) / hrv7) * 100 : 0;
+      const rhrDelta = rhr7 > 0 ? (latest.rhr - rhr7) : 0;
+      const recScore = Math.round(Math.max(25, Math.min(99, 76 + hrvDeltaPct * 1.4 - rhrDelta * 4)));
+      const recArc = document.getElementById('ring-recovery-arc');
+      const recVal = document.getElementById('ring-recovery-val');
+      const recRead = document.getElementById('ring-recovery-read');
+      if (recArc && recVal && recRead) {
+        recArc.style.strokeDashoffset = (circ * (1 - recScore / 100)).toFixed(1);
+        recArc.style.stroke = recScore >= 75 ? 'var(--pos)' : (recScore >= 55 ? 'var(--load)' : 'var(--warn)');
+        recVal.textContent = String(recScore);
+        recRead.textContent = recScore >= 80 ? 'HRV rebounding — primed for work' : (recScore >= 60 ? 'Autonomic balance steady' : 'Suppressed recovery — keep effort easy');
+      }
+      const tsb = Number(latest.tsb || 0);
+      const loadScore = Math.round(Math.max(15, Math.min(98, 70 + tsb * 1.5)));
+      const loadArc = document.getElementById('ring-load-arc');
+      const loadVal = document.getElementById('ring-load-val');
+      const loadRead = document.getElementById('ring-load-read');
+      if (loadArc && loadVal && loadRead) {
+        loadArc.style.strokeDashoffset = (circ * (1 - loadScore / 100)).toFixed(1);
+        loadArc.style.stroke = tsb >= 5 ? 'var(--indigo)' : (tsb >= -5 ? 'var(--load)' : (tsb >= -15 ? 'var(--pos)' : 'var(--warn)'));
+        loadVal.textContent = String(loadScore);
+        loadRead.textContent = tsb >= 5 ? 'Fresh form — race-ready' : (tsb >= -5 ? 'Balanced load — ready for quality' : (tsb >= -15 ? 'Productive training load' : 'High fatigue — absorb recent load'));
+      }
+    }
+
+    function applyPhaseTheme() {
+      const sel = document.getElementById('week-type-select');
+      const phase = sel ? sel.value : 'normal';
+      const hero = document.getElementById('ov-hero-card');
+      if (hero) hero.setAttribute('data-phase', phase);
+    }
+
     function updateGoalUI() {
       const currentKm = STATE.dailyWeek.reduce((s, d) => s + d.km, 0);
+      const sessions = STATE.dailyWeek.filter(d => d.km > 0).length;
       const pct = Math.min(100, Math.round((currentKm / STATE.weeklyGoal) * 100));
       const rem = Math.max(0, STATE.weeklyGoal - currentKm);
-      document.getElementById('kpi-mileage').innerHTML = `${currentKm.toFixed(2)} <span class="text-2xl sm:text-3xl font-normal ed-muted">km</span>`;
+      const kpiEl = document.getElementById('kpi-mileage');
+      const subEl = document.getElementById('kpi-mileage-sub');
+      const badgeEl = document.getElementById('badge-mileage');
       document.getElementById('kpi-mileage-bar').style.width = `${pct}%`;
 
-      document.getElementById('kpi-mileage-sub').textContent = `${pct}% of ${STATE.weeklyGoal} km goal · ${rem.toFixed(1)} km left`;
-      if (STATE.mileageMode === 'daily') document.getElementById('badge-mileage').textContent = `${currentKm.toFixed(2)} km total`;
+      if (sessions === 0 || currentKm <= 0) {
+        const wkList = Array.isArray(STATE.weeklyMileage) ? STATE.weeklyMileage : [];
+        const prevWk = wkList.length >= 2 ? wkList[wkList.length - 2] : (wkList[0] || null);
+        const lastKm = prevWk ? Number(prevWk.km || 0) : 0;
+        animateCountUp(kpiEl, 0, 2, ' <span class="text-xl sm:text-2xl font-normal ed-muted">km</span>');
+        if (badgeEl && STATE.mileageMode === 'daily') {
+          badgeEl.textContent = lastKm > 0 ? `Last wk ${lastKm.toFixed(1)} km` : 'Week starts Monday';
+          badgeEl.classList.remove('hidden');
+        }
+        if (subEl) {
+          const perRun = (STATE.weeklyGoal / 5).toFixed(1);
+          subEl.textContent = `${pct}% of ${STATE.weeklyGoal} km goal · Week starts Monday · ~${perRun} km/run × 5 to target`;
+        }
+      } else {
+        animateCountUp(kpiEl, currentKm, 2, ' <span class="text-xl sm:text-2xl font-normal ed-muted">km</span>');
+        if (subEl) subEl.textContent = `${pct}% of ${STATE.weeklyGoal} km goal · ${rem.toFixed(1)} km left`;
+        if (badgeEl && STATE.mileageMode === 'daily') badgeEl.classList.add('hidden');
+      }
     }
 
     function renderCharts() {
@@ -1585,7 +1761,10 @@
         const remPlanKm = dayRuns.reduce((s, d, i) => s + (mPlannedFlags[i] ? (planned[i].km || 0) : 0), 0);
         const projKm = doneKm + remPlanKm;
         subEl.textContent = `Done ${doneKm.toFixed(2)} km · Planned +${remPlanKm.toFixed(1)} km · Projected ${projKm.toFixed(1)} km`;
-        badgeEl.textContent = `${doneKm.toFixed(2)} km total`;
+        if (badgeEl) {
+          if (doneKm > 0) badgeEl.classList.add('hidden');
+          else badgeEl.classList.remove('hidden');
+        }
         if (projEl) projEl.textContent = `Done ${doneKm.toFixed(2)} km · Planned remaining ${remPlanKm.toFixed(1)} km (dashed) · Projected week ${projKm.toFixed(1)} km`;
         mOpts.scales.y.suggestedMax = Math.max(15, Math.ceil(Math.max(...mData, 10) + 2));
         mOpts.plugins.tooltip.callbacks = {
@@ -1601,7 +1780,10 @@
         subEl.textContent = mMode === 'weekly'
           ? 'Monday–Sunday totals (last 8 weeks)'
           : (mMode === 'monthly' ? 'Monthly totals (last 12 active months)' : 'Annual running volume (2024–2026)');
-        badgeEl.textContent = `Peak: ${peak.toFixed(1)} km`;
+        if (badgeEl) {
+          badgeEl.textContent = `Peak: ${peak.toFixed(1)} km`;
+          badgeEl.classList.remove('hidden');
+        }
         mLabels = src.map(x => x.label);
         mData = src.map(x => x.km);
         mColors = src.map((_, i) => i === src.length - 1 ? p.accent : p.barIdle);
@@ -1654,7 +1836,7 @@
         plugins: [dashedPlanPlugin],
         data: {
           labels: mLabels,
-          datasets: [{ data: mData, backgroundColor: mColors, borderRadius: 4, maxBarThickness: 40 }]
+          datasets: [{ data: mData, backgroundColor: mColors, borderRadius: 6, maxBarThickness: 40 }]
         },
         options: mOpts
       });
@@ -1682,7 +1864,7 @@
         data: {
           labels: slice.map(d => d.date),
           datasets: [
-            { label: 'Daily HRV', data: slice.map(d => d.hrv), borderColor: p.pos, fill: false, borderWidth: 2, pointRadius: 3, tension: 0.2 },
+            { label: 'Daily HRV', data: slice.map(d => d.hrv), borderColor: p.pos, backgroundColor: makeAreaGrad(document.getElementById('chart-hrv'), p.pos), fill: true, borderWidth: 2, pointRadius: 3, tension: 0.25 },
             { label: '7d Avg', data: hrvRoll, borderColor: p.accent, borderDash: [4, 4], fill: false, borderWidth: 1.8, pointRadius: 0, tension: 0.25 }
           ]
         },
@@ -1704,7 +1886,7 @@
         data: {
           labels: slice.map(d => d.date),
           datasets: [
-            { label: 'Daily RHR', data: slice.map(d => d.rhr), borderColor: p.inkLine, fill: false, borderWidth: 2, pointRadius: 3, tension: 0.2 },
+            { label: 'Daily RHR', data: slice.map(d => d.rhr), borderColor: p.inkLine, backgroundColor: makeAreaGrad(document.getElementById('chart-rhr'), p.inkLine), fill: true, borderWidth: 2, pointRadius: 3, tension: 0.25 },
             { label: '7d Avg', data: rhrRoll, borderColor: p.load, borderDash: [4, 4], fill: false, borderWidth: 1.8, pointRadius: 0, tension: 0.25 }
           ]
         },
@@ -1757,7 +1939,8 @@
             datasets: [{
               data: slice.map(d => d.tsb),
               borderColor: p.inkLine,
-              fill: false,
+              backgroundColor: makeAreaGrad(document.getElementById('chart-form'), p.accent),
+              fill: true,
               borderWidth: 2.5,
               pointRadius: 3.5,
               tension: 0
@@ -1775,7 +1958,7 @@
           data: {
             labels: slice.map(d => d.date),
             datasets: [
-              { label: 'Fitness (CTL)', data: slice.map(d => d.ctl), borderColor: p.accent, borderWidth: 2.5, pointRadius: 2.5, tension: 0.3 },
+              { label: 'Fitness (CTL)', data: slice.map(d => d.ctl), borderColor: p.accent, backgroundColor: makeAreaGrad(document.getElementById('chart-form'), p.accent), fill: true, borderWidth: 2.5, pointRadius: 2.5, tension: 0.3 },
               { label: 'Fatigue (ATL)', data: slice.map(d => d.atl), borderColor: p.load, borderWidth: 2.5, pointRadius: 2.5, tension: 0.3 }
             ]
           },
@@ -1798,7 +1981,7 @@
             datasets: [{
               data: rData,
               backgroundColor: rData.map(v => v > 7 ? p.warn : (v >= 0 ? p.pos : p.load)),
-              borderRadius: 2,
+              borderRadius: 6,
               maxBarThickness: 24
             }]
           },
@@ -1828,7 +2011,7 @@
               type: 'bar',
               data: slice.map(d => Number(d.sleep.toFixed(2))),
               backgroundColor: slice.map(d => d.sleep >= 7.0 ? p.accent : p.warn),
-              borderRadius: 2,
+              borderRadius: 6,
               maxBarThickness: 26
             },
             {
@@ -2694,15 +2877,16 @@
         const rhr7 = w7.reduce((s, d) => s + (d.rhr || 0), 0) / Math.max(1, w7.length);
         const hrvPrev = wPrev7.length ? wPrev7.reduce((s, d) => s + (d.hrv || 0), 0) / wPrev7.length : hrv7;
         const hrvDiff = hrv7 - hrvPrev;
-        document.getElementById('kpi-hrv').innerHTML = `${hrv7.toFixed(1)}<span class="text-xs sm:text-sm font-normal ed-muted ml-1">ms</span>`;
+        animateCountUp(document.getElementById('kpi-hrv'), hrv7, 1, '<span class="text-xs sm:text-sm font-normal ed-muted ml-1">ms</span>');
         const hrvSubEl = document.getElementById('kpi-hrv-sub');
         hrvSubEl.textContent = `${hrvDiff >= 0 ? '+' : ''}${hrvDiff.toFixed(1)} ms · Today ${latest.hrv}`;
-        hrvSubEl.className = `font-mono-num text-[11px] ${hrvDiff >= 0 ? 'ed-pos' : 'ed-neg'} mt-1`;
-        document.getElementById('kpi-rhr').innerHTML = `${latest.rhr}<span class="text-xs sm:text-sm font-normal ed-muted ml-1">bpm</span>`;
+        hrvSubEl.className = `font-mono-num text-[11px] ${hrvDiff >= 0 ? 'ed-pos' : 'ed-warn'} mt-1`;
+        animateCountUp(document.getElementById('kpi-rhr'), latest.rhr, 0, '<span class="text-xs sm:text-sm font-normal ed-muted ml-1">bpm</span>');
         document.getElementById('kpi-rhr-sub').textContent = `Wk avg ${rhr7.toFixed(1)} bpm`;
-        document.getElementById('kpi-tsb').textContent = `${latest.tsb >= 0 ? '+' : ''}${latest.tsb}`;
+        animateCountUp(document.getElementById('kpi-tsb'), latest.tsb, 1, '', latest.tsb >= 0 ? '+' : '');
         const prevStr = latest.formPrev != null ? ` · Prev ${latest.formPrev >= 0 ? '+' : ''}${latest.formPrev}` : '';
         document.getElementById('kpi-tsb-sub').textContent = `CTL ${latest.ctl} · ATL ${latest.atl}${prevStr}${latest.ramp != null ? ' · Ramp ' + (latest.ramp >= 0 ? '+' : '') + latest.ramp + '/wk' : ''}`;
+        updateGlanceRings(latest, hrv7, rhr7);
         document.getElementById('badge-hrv-today').textContent = `Today: ${latest.hrv} ms`;
         document.getElementById('badge-rhr-today').textContent = `Today: ${latest.rhr} bpm`;
       }
@@ -2898,12 +3082,22 @@
     document.addEventListener('DOMContentLoaded', () => {
       if (window.lucide) lucide.createIcons();
 
+      let savedTheme = null;
+      try { savedTheme = localStorage.getItem('stride_theme_pref_v1'); } catch (_) {}
       const sysDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)');
-      if (sysDark) {
+      if (savedTheme === 'dark' || savedTheme === 'light') {
+        STATE.dark = savedTheme === 'dark';
+      } else if (sysDark) {
         STATE.dark = sysDark.matches;
+      }
+      if (sysDark) {
         sysDark.addEventListener('change', e => {
-          STATE.dark = e.matches;
-          applyTheme();
+          let pref = null;
+          try { pref = localStorage.getItem('stride_theme_pref_v1'); } catch (_) {}
+          if (!pref) {
+            STATE.dark = e.matches;
+            applyTheme();
+          }
         });
       }
       applyTheme();
@@ -4352,8 +4546,10 @@
           tabTrack.style.transform = `translate3d(calc(-${idx * 100}% + ${effDx}px), 0, 0)`;
           const mnavPill = document.getElementById('mnav-pill');
           if (mnavPill) {
+            const p = idx - effDx / Math.max(1, window.innerWidth);
+            const slot = p <= 1 ? p : (p < 2 ? 1 + (p - 1) * 2 : p + 1);
             mnavPill.style.transition = 'none';
-            mnavPill.style.transform = `translate3d(${(idx - effDx / Math.max(1, window.innerWidth)) * 100}%, 0, 0)`;
+            mnavPill.style.transform = `translate3d(${slot * 100}%, 0, 0)`;
           }
         }, { passive: true });
         const finishDrag = () => {
@@ -4373,8 +4569,9 @@
             tabTrack.style.transform = `translate3d(-${idx * 100}%, 0, 0)`;
             const mnavPill = document.getElementById('mnav-pill');
             if (mnavPill) {
+              const navSlot = idx >= 2 ? idx + 1 : idx;
               mnavPill.style.transition = 'transform 280ms cubic-bezier(0.22, 1.18, 0.36, 1)';
-              mnavPill.style.transform = `translate3d(${idx * 100}%, 0, 0)`;
+              mnavPill.style.transform = `translate3d(${navSlot * 100}%, 0, 0)`;
             }
             if (peekIdx >= 0 && peekIdx !== idx) {
               const hideKey = TAB_ORDER[peekIdx];
@@ -4485,6 +4682,7 @@
 
       document.getElementById('btn-theme').addEventListener('click', () => {
         STATE.dark = !STATE.dark;
+        try { localStorage.setItem('stride_theme_pref_v1', STATE.dark ? 'dark' : 'light'); } catch (_) {}
         applyTheme();
       });
 
@@ -5579,8 +5777,10 @@
       const wtSel = document.getElementById('week-type-select');
       if (wtSel) {
         try { wtSel.value = localStorage.getItem('stride_week_type_v1') || 'normal'; } catch (_) {}
+        applyPhaseTheme();
         wtSel.addEventListener('change', () => {
           try { localStorage.setItem('stride_week_type_v1', wtSel.value); } catch (_) {}
+          applyPhaseTheme();
           renderCoachJournal();
         });
       }
