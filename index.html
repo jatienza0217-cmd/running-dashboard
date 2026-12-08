@@ -90,10 +90,10 @@
       background-image: radial-gradient(ellipse 85% 42% at 50% -8%, rgba(59, 108, 255, 0.10), transparent 70%);
     }
     body.palette-terracotta {
-      --bg: #1A1816; --surface: #24211E; --elevated: #302B27; --border: rgba(237,232,224,0.11);
-      --ink: #EDE8E0; --muted: #A89F93; --accent: #E8805A; --indigo: #52B788;
-      --pos: #74B487; --load: #F5B041; --warn: #E05A47; --neutral: #C9A27E;
-      background-image: radial-gradient(ellipse 85% 42% at 50% -8%, rgba(232, 128, 90, 0.15), transparent 70%);
+      --bg: #121213; --surface: #1A1A1C; --elevated: #242427; --border: rgba(244,244,245,0.10);
+      --ink: #F1EFEA; --muted: #A1A1A6; --accent: #E8805A; --indigo: #52B788;
+      --pos: #74B487; --load: #F5B041; --warn: #E05A47; --neutral: #B8ABA0;
+      background-image: radial-gradient(ellipse 85% 42% at 50% -8%, rgba(232, 128, 90, 0.08), transparent 70%);
     }
     body.light-mode.palette-terracotta {
       --bg: #F7F4EE; --surface: #FFFDF9; --elevated: #EDE7DC; --border: #E2DACB;
@@ -237,6 +237,25 @@
     #mobile-nav button[data-mnav] {
       transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease, color 180ms ease;
     }
+    #mnav-coach-btn {
+      background: linear-gradient(135deg, #22D3EE 0%, #A855F7 100%);
+      color: #0E1026;
+      border: 2.5px solid rgba(23, 27, 58, 0.92);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.42), 0 0 18px rgba(34, 211, 238, 0.28);
+      transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms ease;
+    }
+    body.light-mode #mnav-coach-btn {
+      border-color: rgba(255, 255, 255, 0.95);
+      color: #FFFFFF;
+      box-shadow: 0 8px 20px rgba(14, 16, 38, 0.22), 0 0 14px rgba(85, 97, 255, 0.22);
+    }
+    body[class*="palette-"]:not(.palette-magic) #mnav-coach-btn {
+      background: linear-gradient(135deg, var(--accent) 0%, var(--indigo) 100%);
+      color: var(--bg);
+    }
+    body.light-mode[class*="palette-"]:not(.palette-magic) #mnav-coach-btn {
+      color: #FFFFFF;
+    }
     .ed-tab-active { color: var(--ink) !important; border-bottom: 2px solid var(--accent) !important; }
     .ed-seg-active { background-color: var(--accent) !important; color: #101D2B !important; font-weight: 600; }
     body.light-mode .ed-seg-active { color: #FFFFFF !important; }
@@ -253,7 +272,7 @@
     .coach-dot { display: inline-block; width: 5px; height: 5px; border-radius: 9999px; background-color: var(--accent); animation: coachPulse 1.2s infinite ease-in-out; }
     .coach-dot:nth-child(2) { animation-delay: 0.2s; }
     .coach-dot:nth-child(3) { animation-delay: 0.4s; }
-    @media (max-width: 767px) { input, textarea, select { font-size: 16px !important; } }
+    @media (max-width: 767px) { input, textarea, select:not(.compact-select) { font-size: 16px !important; } }
     #coach-panel {
       background: var(--surface);
       border: 1.5px solid rgba(123, 134, 255, 0.36);
@@ -267,9 +286,7 @@
     #coach-drawer.coach-expanded {
       pointer-events: auto;
       padding: 0 !important;
-      background-color: rgba(14, 16, 38, 0.55);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
+      background-color: rgba(14, 16, 38, 0.45);
     }
     #coach-drawer.coach-expanded #coach-panel {
       width: 100%;
@@ -289,6 +306,18 @@
         padding-bottom: calc(max(0.65rem, calc(env(safe-area-inset-bottom) - 0.9rem)) + 3.8rem);
       }
     }
+    .run-glass-card {
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.075) 0%, rgba(255, 255, 255, 0.015) 50%, rgba(255, 255, 255, 0.035) 100%), var(--surface);
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.16), inset 0 -1px 0 rgba(0, 0, 0, 0.16);
+      backdrop-filter: blur(14px) saturate(150%);
+      -webkit-backdrop-filter: blur(14px) saturate(150%);
+    }
+    body.light-mode .run-glass-card {
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.94) 0%, rgba(255, 255, 255, 0.72) 100%), var(--surface);
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      box-shadow: 0 10px 26px rgba(14, 16, 38, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    }
     #coach-drawer.coach-expanded #coach-drag-handle {
       padding-top: max(1.25rem, calc(env(safe-area-inset-top) + 1.65rem));
     }
@@ -299,7 +328,7 @@
   <div id="app-scroll" class="pb-16 md:pb-8">
   <div id="app-shell" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-6" style="padding-top: max(1.5rem, calc(env(safe-area-inset-top) + 1.85rem));">
     <div id="ptr-indicator" class="overflow-hidden transition-all duration-200 flex items-center justify-center gap-2 font-mono-num text-[11px] uppercase tracking-wider ed-muted" style="height:0px;opacity:0;">
-      <svg id="ptr-icon" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="transition-transform duration-150"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>
+      <svg id="ptr-icon" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="transition-transform duration-150"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
       <span id="ptr-text">Pull to sync</span>
     </div>
     <!-- HEADER -->
@@ -352,7 +381,7 @@
           <button type="button" data-ov-jump="ov-sec-load" class="px-2 py-1 border ed-rule ed-muted ed-hover-ink transition">Load</button>
           <button type="button" data-ov-jump="ov-sec-journal" class="px-2 py-1 border ed-rule ed-muted ed-hover-ink transition">Journal</button>
         </div>
-        <select id="week-type-select" aria-label="Week Type" class="px-2 py-1 border ed-rule bg-transparent font-mono-num text-[10px] uppercase ed-accent focus:outline-none shrink-0">
+        <select id="week-type-select" aria-label="Week Type" class="compact-select h-[26px] px-2 py-0.5 rounded-lg border ed-rule bg-transparent font-mono-num text-[10px] leading-none uppercase ed-accent focus:outline-none shrink-0">
           <option value="normal">Week: Normal</option>
           <option value="build">Week: Build</option>
           <option value="taper">Week: Taper / Travel</option>
@@ -361,7 +390,7 @@
       </div>
 
       <!-- INTRODUCTION & HERO SECTION -->
-      <section class="pb-3 border-b ed-rule">
+      <section class="pb-2">
         <div class="flex flex-wrap items-baseline justify-between gap-2 mb-4">
           <div>
             <span id="hero-week-range" class="font-mono-num text-[11px] uppercase tracking-[0.10em] ed-accent">Week 49 · Nov 30 – Dec 06, 2026</span>
@@ -420,10 +449,10 @@
       </section>
 
       <!-- SECTION 01 — TRAINING VOLUME -->
-      <section id="ov-sec-mileage" class="pb-8 border-b ed-rule scroll-mt-4">
+      <section id="ov-sec-mileage" class="pb-6 scroll-mt-4">
         <div class="flex flex-wrap items-end justify-between gap-4 mb-5">
           <div>
-            <span class="font-mono-num text-[11px] uppercase tracking-[0.08em] ed-accent">Section 01 // Training Volume</span>
+            <span class="font-mono-num text-[11px] uppercase tracking-[0.08em] ed-accent">Training Volume</span>
             <h2 class="text-lg font-bold tracking-tight mt-0.5">Volume vs. Weekly Target</h2>
             <p id="sub-mileage" class="text-xs ed-muted mt-0.5">Present week · Mon Nov 30 – Sun Dec 06</p>
           </div>
@@ -446,9 +475,9 @@
       </section>
 
       <!-- SECTION 02 — RECOVERY -->
-      <section id="ov-sec-recovery" class="pb-8 border-b ed-rule scroll-mt-4">
+      <section id="ov-sec-recovery" class="pb-6 scroll-mt-4">
         <div class="mb-6">
-          <span class="font-mono-num text-[11px] uppercase tracking-[0.08em] ed-pos">Section 02 // Recovery</span>
+          <span class="font-mono-num text-[11px] uppercase tracking-[0.08em] ed-pos">Recovery</span>
           <h2 class="text-lg font-bold tracking-tight mt-0.5">Autonomic &amp; Sleep Telemetry</h2>
         </div>
 
@@ -495,9 +524,9 @@
       </section>
 
       <!-- SECTION 03 — TRAINING LOAD -->
-      <section id="ov-sec-load" class="pb-8 border-b ed-rule scroll-mt-4">
+      <section id="ov-sec-load" class="pb-6 scroll-mt-4">
         <div class="mb-6">
-          <span class="font-mono-num text-[11px] uppercase tracking-[0.08em] ed-load">Section 03 // Training Load</span>
+          <span class="font-mono-num text-[11px] uppercase tracking-[0.08em] ed-load">Training Load</span>
           <h2 class="text-lg font-bold tracking-tight mt-0.5">Fitness, Fatigue &amp; Intensity Distribution</h2>
         </div>
 
@@ -563,24 +592,24 @@
       </section>
 
       <!-- SECTION 04 — COACH'S JOURNAL -->
-      <section id="ov-sec-journal" class="pb-4 scroll-mt-4">
-        <div id="taper-monitor-card" class="hidden mb-5 p-4 border ed-rule ed-surface" style="border-radius: 10px;">
+      <section id="ov-sec-journal" class="run-glass-card rounded-2xl p-4 sm:p-5 scroll-mt-4" style="background-image: radial-gradient(circle at 90% 8%, color-mix(in srgb, var(--accent) 16%, transparent) 0%, transparent 62%);">
+        <div class="flex items-baseline justify-between mb-5">
+          <div>
+            <span class="font-mono-num text-[11px] uppercase tracking-[0.08em] ed-neutral">Coach's Journal</span>
+            <h2 class="text-lg font-bold tracking-tight mt-0.5">Today's Call &amp; Training Execution</h2>
+          </div>
+          <span id="journal-date" class="font-mono-num text-[11px] ed-muted hidden sm:inline">LIVE EDITION</span>
+        </div>
+        <div id="taper-monitor-card" class="hidden mb-5 p-4 border ed-rule ed-surface rounded-xl">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
             <span id="taper-badge" class="font-mono-num text-[10px] uppercase tracking-[0.10em] ed-accent">Race Taper Monitor</span>
             <span id="taper-verdict" class="font-mono-num text-[11px] font-semibold ed-pos">—</span>
           </div>
           <div id="taper-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs"></div>
         </div>
-        <div class="flex items-baseline justify-between mb-6">
-          <div>
-            <span class="font-mono-num text-[11px] uppercase tracking-[0.08em] ed-neutral">Section 04 // Coach's Journal</span>
-            <h2 class="text-lg font-bold tracking-tight mt-0.5">Today's Call &amp; Training Execution</h2>
-          </div>
-          <span id="journal-date" class="font-mono-num text-[11px] ed-muted hidden sm:inline">LIVE EDITION</span>
-        </div>
 
         <!-- Side-by-Side Contrast: Current Shape vs A-Race Goal -->
-        <div class="mb-7 grid grid-cols-1 sm:grid-cols-2 border ed-rule ed-grad-card divide-y sm:divide-y-0 sm:divide-x ed-rule">
+        <div class="mb-6 grid grid-cols-1 sm:grid-cols-2 rounded-xl border ed-rule ed-grad-card divide-y sm:divide-y-0 sm:divide-x ed-rule overflow-hidden">
           <div class="p-4">
             <div class="font-mono-num text-[10px] uppercase tracking-[0.08em] ed-accent">Current Shape</div>
             <div id="contrast-current-val" class="font-mono-num text-xl font-semibold mt-1 ed-ink">Garmin 1:52:47 · 5:20/km</div>
@@ -613,57 +642,81 @@
     </main>
 
     <!-- RUN LOG VIEW -->
-    <section id="view-runs" class="min-w-full max-w-full shrink-0 tab-pane-inactive mt-8 space-y-6">
-      <div class="py-2">
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
-          <div>
-            <h2 class="text-base font-semibold">Recent Runs</h2>
-            <p id="runs-range-sub" class="text-xs text-slate-500 theme-muted">Click any column header to sort · Live</p>
-          </div>
-          <input id="run-search" type="text" placeholder="Filter by location or session..." class="px-0 py-1.5 text-sm bg-transparent border-b ed-rule focus:outline-none focus:border-[#79BCE0] w-full sm:w-64 ed-ink placeholder:opacity-60">
+    <section id="view-runs" class="min-w-full max-w-full shrink-0 tab-pane-inactive mt-6 space-y-6">
+      <!-- Top 3-Metric Summary Pill -->
+      <div id="runs-summary-card" class="py-2 grid grid-cols-3 divide-x ed-rule text-center">
+        <div class="px-1">
+          <div id="runs-stat-total" class="font-mono-num text-xl sm:text-2xl font-bold ed-ink">432</div>
+          <div class="text-[11px] ed-muted mt-0.5">Total runs</div>
         </div>
-        <div class="overflow-x-auto">
-          <table class="w-full text-left text-sm border-collapse">
-            <thead>
-              <tr class="border-b ed-rule text-xs uppercase text-slate-500 theme-muted">
-                <th class="py-2.5 pr-4 cursor-pointer ed-hover-ink" data-sort="date">Date</th>
-                <th class="py-2.5 pr-4 cursor-pointer ed-hover-ink" data-sort="name">Session</th>
-                <th class="py-2.5 pr-4 cursor-pointer ed-hover-ink text-right" data-sort="dist">Distance</th>
-                <th class="py-2.5 pr-4 cursor-pointer ed-hover-ink text-right" data-sort="paceSec">Pace</th>
-                <th class="py-2.5 pr-4 cursor-pointer ed-hover-ink text-right" data-sort="hr">Avg HR</th>
-                <th class="py-2.5 pr-4 cursor-pointer ed-hover-ink text-right" data-sort="load">Load</th>
-                <th class="py-2.5 cursor-pointer ed-hover-ink text-right" data-sort="eff">Efficiency</th>
-              </tr>
-            </thead>
-            <tbody id="runs-tbody" class="divide-y ed-rule tabular-nums"></tbody>
-          </table>
+        <div class="px-1">
+          <div id="runs-stat-status" class="text-base sm:text-xl font-bold ed-pos leading-tight pt-0.5">Productive</div>
+          <div class="text-[11px] ed-muted mt-0.5">Training status</div>
         </div>
+        <div class="px-1">
+          <div id="runs-stat-streak" class="font-mono-num text-xl sm:text-2xl font-bold ed-accent">12w</div>
+          <div class="text-[11px] ed-muted mt-0.5">Week streak</div>
+        </div>
+      </div>
+
+      <!-- 2x2 Category Filter Grid -->
+      <div>
+        <div class="flex items-center justify-between mb-2.5">
+          <h2 class="text-base font-bold tracking-tight">Categories</h2>
+          <span id="runs-range-sub" class="text-xs ed-muted">4 modes</span>
+        </div>
+        <div id="runs-cat-grid" class="grid grid-cols-2 gap-3"></div>
+      </div>
+
+      <!-- Recent Runs (top 5) + View All trigger -->
+      <div>
+        <div class="flex items-center justify-between gap-3 mb-2.5">
+          <h2 id="runs-list-heading" class="text-base font-bold tracking-tight">Recent runs</h2>
+          <button type="button" id="btn-runs-viewall" class="text-xs font-semibold ed-accent hover:underline">View all</button>
+        </div>
+        <div id="runs-list" class="space-y-3"></div>
       </div>
     </section>
 
     <!-- PERFORMANCE VIEW -->
-    <section id="view-perf" class="min-w-full max-w-full shrink-0 tab-pane-inactive mt-8 space-y-10">
-      <div class="py-2">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-          <div>
-            <h2 class="text-base font-semibold">Personal Bests</h2>
-            <p id="pb-subtitle" class="text-xs text-slate-500 theme-muted">Best estimated times from your 425 logged runs (click to view activity)</p>
-          </div>
-          <span id="badge-vo2" class="font-mono-num text-xs uppercase tracking-wider ed-pos whitespace-nowrap">VO2 Max: 48 (+4 since Sep)</span>
+    <section id="view-perf" class="min-w-full max-w-full shrink-0 tab-pane-inactive mt-6 space-y-6">
+      <div class="py-2 grid grid-cols-3 divide-x ed-rule text-center">
+        <div class="px-1">
+          <div id="perf-stat-vo2" class="font-mono-num text-xl sm:text-2xl font-bold ed-pos">48</div>
+          <div class="text-[11px] ed-muted mt-0.5">VO2 Max</div>
         </div>
-        <div id="pb-filters" class="flex flex-wrap gap-1.5 mb-4"></div>
-        <div id="pb-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-2 tabular-nums"></div>
+        <div class="px-1">
+          <div id="perf-stat-thresh" class="font-mono-num text-xl sm:text-2xl font-bold ed-ink">5:10/km</div>
+          <div class="text-[11px] ed-muted mt-0.5">Threshold</div>
+        </div>
+        <div class="px-1">
+          <div id="perf-stat-eff" class="font-mono-num text-xl sm:text-2xl font-bold ed-accent">—</div>
+          <div class="text-[11px] ed-muted mt-0.5">30d Easy Eff</div>
+        </div>
       </div>
 
-      <div class="pt-2 pb-2">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <div>
-            <h2 class="text-base font-semibold">Aerobic Development (Last 30d vs. Prior 30d)</h2>
-            <p class="text-xs text-slate-500 theme-muted">Steady easy runs (145–160 bpm, ≥25 min) &amp; long-run progression; excludes races &amp; intervals</p>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <button type="button" data-perf-card="pbs" class="relative overflow-hidden text-left run-glass-card rounded-2xl p-4 transition duration-200 active:scale-[0.97] ed-hover-ink" style="background-image: radial-gradient(circle at 88% 12%, color-mix(in srgb, var(--accent) 22%, transparent) 0%, transparent 66%);">
+          <div class="flex items-center justify-between">
+            <span class="w-9 h-9 rounded-full flex items-center justify-center" style="background: color-mix(in srgb, var(--accent) 16%, var(--elevated)); border: 1px solid color-mix(in srgb, var(--accent) 38%, transparent); color: var(--accent); box-shadow: 0 0 16px color-mix(in srgb, var(--accent) 24%, transparent);">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+            </span>
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ed-muted opacity-70"><path d="m9 18 6-6-6-6"/></svg>
           </div>
-          <span id="aerobic-dev-badge" class="font-mono-num text-[11px] uppercase tracking-wider ed-accent">—</span>
-        </div>
-        <div id="perf-aerobic-dev" class="grid grid-cols-2 sm:grid-cols-4 gap-4"></div>
+          <div class="text-sm font-bold ed-ink mt-3">Personal Bests</div>
+          <div id="perf-card-pbs-sub" class="text-[11px] ed-muted mt-0.5 truncate">5K · 10K · Half Marathon</div>
+        </button>
+
+        <button type="button" data-perf-card="aerobic" class="relative overflow-hidden text-left run-glass-card rounded-2xl p-4 transition duration-200 active:scale-[0.97] ed-hover-ink" style="background-image: radial-gradient(circle at 88% 12%, color-mix(in srgb, var(--pos) 22%, transparent) 0%, transparent 66%);">
+          <div class="flex items-center justify-between">
+            <span class="w-9 h-9 rounded-full flex items-center justify-center" style="background: color-mix(in srgb, var(--pos) 16%, var(--elevated)); border: 1px solid color-mix(in srgb, var(--pos) 38%, transparent); color: var(--pos); box-shadow: 0 0 16px color-mix(in srgb, var(--pos) 24%, transparent);">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+            </span>
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ed-muted opacity-70"><path d="m9 18 6-6-6-6"/></svg>
+          </div>
+          <div class="text-sm font-bold ed-ink mt-3">Aerobic Development</div>
+          <div id="perf-card-aer-sub" class="text-[11px] ed-muted mt-0.5 truncate">Last 30d vs. prior 30d</div>
+        </button>
       </div>
 
       <div class="py-2">
@@ -771,20 +824,134 @@
         </div>
       </div>
 
-      <!-- Section 01: Engine & All-Time Baselines -->
-      <div>
-        <div class="mb-4">
-          <div class="font-mono-num text-[10px] uppercase tracking-[0.10em] ed-accent">Section 01 // Engine &amp; Baselines</div>
-          <h3 class="text-lg font-bold tracking-tight mt-0.5">Fitness, Predictors &amp; History</h3>
+      <div class="py-2 grid grid-cols-3 divide-x ed-rule text-center">
+        <div class="px-1">
+          <div id="ath-snap-pred" class="font-mono-num text-lg sm:text-2xl font-bold ed-accent">—</div>
+          <div class="text-[11px] ed-muted mt-0.5">Garmin HM Pred</div>
         </div>
-        <div id="ath-stats-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-x-6 gap-y-5 border-t border-b ed-rule py-5"></div>
+        <div class="px-1">
+          <div id="ath-snap-vol" class="font-mono-num text-lg sm:text-2xl font-bold ed-ink">—</div>
+          <div class="text-[11px] ed-muted mt-0.5">All-Time km</div>
+        </div>
+        <div class="px-1">
+          <div id="ath-snap-rec" class="font-mono-num text-lg sm:text-2xl font-bold ed-pos">—</div>
+          <div class="text-[11px] ed-muted mt-0.5">90d HRV Avg</div>
+        </div>
       </div>
 
-      <!-- Section 02: Interactive Race Planner -->
+      <div class="grid grid-cols-2 gap-3">
+        <button type="button" data-ath-card="planner" class="relative overflow-hidden text-left run-glass-card rounded-2xl p-3.5 transition duration-200 active:scale-[0.97] ed-hover-ink" style="background-image: radial-gradient(circle at 88% 12%, color-mix(in srgb, var(--accent) 22%, transparent) 0%, transparent 66%);">
+          <div class="flex items-center justify-between">
+            <span class="w-9 h-9 rounded-full flex items-center justify-center" style="background: color-mix(in srgb, var(--accent) 16%, var(--elevated)); border: 1px solid color-mix(in srgb, var(--accent) 38%, transparent); color: var(--accent); box-shadow: 0 0 16px color-mix(in srgb, var(--accent) 24%, transparent);">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" x2="9" y1="3" y2="18"/><line x1="15" x2="15" y1="6" y2="21"/></svg>
+            </span>
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ed-muted opacity-70"><path d="m9 18 6-6-6-6"/></svg>
+          </div>
+          <div class="text-sm font-bold ed-ink mt-3">Race Planner</div>
+          <div id="ath-card-planner-sub" class="text-[11px] ed-muted mt-0.5 truncate">Course, splits &amp; fueling</div>
+        </button>
+
+        <button type="button" data-ath-card="zones" class="relative overflow-hidden text-left run-glass-card rounded-2xl p-3.5 transition duration-200 active:scale-[0.97] ed-hover-ink" style="background-image: radial-gradient(circle at 88% 12%, color-mix(in srgb, var(--pos) 22%, transparent) 0%, transparent 66%);">
+          <div class="flex items-center justify-between">
+            <span class="w-9 h-9 rounded-full flex items-center justify-center" style="background: color-mix(in srgb, var(--pos) 16%, var(--elevated)); border: 1px solid color-mix(in srgb, var(--pos) 38%, transparent); color: var(--pos); box-shadow: 0 0 16px color-mix(in srgb, var(--pos) 24%, transparent);">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+            </span>
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ed-muted opacity-70"><path d="m9 18 6-6-6-6"/></svg>
+          </div>
+          <div class="text-sm font-bold ed-ink mt-3">Zones &amp; Baselines</div>
+          <div class="text-[11px] ed-muted mt-0.5 truncate">COROS Z1–Z5 &amp; 8 stats</div>
+        </button>
+
+        <button type="button" data-ath-card="schedule" class="relative overflow-hidden text-left run-glass-card rounded-2xl p-3.5 transition duration-200 active:scale-[0.97] ed-hover-ink" style="background-image: radial-gradient(circle at 88% 12%, color-mix(in srgb, var(--indigo) 22%, transparent) 0%, transparent 66%);">
+          <div class="flex items-center justify-between">
+            <span class="w-9 h-9 rounded-full flex items-center justify-center" style="background: color-mix(in srgb, var(--indigo) 16%, var(--elevated)); border: 1px solid color-mix(in srgb, var(--indigo) 38%, transparent); color: var(--indigo); box-shadow: 0 0 16px color-mix(in srgb, var(--indigo) 24%, transparent);">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
+            </span>
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ed-muted opacity-70"><path d="m9 18 6-6-6-6"/></svg>
+          </div>
+          <div class="text-sm font-bold ed-ink mt-3">Weekly Structure</div>
+          <div class="text-[11px] ed-muted mt-0.5 truncate">6-day split &amp; rules</div>
+        </button>
+
+        <button type="button" data-ath-card="brain" class="relative overflow-hidden text-left run-glass-card rounded-2xl p-3.5 transition duration-200 active:scale-[0.97] ed-hover-ink" style="background-image: radial-gradient(circle at 88% 12%, color-mix(in srgb, var(--load) 22%, transparent) 0%, transparent 66%);">
+          <div class="flex items-center justify-between">
+            <span class="w-9 h-9 rounded-full flex items-center justify-center" style="background: color-mix(in srgb, var(--load) 16%, var(--elevated)); border: 1px solid color-mix(in srgb, var(--load) 38%, transparent); color: var(--load); box-shadow: 0 0 16px color-mix(in srgb, var(--load) 24%, transparent);">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5a3 3 0 1 0-5.997.1254 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"/><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"/></svg>
+            </span>
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ed-muted opacity-70"><path d="m9 18 6-6-6-6"/></svg>
+          </div>
+          <div class="text-sm font-bold ed-ink mt-3">Coach's Brain</div>
+          <div id="ath-card-brain-sub" class="text-[11px] ed-muted mt-0.5 truncate">Saved Coach_Log notes</div>
+        </button>
+      </div>
+    </section>
+      </div>
+    </div>
+  </div>
+  </div>
+
+  <!-- DEDICATED PERFORMANCE SUB-PAGE -->
+  <div id="perf-subpage" class="hidden fixed inset-0 z-[45] flex flex-col will-change-transform" style="background-color: var(--bg); transform: translate3d(100%, 0, 0); transition: transform 320ms cubic-bezier(0.32, 0.72, 0, 1);">
+    <div class="px-4 sm:px-6 pb-3 border-b ed-rule shrink-0" style="padding-top: max(1rem, calc(env(safe-area-inset-top) + 1.15rem));">
+      <div class="max-w-4xl mx-auto flex items-center justify-between gap-3">
+        <button type="button" id="btn-perf-back" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border ed-rule ed-surface text-xs font-semibold ed-ink ed-hover-ink transition active:scale-95">
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+          <span>Performance</span>
+        </button>
+        <div id="perf-subpage-title" class="text-sm sm:text-base font-bold ed-ink truncate">Personal Bests</div>
+        <span class="w-16"></span>
+      </div>
+    </div>
+    <div id="perf-subpage-scroll" class="flex-1 min-h-0 overflow-y-auto px-4 sm:px-6 py-4" style="-webkit-overflow-scrolling: touch; padding-bottom: max(5.5rem, calc(env(safe-area-inset-bottom) + 4.5rem));">
+      <div class="max-w-4xl mx-auto">
+        <div id="perf-panel-pbs" class="hidden">      <div class="py-2">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-base font-semibold">Personal Bests</h2>
+            <p id="pb-subtitle" class="text-xs text-slate-500 theme-muted">Best estimated times from your 425 logged runs (click to view activity)</p>
+          </div>
+          <span id="badge-vo2" class="font-mono-num text-xs uppercase tracking-wider ed-pos whitespace-nowrap">VO2 Max: 48 (+4 since Sep)</span>
+        </div>
+        <div id="pb-filters" class="flex flex-wrap gap-1.5 mb-4"></div>
+        <div id="pb-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-2 tabular-nums"></div>
+      </div>
+
+</div>
+        <div id="perf-panel-aerobic" class="hidden">      <div class="pt-2 pb-2">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <h2 class="text-base font-semibold">Aerobic Development (Last 30d vs. Prior 30d)</h2>
+            <p class="text-xs text-slate-500 theme-muted">Steady easy runs (145–160 bpm, ≥25 min) &amp; long-run progression; excludes races &amp; intervals</p>
+          </div>
+          <span id="aerobic-dev-badge" class="font-mono-num text-[11px] uppercase tracking-wider ed-accent">—</span>
+        </div>
+        <div id="perf-aerobic-dev" class="grid grid-cols-2 sm:grid-cols-4 gap-4"></div>
+      </div>
+
+</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DEDICATED ATHLETE SUB-PAGE -->
+  <div id="ath-subpage" class="hidden fixed inset-0 z-[45] flex flex-col will-change-transform" style="background-color: var(--bg); transform: translate3d(100%, 0, 0); transition: transform 320ms cubic-bezier(0.32, 0.72, 0, 1);">
+    <div class="px-4 sm:px-6 pb-3 border-b ed-rule shrink-0" style="padding-top: max(1rem, calc(env(safe-area-inset-top) + 1.15rem));">
+      <div class="max-w-5xl mx-auto flex items-center justify-between gap-3">
+        <button type="button" id="btn-ath-back" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border ed-rule ed-surface text-xs font-semibold ed-ink ed-hover-ink transition active:scale-95">
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+          <span>Athlete</span>
+        </button>
+        <div id="ath-subpage-title" class="text-sm sm:text-base font-bold ed-ink truncate">Race Planner</div>
+        <span class="w-16"></span>
+      </div>
+    </div>
+    <div id="ath-subpage-scroll" class="flex-1 min-h-0 overflow-y-auto px-4 sm:px-6 py-4" style="-webkit-overflow-scrolling: touch; padding-bottom: max(5.5rem, calc(env(safe-area-inset-bottom) + 4.5rem));">
+      <div class="max-w-5xl mx-auto space-y-6">
+        <div id="ath-panel-planner" class="hidden">      <!-- Section 02: Interactive Race Planner -->
       <div class="pt-2 space-y-5">
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
           <div>
-            <div class="font-mono-num text-[10px] uppercase tracking-[0.10em] ed-accent">Section 02 // Race Planner</div>
+            <div class="font-mono-num text-[10px] uppercase tracking-[0.10em] ed-accent">Race Planner</div>
             <h3 class="text-lg font-bold tracking-tight mt-0.5">Course Profile, Splits &amp; Fueling</h3>
           </div>
           <div class="flex flex-wrap items-center gap-2">
@@ -869,7 +1036,7 @@
         <div id="rp-phase-cards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
 
         <!-- Split Table -->
-        <div class="overflow-x-auto border-t ed-rule">
+        <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse">
             <thead>
               <tr class="border-b ed-rule font-mono-num text-[10px] uppercase tracking-wider ed-muted">
@@ -880,21 +1047,31 @@
                 <th class="py-2.5">Execution &amp; Fuel Cue</th>
               </tr>
             </thead>
-            <tbody id="rp-tbody" class="divide-y ed-rule text-xs font-mono-num"></tbody>
+            <tbody id="rp-tbody" class="text-xs font-mono-num"></tbody>
           </table>
         </div>
+      </div>
+
+</div>
+        <div id="ath-panel-zones" class="hidden space-y-8">      <!-- Section 01: Engine & All-Time Baselines -->
+      <div>
+        <div class="mb-4">
+          <div class="font-mono-num text-[10px] uppercase tracking-[0.10em] ed-accent">Engine &amp; Baselines</div>
+          <h3 class="text-lg font-bold tracking-tight mt-0.5">Fitness, Predictors &amp; History</h3>
+        </div>
+        <div id="ath-stats-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-x-6 gap-y-5 py-3"></div>
       </div>
 
       <!-- Section 02: Validated Heart Rate Zones -->
       <div>
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-4">
           <div>
-            <div class="font-mono-num text-[10px] uppercase tracking-[0.10em] ed-accent">Section 03 // Physiology</div>
+            <div class="font-mono-num text-[10px] uppercase tracking-[0.10em] ed-accent">Physiology</div>
             <h3 class="text-lg font-bold tracking-tight mt-0.5">Validated Heart Rate Zones</h3>
           </div>
           <div class="font-mono-num text-xs ed-muted">COROS Arm Band · Max HR 198 · LTHR 180</div>
         </div>
-        <div class="overflow-x-auto border-t ed-rule">
+        <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse">
             <thead>
               <tr class="border-b ed-rule font-mono-num text-[10px] uppercase tracking-wider ed-muted">
@@ -904,7 +1081,7 @@
                 <th class="py-2.5">Feel &amp; Purpose</th>
               </tr>
             </thead>
-            <tbody class="divide-y ed-rule text-xs sm:text-sm">
+            <tbody class="text-xs sm:text-sm">
               <tr><td class="py-2.5 pr-4 font-mono-num font-semibold ed-pos">Z1 Recovery</td><td id="ath-z1-rng" class="py-2.5 pr-4 font-mono-num">≤ 152 bpm</td><td id="ath-z1" class="py-2.5 pr-4 font-mono-num ed-muted">—</td><td class="py-2.5 ed-muted">Very easy shakeouts, recovery miles</td></tr>
               <tr><td class="py-2.5 pr-4 font-mono-num font-semibold ed-accent">Z2 Aerobic Easy</td><td id="ath-z2-rng" class="py-2.5 pr-4 font-mono-num">153–161 bpm</td><td id="ath-z2" class="py-2.5 pr-4 font-mono-num ed-muted">—</td><td class="py-2.5 ed-muted">Easy target 148–158 bpm (cap 160; formal Z2 ceiling 161)</td></tr>
               <tr><td class="py-2.5 pr-4 font-mono-num font-semibold ed-neutral">Z3 Tempo</td><td id="ath-z3-rng" class="py-2.5 pr-4 font-mono-num">162–170 bpm</td><td id="ath-z3" class="py-2.5 pr-4 font-mono-num ed-muted">—</td><td class="py-2.5 ed-muted">Steady HM rhythm &amp; Garmin 10K sub-55 pacer effort</td></tr>
@@ -916,11 +1093,12 @@
         </div>
       </div>
 
-      <!-- Section 03: Weekly Structure & Coaching Rules -->
+</div>
+        <div id="ath-panel-schedule" class="hidden">      <!-- Section 03: Weekly Structure & Coaching Rules -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
         <div class="lg:col-span-7">
           <div class="mb-3">
-            <div class="font-mono-num text-[10px] uppercase tracking-[0.10em] ed-accent">Section 04 // Schedule</div>
+            <div class="font-mono-num text-[10px] uppercase tracking-[0.10em] ed-accent">Schedule</div>
             <h3 class="text-lg font-bold tracking-tight mt-0.5">6-Day Weekly Structure</h3>
           </div>
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 border-t ed-rule pt-4 font-mono-num text-xs">
@@ -939,17 +1117,53 @@
             <div class="font-mono-num text-[10px] uppercase tracking-[0.10em] ed-accent mb-2">Coaching Rules</div>
             <p id="ath-notes-display" class="text-sm leading-relaxed ed-muted"></p>
           </div>
-          <div class="pt-3 border-t ed-rule">
-            <div class="font-mono-num text-[10px] uppercase tracking-[0.10em] ed-accent mb-2">Coach's Brain (Coach_Log)</div>
-            <div id="ath-brain-list" class="space-y-2 text-xs ed-muted"></div>
-          </div>
         </div>
       </div>
-
-    </section>
+</div>
+        <div id="ath-panel-brain" class="hidden">      <div class="space-y-3">
+        <div class="font-mono-num text-[10px] uppercase tracking-[0.10em] ed-accent">Coach's Brain (Coach_Log)</div>
+        <div id="ath-brain-list" class="space-y-2 text-xs ed-muted"></div>
+      </div>
+</div>
       </div>
     </div>
   </div>
+
+  <!-- DEDICATED RUN CATEGORY / ALL-RUNS SUB-PAGE -->
+  <div id="runs-subpage" class="hidden fixed inset-0 z-[45] flex flex-col will-change-transform" style="background-color: var(--bg); transform: translate3d(100%, 0, 0); transition: transform 320ms cubic-bezier(0.32, 0.72, 0, 1);">
+    <div class="px-4 sm:px-6 pb-3 border-b ed-rule shrink-0" style="padding-top: max(1rem, calc(env(safe-area-inset-top) + 1.15rem));">
+      <div class="max-w-3xl mx-auto flex items-center justify-between gap-3">
+        <button type="button" id="btn-runs-back" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border ed-rule ed-surface text-xs font-semibold ed-ink ed-hover-ink transition active:scale-95">
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+          <span>Run Log</span>
+        </button>
+        <div class="text-center min-w-0">
+          <div id="subpage-title" class="text-sm sm:text-base font-bold ed-ink truncate">All Runs</div>
+        </div>
+        <span id="subpage-count" class="font-mono-num text-[11px] ed-accent shrink-0">—</span>
+      </div>
+    </div>
+
+    <div id="runs-subpage-scroll" class="flex-1 min-h-0 overflow-y-auto px-4 sm:px-6 py-4" style="-webkit-overflow-scrolling: touch; padding-bottom: max(5.5rem, calc(env(safe-area-inset-bottom) + 4.5rem));">
+      <div class="max-w-3xl mx-auto space-y-4">
+        <div id="subpage-summary" class="run-glass-card rounded-2xl px-4 py-3 grid grid-cols-3 divide-x ed-rule text-center"></div>
+
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="inline-flex border ed-rule rounded-lg overflow-hidden" role="group" aria-label="Group runs by">
+              <button type="button" data-rgroup="week" class="px-2.5 py-1 text-[10px] font-mono-num uppercase ed-seg-active transition">Week</button>
+              <button type="button" data-rgroup="month" class="px-2.5 py-1 text-[10px] font-mono-num uppercase ed-muted transition">Month</button>
+              <button type="button" data-rgroup="year" class="px-2.5 py-1 text-[10px] font-mono-num uppercase ed-muted transition">Year</button>
+              <button type="button" data-rgroup="list" class="px-2.5 py-1 text-[10px] font-mono-num uppercase ed-muted transition">List</button>
+            </div>
+            <select id="runs-period-select" aria-label="Filter by month or year" class="compact-select hidden h-[26px] px-2 py-0.5 text-[11px] leading-none font-mono-num rounded-lg border ed-rule bg-transparent ed-accent focus:outline-none"></select>
+          </div>
+          <input id="run-search" type="text" placeholder="Filter by location or session..." class="px-3 py-1.5 text-xs rounded-lg border ed-rule bg-transparent focus:outline-none focus:border-[#79BCE0] w-full sm:w-64 ed-ink placeholder:opacity-60">
+        </div>
+
+        <div id="runs-subpage-list" class="space-y-3"></div>
+      </div>
+    </div>
   </div>
 
   <!-- RUN DETAIL MODAL -->
@@ -1645,10 +1859,11 @@
         return `${months[parseInt(parts[1], 10) - 1]} ${parseInt(parts[2], 10)}`;
       }
       if (charts.eff) charts.eff.destroy();
-      const runsChron = [...STATE.runs].reverse();
+      const recent10Runs = STATE.runs.slice(0, 10);
+      const runsChron = [...recent10Runs].reverse();
       const _monIso = getWeekStartIso();
       const thisWeekRuns = STATE.runs.filter(r => r.date >= _monIso);
-      const scopeRuns = STATE.zoneMode === 'summary' ? thisWeekRuns : STATE.runs;
+      const scopeRuns = STATE.zoneMode === 'summary' ? thisWeekRuns : recent10Runs;
       const totZ = [0, 0, 0, 0, 0];
       scopeRuns.forEach(r => {
         const estSec = (r.dist || 0) * (r.paceSec || 360);
@@ -1939,21 +2154,128 @@
       }
     }
 
-    function renderRunsTable() {
-      const q = STATE.search.trim().toLowerCase();
-      const filtered = STATE.runs
-        .map((r, i) => ({ ...r, _idx: i }))
-        .filter(r => !q || r.name.toLowerCase().includes(q) || fmtFullDate(r.date).toLowerCase().includes(q) || r.date.includes(q))
-        .sort((a, b) => {
-          const v1 = a[STATE.sortCol], v2 = b[STATE.sortCol];
-          if (v1 < v2) return STATE.sortAsc ? -1 : 1;
-          if (v1 > v2) return STATE.sortAsc ? 1 : -1;
-          return 0;
-        });
+    let runsViewAll = false;
+    let runsGroupBy = 'week';
+    let runsCatFilter = 'all';
+    let runsPeriodFilter = 'all';
 
+    function classifyRunCat(r) {
+      const n = String(r.name || '').toLowerCase();
+      const z = r.z || [0,0,0,0,0];
+      const hardPct = (z[2] || 0) + (z[3] || 0) + (z[4] || 0);
+      if (/long|lsd|21k|half/i.test(n) || (r.dist || 0) >= 14.5) return 'long';
+      if (/tempo|threshold|interval|vo2|800m|400m|speed|fartlek|track|race|10k|5k|progress/i.test(n) || hardPct >= 22) return 'quality';
+      return 'easy';
+    }
+
+    function getTrainingStatusBadge() {
+      const w = STATE.wellness || [];
+      const latest = w[w.length - 1] || {};
+      const a = STATE.athleteStats || {};
+      const ctl = Number(latest.ctl ?? 0);
+      const atl = Number(latest.atl ?? 0);
+      const tsb = Number(latest.tsb ?? 0);
+      const ramp = Number(latest.ramp ?? 0);
+      const acwr = ctl > 0 ? atl / ctl : 1;
+      const last7Hrv = w.slice(-7).map(x => x.hrv).filter(v => v != null && v > 0);
+      const hrv7 = last7Hrv.length ? last7Hrv.reduce((s, v) => s + v, 0) / last7Hrv.length : (latest.hrv || 0);
+      const hrv90 = Number(a.hrv90 || hrv7 || 0);
+      const hrvRatio = hrv90 > 0 ? hrv7 / hrv90 : 1;
+      if ((hrvRatio < 0.88 && acwr > 1.15) || acwr > 1.48 || tsb < -24) return { label: 'Strained', cls: 'ed-warn' };
+      if (acwr > 1.35 && ramp > 4.5) return { label: 'Overreaching', cls: 'ed-load' };
+      if (acwr < 0.92 && tsb >= 4 && ctl >= 30 && hrvRatio >= 0.92) return { label: 'Peaking', cls: 'ed-accent' };
+      if (acwr < 0.78 && ramp < -0.5) return { label: 'Recovery', cls: 'ed-neutral' };
+      if (acwr >= 0.82 && acwr <= 1.35 && ramp >= 0.25 && hrvRatio >= 0.90) return { label: 'Productive', cls: 'ed-pos' };
+      return { label: 'Maintaining', cls: 'ed-ink' };
+    }
+
+    function computeWeekStreak() {
+      const a = STATE.athleteStats || {};
+      if (a.weekStreak != null) return a.weekStreak;
+      const runWeeks = new Set((STATE.runs || []).map(r => getWeekStartIso(r.date)).filter(Boolean));
+      if (runWeeks.size > 0) {
+        let chk = getWeekStartIso(getTodayIso());
+        if (!runWeeks.has(chk)) {
+          const [wy, wm, wd] = chk.split('-').map(Number);
+          chk = new Date(Date.UTC(wy, wm - 1, wd - 7, 12, 0, 0)).toISOString().slice(0, 10);
+        }
+        let streak = 0;
+        while (runWeeks.has(chk)) {
+          streak++;
+          const [wy, wm, wd] = chk.split('-').map(Number);
+          chk = new Date(Date.UTC(wy, wm - 1, wd - 7, 12, 0, 0)).toISOString().slice(0, 10);
+        }
+        if (streak > 0) return streak;
+      }
+      return 0;
+    }
+
+    function fmtRelDate(iso) {
+      const today = getTodayIso();
+      if (iso === today) return 'Today';
+      const [ty, tm, td] = today.split('-').map(Number);
+      const yest = new Date(Date.UTC(ty, tm - 1, td - 1, 12, 0, 0)).toISOString().slice(0, 10);
+      if (iso === yest) return 'Yesterday';
+      return fmtFullDate(iso);
+    }
+
+    function renderRunsTable() {
+      const runs = (STATE.runs || []).map((r, i) => ({ ...r, _idx: i, _cat: classifyRunCat(r) }));
+      const a = STATE.athleteStats || {};
+
+      const totEl = document.getElementById('runs-stat-total');
+      const stEl = document.getElementById('runs-stat-status');
+      const strEl = document.getElementById('runs-stat-streak');
+      if (totEl) totEl.textContent = a.allRuns != null ? String(a.allRuns) : String(runs.length);
+      if (stEl) {
+        const st = getTrainingStatusBadge();
+        stEl.textContent = st.label;
+        stEl.className = `text-base sm:text-xl font-bold leading-tight pt-0.5 ${st.cls}`;
+      }
+      if (strEl) strEl.textContent = `${computeWeekStreak()}w`;
+
+      const catCounts = {
+        all: { count: runs.length, km: runs.reduce((s, r) => s + (r.dist || 0), 0) },
+        easy: { count: 0, km: 0 },
+        quality: { count: 0, km: 0 },
+        long: { count: 0, km: 0 }
+      };
+      runs.forEach(r => {
+        catCounts[r._cat].count++;
+        catCounts[r._cat].km += (r.dist || 0);
+      });
+      const catDefs = [
+        { id: 'all', title: 'All Runs', icon: '<path d="M13 4v6l4.5 2.5"/><circle cx="12" cy="12" r="9"/>', color: 'var(--neutral)' },
+        { id: 'easy', title: 'Easy & Aerobic', icon: '<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>', color: 'var(--accent)' },
+        { id: 'quality', title: 'Quality / Speed', icon: '<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>', color: 'var(--load)' },
+        { id: 'long', title: 'Long Runs', icon: '<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" x2="4" y1="22" y2="15"/>', color: 'var(--indigo)' }
+      ];
+      const catGrid = document.getElementById('runs-cat-grid');
+      if (catGrid) {
+        catGrid.innerHTML = catDefs.map(c => {
+          const info = catCounts[c.id];
+          return `
+            <button type="button" data-run-cat="${c.id}" class="relative overflow-hidden text-left run-glass-card rounded-2xl p-3.5 transition duration-200 active:scale-[0.97] ed-hover-ink" style="background-image: radial-gradient(circle at 88% 12%, color-mix(in srgb, ${c.color} 22%, transparent) 0%, transparent 66%);">
+              <div class="flex items-center justify-between">
+                <span class="w-9 h-9 rounded-full flex items-center justify-center" style="background: color-mix(in srgb, ${c.color} 16%, var(--elevated)); border: 1px solid color-mix(in srgb, ${c.color} 38%, transparent); color: ${c.color}; box-shadow: 0 0 16px color-mix(in srgb, ${c.color} 24%, transparent);">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${c.icon}</svg>
+                </span>
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ed-muted opacity-70"><path d="m9 18 6-6-6-6"/></svg>
+              </div>
+              <div class="text-sm font-bold ed-ink mt-3">${c.title}</div>
+              <div class="text-[11px] ed-muted mt-0.5">${info.count} runs &middot; ${info.km.toFixed(0)} km</div>
+            </button>
+          `;
+        }).join('');
+        catGrid.querySelectorAll('button[data-run-cat]').forEach(b => {
+          b.addEventListener('click', () => openRunsSubpage(b.dataset.runCat));
+        });
+      }
+
+      const sortedAll = [...runs].sort((a, b) => b.date.localeCompare(a.date));
       const rangeEl = document.getElementById('runs-range-sub');
       if (rangeEl) {
-        const dates = filtered.map(r => r.date).filter(Boolean).sort();
+        const dates = sortedAll.map(r => r.date).filter(Boolean).sort();
         if (dates.length) {
           const fmtD = (iso, withYr) => {
             const [y, m, d] = iso.split('-').map(Number);
@@ -1962,28 +2284,186 @@
           };
           const minD = dates[0], maxD = dates[dates.length - 1];
           const sameYr = minD.slice(0, 4) === maxD.slice(0, 4);
-          const span = minD === maxD ? fmtD(maxD, true) : `${fmtD(minD, !sameYr)} – ${fmtD(maxD, true)}`;
-          rangeEl.textContent = `Click any column header to sort · ${span}`;
+          rangeEl.textContent = minD === maxD ? fmtD(maxD, true) : `${fmtD(minD, !sameYr)} – ${fmtD(maxD, true)}`;
         } else {
-          rangeEl.textContent = 'Click any column header to sort · No matching runs';
+          rangeEl.textContent = 'Live';
         }
       }
-      const tbody = document.getElementById('runs-tbody');
-      tbody.innerHTML = filtered.map(r => `
-        <tr class="ed-row-hover transition">
-          <td class="py-3 pr-4 whitespace-nowrap text-slate-500 theme-muted">${fmtFullDate(r.date)}</td>
-          <td class="py-3 pr-4 font-medium">
-            <button type="button" data-run-idx="${r._idx}" class="text-left ed-accent hover:underline font-medium inline-flex items-center gap-1">
-              <span>${escHtml(r.name)}</span>
-            </button>
-          </td>
-          <td class="py-3 pr-4 text-right font-semibold">${r.dist.toFixed(2)} km</td>
-          <td class="py-3 pr-4 text-right">${r.pace}</td>
-          <td class="py-3 pr-4 text-right">${r.hr} bpm</td>
-          <td class="py-3 pr-4 text-right">${r.load}</td>
-          <td class="py-3 text-right">${r.eff.toFixed(2)}</td>
-        </tr>
-      `).join('');
+
+      const tfDays = Number(STATE.timeframe || 14);
+      const todayIso = getTodayIso();
+      const [ty, tm, td] = todayIso.split('-').map(Number);
+      const cutoffIso = new Date(Date.UTC(ty, tm - 1, td - (tfDays - 1), 12, 0, 0)).toISOString().slice(0, 10);
+      const recentWindow = sortedAll.filter(r => r.date >= cutoffIso);
+      const listHeading = document.getElementById('runs-list-heading');
+      if (listHeading) listHeading.textContent = 'Recent runs';
+      const viewAllBtn = document.getElementById('btn-runs-viewall');
+      if (viewAllBtn) viewAllBtn.textContent = `View all (${sortedAll.length})`;
+
+      const catIconMap = {
+        easy: '<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>',
+        quality: '<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>',
+        long: '<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" x2="4" y1="22" y2="15"/>'
+      };
+      window.__renderRunRowHtml = r => {
+        const catColor = r._cat === 'quality' ? 'var(--load)' : (r._cat === 'long' ? 'var(--indigo)' : 'var(--accent)');
+        const catSvg = catIconMap[r._cat] || catIconMap.easy;
+        const durMin = Math.round((r.durSec || 0) / 60);
+        const durTxt = durMin >= 60 ? `${Math.floor(durMin / 60)}h ${String(durMin % 60).padStart(2, '0')}m` : `${durMin}m`;
+        return `
+          <button type="button" data-run-idx="${r._idx}" class="w-full text-left px-4 py-3 flex items-center justify-between gap-3 ed-row-hover transition">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="w-9 h-9 rounded-full flex items-center justify-center shrink-0 border ed-rule" style="background-color: var(--elevated); color: ${catColor};">
+                <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${catSvg}</svg>
+              </span>
+              <div class="min-w-0">
+                <div class="text-sm font-semibold ed-ink truncate">${escHtml(r.name)}</div>
+                <div class="text-[11px] ed-muted mt-0.5 truncate">${fmtRelDate(r.date)} &middot; ${r.dist.toFixed(2)} km &middot; ${durTxt} &middot; ${r.hr} bpm</div>
+              </div>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="font-mono-num text-sm font-semibold" style="color: ${catColor};">${r.pace}</div>
+              <div class="text-[10px] ed-muted mt-0.5">Load ${r.load}</div>
+            </div>
+          </button>
+        `;
+      };
+
+      const listEl = document.getElementById('runs-list');
+      if (listEl) {
+        listEl.innerHTML = recentWindow.length
+          ? `<div class="space-y-1.5">${recentWindow.map(r => window.__renderRunRowHtml(r).replace('px-4 py-3', 'px-1 py-2.5 rounded-xl')).join('')}</div>`
+          : `<div class="py-6 text-center text-xs ed-muted">No runs in the past ${tfDays} days.</div>`;
+      }
+      if (runsViewAll) renderRunsSubpage();
+    }
+
+    function openRunsSubpage(catId = 'all') {
+      runsCatFilter = catId || 'all';
+      runsPeriodFilter = 'all';
+      runsViewAll = true;
+      const subEl = document.getElementById('runs-subpage');
+      if (!subEl) return;
+      renderRunsSubpage();
+      subEl.classList.remove('hidden');
+      void subEl.offsetWidth;
+      requestAnimationFrame(() => {
+        subEl.style.transform = 'translate3d(0, 0, 0)';
+      });
+      const sc = document.getElementById('runs-subpage-scroll');
+      if (sc) sc.scrollTop = 0;
+    }
+
+    function closeRunsSubpage() {
+      runsViewAll = false;
+      const subEl = document.getElementById('runs-subpage');
+      if (!subEl || subEl.classList.contains('hidden')) return;
+      subEl.style.transform = 'translate3d(100%, 0, 0)';
+      setTimeout(() => {
+        if (!runsViewAll) subEl.classList.add('hidden');
+      }, 330);
+    }
+
+    function renderRunsSubpage() {
+      const runs = (STATE.runs || []).map((r, i) => ({ ...r, _idx: i, _cat: classifyRunCat(r) }));
+      const titleMap = { all: 'All Runs', easy: 'Easy & Aerobic', quality: 'Quality / Speed', long: 'Long Runs' };
+      const titleEl = document.getElementById('subpage-title');
+      if (titleEl) titleEl.textContent = titleMap[runsCatFilter] || 'All Runs';
+
+      const q = (STATE.search || '').trim().toLowerCase();
+      const catMatched = runs
+        .filter(r => (runsCatFilter === 'all' || r._cat === runsCatFilter))
+        .filter(r => !q || r.name.toLowerCase().includes(q) || fmtFullDate(r.date).toLowerCase().includes(q) || r.date.includes(q))
+        .sort((a, b) => b.date.localeCompare(a.date));
+
+      const periodSel = document.getElementById('runs-period-select');
+      if (periodSel) {
+        const showPeriod = (runsGroupBy === 'month' || runsGroupBy === 'year');
+        periodSel.classList.toggle('hidden', !showPeriod);
+        if (showPeriod) {
+          const keys = Array.from(new Set(catMatched.map(r => runsGroupBy === 'month' ? r.date.slice(0, 7) : r.date.slice(0, 4)).filter(Boolean)));
+          const allLabel = runsGroupBy === 'month' ? 'All Months' : 'All Years';
+          if (runsPeriodFilter !== 'all' && !keys.includes(runsPeriodFilter)) runsPeriodFilter = 'all';
+          periodSel.innerHTML = `<option value="all">${allLabel}</option>` + keys.map(k => {
+            let lbl = k;
+            if (runsGroupBy === 'month' && k.includes('-')) {
+              const [y, m] = k.split('-').map(Number);
+              lbl = new Date(Date.UTC(y, m - 1, 1, 12, 0, 0)).toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' });
+            }
+            return `<option value="${k}">${lbl}</option>`;
+          }).join('');
+          periodSel.value = runsPeriodFilter;
+        } else {
+          runsPeriodFilter = 'all';
+        }
+      }
+
+      const filtered = (runsPeriodFilter !== 'all' && (runsGroupBy === 'month' || runsGroupBy === 'year'))
+        ? catMatched.filter(r => (runsGroupBy === 'month' ? r.date.slice(0, 7) : r.date.slice(0, 4)) === runsPeriodFilter)
+        : catMatched;
+
+      const cntEl = document.getElementById('subpage-count');
+      if (cntEl) cntEl.textContent = `${filtered.length} runs`;
+
+      const sumEl = document.getElementById('subpage-summary');
+      if (sumEl) {
+        const totKm = filtered.reduce((s, r) => s + (r.dist || 0), 0);
+        const totSec = filtered.reduce((s, r) => s + (r.durSec || 0), 0);
+        const avgPaceSec = totKm > 0 ? Math.round(totSec / totKm) : 0;
+        const avgPaceStr = avgPaceSec > 0 ? `${Math.floor(avgPaceSec / 60)}:${String(avgPaceSec % 60).padStart(2, '0')}/km` : '—';
+        const longest = filtered.reduce((m, r) => Math.max(m, r.dist || 0), 0);
+        sumEl.innerHTML = `
+          <div class="px-1"><div class="font-mono-num text-lg font-bold ed-ink">${totKm.toFixed(1)} km</div><div class="text-[11px] ed-muted">Total distance</div></div>
+          <div class="px-1"><div class="font-mono-num text-lg font-bold ed-accent">${avgPaceStr}</div><div class="text-[11px] ed-muted">Avg pace</div></div>
+          <div class="px-1"><div class="font-mono-num text-lg font-bold ed-pos">${longest.toFixed(1)} km</div><div class="text-[11px] ed-muted">Longest</div></div>
+        `;
+      }
+
+      const listEl = document.getElementById('runs-subpage-list');
+      if (!listEl) return;
+      if (!filtered.length) {
+        listEl.innerHTML = '<div class="ed-surface border ed-rule rounded-2xl px-4 py-6 text-center text-xs ed-muted">No runs match this filter.</div>';
+        return;
+      }
+      const renderUnboxedRow = r => window.__renderRunRowHtml(r).replace('px-4 py-3', 'px-1 py-2.5 rounded-xl');
+      if (runsGroupBy === 'list') {
+        listEl.innerHTML = `<div class="space-y-1.5">${filtered.map(renderUnboxedRow).join('')}</div>`;
+        return;
+      }
+      const groups = new Map();
+      filtered.forEach(r => {
+        let key = '', label = '';
+        if (runsGroupBy === 'year') {
+          key = r.date.slice(0, 4);
+          label = key;
+        } else if (runsGroupBy === 'month') {
+          key = r.date.slice(0, 7);
+          const [y, m] = key.split('-').map(Number);
+          label = new Date(Date.UTC(y, m - 1, 1, 12, 0, 0)).toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+        } else {
+          key = getWeekStartIso(r.date);
+          const [wy, wm, wd] = key.split('-').map(Number);
+          const sDt = new Date(Date.UTC(wy, wm - 1, wd, 12, 0, 0));
+          const eDt = new Date(Date.UTC(wy, wm - 1, wd + 6, 12, 0, 0));
+          const sStr = sDt.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+          const eStr = eDt.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+          label = `${sStr} – ${eStr}`;
+        }
+        if (!groups.has(key)) groups.set(key, { label, items: [] });
+        groups.get(key).items.push(r);
+      });
+      listEl.innerHTML = Array.from(groups.values()).map(g => {
+        const gKm = g.items.reduce((s, x) => s + (x.dist || 0), 0);
+        return `
+          <div class="pb-3">
+            <div class="flex items-center justify-between px-1 pb-1.5 mb-2 border-b ed-rule">
+              <span class="font-mono-num text-[11px] uppercase tracking-[0.08em] ed-muted">${g.label}</span>
+              <span class="text-[11px] ed-muted">${g.items.length} runs &middot; ${gKm.toFixed(1)} km</span>
+            </div>
+            <div class="space-y-1.5">${g.items.map(renderUnboxedRow).join('')}</div>
+          </div>
+        `;
+      }).join('');
     }
 
     function renderCoachJournal() {
@@ -2584,7 +3064,7 @@
             return tot > 0 ? Math.round((z12 / tot) * 100) : null;
           };
           const cZ12 = easyShare(cur30), pZ12 = easyShare(prev30);
-          if (aeroBadge) aeroBadge.textContent = `${curEasy.length} vs ${prevEasy.length} easy runs`;
+          if (aeroBadge) aeroBadge.textContent = `${curEasy.length} recent vs ${prevEasy.length} prior easy runs`;
           const cards = [
             ['Easy Pace (Med)', fmtP(cPace), pPace ? `Prior 30d: ${fmtP(pPace)}` : 'Prior: —'],
             ['Easy Efficiency', cEff != null ? cEff.toFixed(2) : '—', pEff != null ? `Prior 30d: ${pEff.toFixed(2)}` : 'Prior: —'],
@@ -2655,6 +3135,27 @@
           },
           options: opts
         });
+        const a = STATE.athleteStats || {};
+        const vo2 = STATE.vo2max || a.vo2max || 48;
+        const pVo2 = document.getElementById('perf-stat-vo2');
+        const pTh = document.getElementById('perf-stat-thresh');
+        const pEf = document.getElementById('perf-stat-eff');
+        if (pVo2) pVo2.textContent = vo2 != null ? String(vo2) : '—';
+        if (pTh) pTh.textContent = a.threshPace || '—';
+        if (pEf) pEf.textContent = a.eff30 != null ? a.eff30.toFixed(2) : '—';
+        const pb5 = (STATE.pbs || []).find(x => x.label === '5K');
+        const pb10 = (STATE.pbs || []).find(x => x.label === '10K');
+        const pbHm = (STATE.pbs || []).find(x => x.label === 'Half Marathon');
+        const pbsSub = document.getElementById('perf-card-pbs-sub');
+        if (pbsSub) {
+          const parts = [pb5 && pb5.time !== '—' ? `5K ${pb5.time}` : '', pb10 && pb10.time !== '—' ? `10K ${pb10.time}` : '', pbHm && pbHm.time !== '—' ? `HM ${pbHm.time}` : ''].filter(Boolean);
+          pbsSub.textContent = parts.length ? parts.join(' · ') : 'All distances & splits';
+        }
+        const aerSub = document.getElementById('perf-card-aer-sub');
+        const aerBadge = document.getElementById('aerobic-dev-badge');
+        if (aerSub && aerBadge && aerBadge.textContent && aerBadge.textContent !== '—') {
+          aerSub.textContent = aerBadge.textContent;
+        }
       }
       window.renderPerformance = renderPerformance;
 
@@ -2832,6 +3333,20 @@
           `).join('');
         }
         if (typeof renderRacePlanner === 'function') renderRacePlanner();
+        const snPred = document.getElementById('ath-snap-pred');
+        const snVol = document.getElementById('ath-snap-vol');
+        const snRec = document.getElementById('ath-snap-rec');
+        if (snPred) snPred.textContent = gVal !== '—' ? gVal : riegelVal;
+        if (snVol) snVol.textContent = a.allKm != null ? `${Math.round(a.allKm).toLocaleString()} km` : '—';
+        if (snRec) snRec.textContent = a.hrv90 != null ? `${a.hrv90.toFixed(1)} ms` : '—';
+        const rpPlan = typeof getRacePlan === 'function' ? getRacePlan() : null;
+        const plSub = document.getElementById('ath-card-planner-sub');
+        if (plSub && rpPlan) plSub.textContent = `${rpPlan.dist} · Target ${rpPlan.target}`;
+        const brSub = document.getElementById('ath-card-brain-sub');
+        if (brSub) {
+          const nLen = (STATE.coachNotes || []).length;
+          brSub.textContent = nLen ? `${nLen} saved coach note${nLen === 1 ? '' : 's'}` : 'Saved Coach_Log memory';
+        }
       }
       window.renderAthlete = renderAthlete;
 
@@ -3096,8 +3611,10 @@
             plan.dist === 'HM' && bi === 2 ? 'Gel #2 + water (~70m) · lift effort' :
             midFrac >= 0.7 ? 'Increase cadence, pass smoothly' : 'Hold steady aerobic/tempo form');
           const fmtKm = x => Number.isInteger(Number(x.toFixed(1))) ? String(Math.round(x)) : x.toFixed(1);
-          const lbl = `Km ${fmtKm(startKm)}–${fmtKm(endKm)} (${fmtKm(segRaw)} km)`;
-          return { lbl, shortLbl: `Km ${fmtKm(startKm)}–${fmtKm(endKm)}`, startKm, endKm, pace: fmtPace(avgP), cum: fmtHMS(bCum), hr, cue, elevDiff };
+          const dispStart = segRaw >= 1 ? Math.floor(startKm + 1e-6) + 1 : startKm;
+          const rngStr = Math.abs(dispStart - endKm) < 0.05 ? fmtKm(endKm) : `${fmtKm(dispStart)}–${fmtKm(endKm)}`;
+          const lbl = `Km ${rngStr} (${fmtKm(segRaw)} km)`;
+          return { lbl, shortLbl: `Km ${rngStr}`, startKm, endKm, pace: fmtPace(avgP), cum: fmtHMS(bCum), hr, cue, elevDiff };
         });
 
         const openPace = kmPaces[0], midPace = kmPaces[Math.floor(kmPaces.length * 0.5)], closePace = kmPaces[kmPaces.length - 1];
@@ -3610,9 +4127,10 @@
           tEl.classList.toggle('ed-muted', !active);
         });
         const mnavPill = document.getElementById('mnav-pill');
+        const navSlot = idx >= 2 ? idx + 1 : idx;
         if (mnavPill) {
           mnavPill.style.transition = opts.instant ? 'none' : 'transform 320ms cubic-bezier(0.22, 1.18, 0.36, 1)';
-          mnavPill.style.transform = `translate3d(${idx * 100}%, 0, 0)`;
+          mnavPill.style.transform = `translate3d(${navSlot * 100}%, 0, 0)`;
         }
         document.querySelectorAll('#mobile-nav button[data-mnav]').forEach(b => {
           const on = b.dataset.mnav === view;
@@ -3641,26 +4159,40 @@
         const mnav = document.getElementById('mobile-nav');
         const pill = document.getElementById('mnav-pill');
         const btns = Array.from(document.querySelectorAll('#mobile-nav button[data-mnav]'));
+        const mnavCoachBtn = document.getElementById('mnav-coach-btn');
         if (!mnav || !pill || !btns.length) return;
+        const tabSlots = [0, 1, 3, 4];
+        const slotToTab = slot => {
+          const s = Math.round(slot);
+          if (s <= 1) return s;
+          if (s >= 3) return s - 1;
+          return slot < 2 ? 1 : 2;
+        };
         let active = false, scrubbed = false, cancelled = false, startX = 0, startY = 0, prevX = 0, prevT = 0, curPos = 0, downBtn = null;
-        let tNavX = 0, tNavY = 0, tNavMoved = false, tNavBtn = null, lastNavTouchTs = 0;
+        let tNavX = 0, tNavY = 0, tNavMoved = false, tNavBtn = null, tCoachHit = false, lastNavTouchTs = 0;
         mnav.addEventListener('touchstart', e => {
           const t = e.touches && e.touches[0];
           if (!t || t.clientY > window.innerHeight - 18) return;
           e.preventDefault();
           tNavX = t.clientX; tNavY = t.clientY; tNavMoved = false;
-          tNavBtn = e.target && e.target.closest ? e.target.closest('button[data-mnav]') : null;
+          tCoachHit = !!(e.target && e.target.closest && e.target.closest('#mnav-coach-btn'));
+          tNavBtn = tCoachHit ? null : (e.target && e.target.closest ? e.target.closest('button[data-mnav]') : null);
         }, { passive: false });
         mnav.addEventListener('touchmove', e => {
           const t = e.touches && e.touches[0];
           if (t && Math.hypot(t.clientX - tNavX, t.clientY - tNavY) > 8) tNavMoved = true;
         }, { passive: true });
-        mnav.addEventListener('touchend', e => {
-          if (!tNavMoved && tNavBtn) {
-            lastNavTouchTs = performance.now();
-            setView(tNavBtn.dataset.mnav);
+        mnav.addEventListener('touchend', () => {
+          if (!tNavMoved) {
+            if (tCoachHit && mnavCoachBtn) {
+              lastNavTouchTs = performance.now();
+              mnavCoachBtn.click();
+            } else if (tNavBtn) {
+              lastNavTouchTs = performance.now();
+              setView(tNavBtn.dataset.mnav);
+            }
           }
-          tNavBtn = null;
+          tNavBtn = null; tCoachHit = false;
         }, { passive: true });
 
         // Scroll-reactive condense/expand on #mobile-nav (matches iOS 26 Liquid Glass)
@@ -3686,9 +4218,10 @@
 
         const applyLensMag = pos => {
           btns.forEach((b, i) => {
-            const prox = Math.max(0, 1 - Math.abs(pos - i));
+            const slot = tabSlots[i];
+            const prox = Math.max(0, 1 - Math.abs(pos - slot));
             b.style.transform = `scale(${(1 + 0.09 * prox).toFixed(3)})`;
-            const on = Math.round(pos) === i;
+            const on = slotToTab(pos) === i;
             b.classList.toggle('ed-accent', on);
             b.classList.toggle('font-semibold', on);
             b.classList.toggle('ed-muted', !on);
@@ -3697,13 +4230,14 @@
         const resetLensMag = () => { btns.forEach(b => { b.style.transform = ''; }); };
 
         mnav.addEventListener('pointerdown', e => {
-          if (e.clientY > window.innerHeight - 18) { active = false; return; }
+          if (e.clientY > window.innerHeight - 18 || (e.target && e.target.closest && e.target.closest('#mnav-coach-btn'))) { active = false; return; }
           active = true; scrubbed = false; cancelled = false;
           downBtn = e.target && e.target.closest ? e.target.closest('button[data-mnav]') : null;
           startX = prevX = e.clientX; startY = e.clientY; prevT = performance.now();
           isCondensed = false;
           mnav.style.transform = 'translate3d(0, 0, 0) scale(1.015)';
-          curPos = Math.max(0, TAB_ORDER.indexOf(STATE.activeView));
+          const ti = Math.max(0, TAB_ORDER.indexOf(STATE.activeView));
+          curPos = tabSlots[ti];
           try { mnav.setPointerCapture(e.pointerId); } catch (_) {}
           pill.classList.add('is-scrubbing');
           pill.style.transition = 'transform 180ms cubic-bezier(0.22, 1.18, 0.36, 1)';
@@ -3732,8 +4266,8 @@
           const stretchY = 1.22 + Math.min(0.08, vel * 0.05);
           const rect = mnav.getBoundingClientRect();
           const innerW = Math.max(1, rect.width - 8);
-          const raw = ((e.clientX - rect.left - 4) / innerW) * TAB_ORDER.length - 0.5;
-          curPos = Math.max(0, Math.min(TAB_ORDER.length - 1, raw));
+          const raw = ((e.clientX - rect.left - 4) / innerW) * 5 - 0.5;
+          curPos = Math.max(0, Math.min(4, raw));
           pill.style.transition = 'none';
           pill.style.transform = `translate3d(${curPos * 100}%, 0, 0) scaleX(${stretchX.toFixed(3)}) scaleY(${stretchY.toFixed(3)})`;
           applyLensMag(curPos);
@@ -3749,8 +4283,7 @@
           try { mnav.releasePointerCapture(e.pointerId); } catch (_) {}
           if (cancelled) { setView(STATE.activeView); return; }
           if (scrubbed) {
-            const targetIdx = Math.round(curPos);
-            setView(TAB_ORDER[targetIdx]);
+            setView(TAB_ORDER[slotToTab(curPos)]);
           } else if (performance.now() - lastNavTouchTs > 350) {
             const hitBtn = (e.clientX || e.clientY ? document.elementFromPoint(e.clientX, e.clientY)?.closest('button[data-mnav]') : null) || downBtn;
             setView(hitBtn ? hitBtn.dataset.mnav : STATE.activeView);
@@ -3767,7 +4300,7 @@
         const isBlockedTarget = el => {
           if (!el) return false;
           if (el.closest('canvas, input, textarea, select, #mobile-nav, #fab-coach, #btn-scroll-bot')) return true;
-          return ['coach-drawer', 'run-modal', 'import-modal'].some(id => {
+          return ['runs-subpage', 'perf-subpage', 'ath-subpage', 'coach-drawer', 'run-modal', 'import-modal'].some(id => {
             const m = document.getElementById(id);
             return m && !m.classList.contains('hidden');
           });
@@ -3895,6 +4428,7 @@
         btn14.classList.toggle('ed-seg-active', !is7);
         btn14.classList.toggle('ed-muted', is7);
         renderCharts();
+        renderRunsTable();
       }
       btn7.addEventListener('click', () => setRange(7));
       btn14.addEventListener('click', () => setRange(14));
@@ -3954,23 +4488,204 @@
         applyTheme();
       });
 
-      document.getElementById('run-search').addEventListener('input', e => {
-        STATE.search = e.target.value;
-        renderRunsTable();
-      });
+      const runSearchEl = document.getElementById('run-search');
+      if (runSearchEl) {
+        runSearchEl.addEventListener('input', e => {
+          STATE.search = e.target.value;
+          renderRunsSubpage();
+        });
+      }
+      const btnViewAll = document.getElementById('btn-runs-viewall');
+      if (btnViewAll) {
+        btnViewAll.addEventListener('click', () => openRunsSubpage('all'));
+      }
+      const btnRunsBack = document.getElementById('btn-runs-back');
+      if (btnRunsBack) {
+        btnRunsBack.addEventListener('click', closeRunsSubpage);
+      }
+      function attachSwipeBack(subEl, closeFn) {
+        if (!subEl) return;
+        let active = false, locked = false, x0 = 0, y0 = 0, prevX = 0, prevT = 0, vx = 0, curDx = 0;
+        subEl.addEventListener('touchstart', e => {
+          if (subEl.classList.contains('hidden') || e.touches.length !== 1) return;
+          if (e.target && e.target.closest && e.target.closest('canvas, input, textarea, select')) return;
+          e.stopPropagation();
+          const t = e.touches[0];
+          x0 = prevX = t.clientX; y0 = t.clientY; prevT = performance.now();
+          vx = 0; curDx = 0; locked = false; active = true;
+        }, { passive: true });
+        subEl.addEventListener('touchmove', e => {
+          if (!active || e.touches.length !== 1) return;
+          const t = e.touches[0];
+          const dx = t.clientX - x0;
+          const dy = t.clientY - y0;
+          if (!locked) {
+            if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)) { active = false; return; }
+            if (dx > 10 && (x0 <= 44 || Math.abs(dx) > Math.abs(dy) * 1.25)) {
+              locked = true;
+              subEl.style.transition = 'none';
+              subEl.style.boxShadow = '-16px 0 40px rgba(0, 0, 0, 0.35)';
+            } else { return; }
+          }
+          e.stopPropagation();
+          if (e.cancelable) e.preventDefault();
+          const nowT = performance.now();
+          const dt = Math.max(4, nowT - prevT);
+          vx = (t.clientX - prevX) / dt;
+          prevX = t.clientX; prevT = nowT;
+          curDx = Math.max(0, dx);
+          subEl.style.transform = `translate3d(${curDx}px, 0, 0)`;
+        }, { passive: false });
+        const finish = () => {
+          if (!active) return;
+          active = false;
+          if (!locked) return;
+          locked = false;
+          subEl.style.transition = 'transform 300ms cubic-bezier(0.32, 0.72, 0, 1)';
+          if (curDx > window.innerWidth * 0.32 || vx > 0.45) {
+            closeFn();
+          } else {
+            subEl.style.transform = 'translate3d(0, 0, 0)';
+            setTimeout(() => { subEl.style.boxShadow = ''; }, 300);
+          }
+        };
+        subEl.addEventListener('touchend', finish, { passive: true });
+        subEl.addEventListener('touchcancel', finish, { passive: true });
+      }
 
-      document.querySelectorAll('th[data-sort]').forEach(th => {
-        th.addEventListener('click', () => {
-          const col = th.dataset.sort;
-          if (STATE.sortCol === col) STATE.sortAsc = !STATE.sortAsc;
-          else { STATE.sortCol = col; STATE.sortAsc = false; }
-          renderRunsTable();
+      const perfSubEl = document.getElementById('perf-subpage');
+      const closePerfSubpage = () => {
+        if (!perfSubEl || perfSubEl.classList.contains('hidden')) return;
+        perfSubEl.style.transform = 'translate3d(100%, 0, 0)';
+        setTimeout(() => { perfSubEl.classList.add('hidden'); perfSubEl.style.boxShadow = ''; }, 330);
+      };
+      const openPerfSubpage = mode => {
+        if (!perfSubEl) return;
+        document.getElementById('perf-panel-pbs')?.classList.toggle('hidden', mode !== 'pbs');
+        document.getElementById('perf-panel-aerobic')?.classList.toggle('hidden', mode !== 'aerobic');
+        const t = document.getElementById('perf-subpage-title');
+        if (t) t.textContent = mode === 'aerobic' ? 'Aerobic Development' : 'Personal Bests';
+        perfSubEl.classList.remove('hidden');
+        void perfSubEl.offsetWidth;
+        requestAnimationFrame(() => { perfSubEl.style.transform = 'translate3d(0, 0, 0)'; });
+        const sc = document.getElementById('perf-subpage-scroll');
+        if (sc) sc.scrollTop = 0;
+      };
+      document.getElementById('btn-perf-back')?.addEventListener('click', closePerfSubpage);
+      document.querySelectorAll('button[data-perf-card]').forEach(b => {
+        b.addEventListener('click', () => openPerfSubpage(b.dataset.perfCard));
+      });
+      attachSwipeBack(perfSubEl, closePerfSubpage);
+
+      const athSubEl = document.getElementById('ath-subpage');
+      const closeAthSubpage = () => {
+        if (!athSubEl || athSubEl.classList.contains('hidden')) return;
+        athSubEl.style.transform = 'translate3d(100%, 0, 0)';
+        setTimeout(() => { athSubEl.classList.add('hidden'); athSubEl.style.boxShadow = ''; }, 330);
+      };
+      const openAthSubpage = mode => {
+        if (!athSubEl) return;
+        ['planner', 'zones', 'schedule', 'brain'].forEach(k => {
+          document.getElementById('ath-panel-' + k)?.classList.toggle('hidden', k !== mode);
+        });
+        const tMap = { planner: 'Race Planner', zones: 'Zones & Baselines', schedule: 'Weekly Structure', brain: "Coach's Brain" };
+        const t = document.getElementById('ath-subpage-title');
+        if (t) t.textContent = tMap[mode] || 'Athlete';
+        athSubEl.classList.remove('hidden');
+        void athSubEl.offsetWidth;
+        requestAnimationFrame(() => {
+          athSubEl.style.transform = 'translate3d(0, 0, 0)';
+          if (mode === 'planner' && typeof renderRacePlanner === 'function') {
+            setTimeout(() => renderRacePlanner(), 60);
+          }
+        });
+        const sc = document.getElementById('ath-subpage-scroll');
+        if (sc) sc.scrollTop = 0;
+      };
+      document.getElementById('btn-ath-back')?.addEventListener('click', closeAthSubpage);
+      document.querySelectorAll('button[data-ath-card]').forEach(b => {
+        b.addEventListener('click', () => openAthSubpage(b.dataset.athCard));
+      });
+      attachSwipeBack(athSubEl, closeAthSubpage);
+
+      // Interactive iOS-style swipe-right gesture on #runs-subpage to drag & close
+      (() => {
+        const subEl = document.getElementById('runs-subpage');
+        if (!subEl) return;
+        let active = false, locked = false, x0 = 0, y0 = 0, prevX = 0, prevT = 0, vx = 0, curDx = 0;
+        subEl.addEventListener('touchstart', e => {
+          if (subEl.classList.contains('hidden') || e.touches.length !== 1) return;
+          e.stopPropagation();
+          const t = e.touches[0];
+          x0 = prevX = t.clientX; y0 = t.clientY; prevT = performance.now();
+          vx = 0; curDx = 0; locked = false;
+          active = true;
+        }, { passive: true });
+        subEl.addEventListener('touchmove', e => {
+          if (!active || e.touches.length !== 1) return;
+          const t = e.touches[0];
+          const dx = t.clientX - x0;
+          const dy = t.clientY - y0;
+          if (!locked) {
+            if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)) { active = false; return; }
+            if (dx > 10 && (x0 <= 44 || Math.abs(dx) > Math.abs(dy) * 1.25)) {
+              locked = true;
+              subEl.style.transition = 'none';
+              subEl.style.boxShadow = '-16px 0 40px rgba(0, 0, 0, 0.35)';
+            } else {
+              return;
+            }
+          }
+          e.stopPropagation();
+          if (e.cancelable) e.preventDefault();
+          const nowT = performance.now();
+          const dt = Math.max(4, nowT - prevT);
+          vx = (t.clientX - prevX) / dt;
+          prevX = t.clientX; prevT = nowT;
+          curDx = Math.max(0, dx);
+          subEl.style.transform = `translate3d(${curDx}px, 0, 0)`;
+        }, { passive: false });
+        const finishDrag = () => {
+          if (!active) return;
+          active = false;
+          if (!locked) return;
+          locked = false;
+          subEl.style.transition = 'transform 300ms cubic-bezier(0.32, 0.72, 0, 1)';
+          if (curDx > window.innerWidth * 0.32 || vx > 0.45) {
+            closeRunsSubpage();
+          } else {
+            subEl.style.transform = 'translate3d(0, 0, 0)';
+            setTimeout(() => { subEl.style.boxShadow = ''; }, 300);
+          }
+        };
+        subEl.addEventListener('touchend', finishDrag, { passive: true });
+        subEl.addEventListener('touchcancel', finishDrag, { passive: true });
+      })();
+      document.querySelectorAll('button[data-rgroup]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          runsGroupBy = btn.dataset.rgroup;
+          runsPeriodFilter = 'all';
+          document.querySelectorAll('button[data-rgroup]').forEach(b => {
+            const on = b.dataset.rgroup === runsGroupBy;
+            b.classList.toggle('ed-seg-active', on);
+            b.classList.toggle('ed-muted', !on);
+          });
+          renderRunsSubpage();
         });
       });
-
-      document.getElementById('runs-tbody').addEventListener('click', e => {
-        const btn = e.target.closest('button[data-run-idx]');
-        if (btn) openRunDetail(parseInt(btn.dataset.runIdx, 10));
+      const periodSelEl = document.getElementById('runs-period-select');
+      if (periodSelEl) {
+        periodSelEl.addEventListener('change', () => {
+          runsPeriodFilter = periodSelEl.value || 'all';
+          renderRunsSubpage();
+        });
+      }
+      [document.getElementById('runs-list'), document.getElementById('runs-subpage-list')].forEach(el => {
+        if (!el) return;
+        el.addEventListener('click', e => {
+          const btn = e.target.closest('button[data-run-idx]');
+          if (btn) openRunDetail(parseInt(btn.dataset.runIdx, 10));
+        });
       });
       document.getElementById('btn-close-run').addEventListener('click', () => {
         document.getElementById('run-modal').classList.add('hidden');
@@ -4430,15 +5145,23 @@
       }
 
       const fabCoach = document.getElementById('fab-coach');
+      const mnavCoachBtn = document.getElementById('mnav-coach-btn');
       const coachPanel = document.getElementById('coach-panel');
       const coachHandle = document.getElementById('coach-drag-handle');
       const btnExpandCoach = document.getElementById('btn-expand-coach');
       const iconExpandCoach = document.getElementById('icon-expand-coach');
       let coachExpanded = false;
       let coachAnimating = false;
-      const setFabVisible = vis => { if (fabCoach) fabCoach.classList.toggle('hidden', !vis); };
+      let coachOffsetX = 0, coachOffsetY = 0;
+      const setFabVisible = vis => {
+        if (fabCoach && window.innerWidth >= 768) {
+          fabCoach.style.visibility = vis ? '' : 'hidden';
+          fabCoach.style.pointerEvents = vis ? '' : 'none';
+        }
+      };
       const applyCoachSize = (expanded, animateFlip = true) => {
         coachExpanded = expanded;
+        coachOffsetX = 0; coachOffsetY = 0;
         if (!coachPanel || !coachDrawer) return;
         const canFlip = animateFlip && !coachDrawer.classList.contains('hidden');
         const before = canFlip ? coachPanel.getBoundingClientRect() : null;
@@ -4473,13 +5196,22 @@
         btnExpandCoach.addEventListener('click', () => applyCoachSize(!coachExpanded, true));
       }
       const getFabCenter = () => {
+        if (window.innerWidth < 768 && mnavCoachBtn) {
+          const mr = mnavCoachBtn.getBoundingClientRect();
+          if (mr.width > 0) return { x: mr.left + mr.width / 2, y: mr.top + mr.height / 2 };
+          return { x: window.innerWidth / 2, y: window.innerHeight - 44 };
+        }
         if (!fabCoach) return { x: window.innerWidth - 36, y: window.innerHeight - 100 };
-        const wasHidden = fabCoach.classList.contains('hidden');
-        if (wasHidden) { fabCoach.style.visibility = 'hidden'; fabCoach.classList.remove('hidden'); }
         const r = fabCoach.getBoundingClientRect();
-        if (wasHidden) { fabCoach.classList.add('hidden'); fabCoach.style.visibility = ''; }
-        return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+        if (r.width > 0) return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+        return { x: window.innerWidth - 36, y: window.innerHeight - 50 };
       };
+      if (mnavCoachBtn) {
+        mnavCoachBtn.addEventListener('click', () => {
+          if (coachDrawer.classList.contains('hidden')) openCoach();
+          else closeCoach();
+        });
+      }
       const openCoach = () => {
         if (coachAnimating) return;
         const fc = getFabCenter();
@@ -4870,30 +5602,31 @@
       });
       document.getElementById('btn-close-coach').addEventListener('click', closeCoach);
       coachDrawer.addEventListener('click', e => { if (e.target === coachDrawer) closeCoach(); });
-      // Swipe up on header to expand; swipe down on header (or top of chat) to collapse or close
+      // Movable 2D drag in medium mode + swipe-up to expand + swipe-down to collapse/close
       (() => {
         if (!coachPanel || !coachHandle) return;
-        let swActive = false, swY0 = 0, swPrevY = 0, swPrevT = 0, swVy = 0, swDy = 0;
-        const startSwipe = (y) => {
-          swActive = true; swY0 = swPrevY = y; swPrevT = performance.now(); swVy = 0; swDy = 0;
+        let swActive = false, swFromMsgs = false, swX0 = 0, swY0 = 0, swStartT = 0, swPrevY = 0, swPrevT = 0, swVy = 0, swDx = 0, swDy = 0;
+        const startSwipe = (x, y, fromMsgs = false) => {
+          swActive = true; swFromMsgs = fromMsgs;
+          swX0 = x; swY0 = swPrevY = y; swStartT = swPrevT = performance.now();
+          swVy = 0; swDx = 0; swDy = 0;
           coachPanel.style.transition = 'none';
         };
-        const moveSwipe = (y, e) => {
+        const moveSwipe = (x, y, e) => {
           if (!swActive) return;
           const nowT = performance.now();
           const dt = Math.max(4, nowT - swPrevT);
           swVy = (y - swPrevY) / dt;
           swPrevY = y; swPrevT = nowT;
+          swDx = x - swX0;
           swDy = y - swY0;
-          if (!coachExpanded && swDy < 0) {
+          if (!coachExpanded && !swFromMsgs) {
             if (e && e.cancelable) e.preventDefault();
-            const lift = Math.max(-36, swDy * 0.28);
-            const stretch = 1 + Math.min(0.035, Math.abs(swDy) * 0.00025);
-            coachPanel.style.transform = `translate3d(0, ${lift}px, 0) scale(${stretch})`;
+            coachPanel.style.transform = `translate3d(${coachOffsetX + swDx}px, ${coachOffsetY + swDy}px, 0)`;
           } else {
             const downDy = Math.max(0, swDy);
             if (downDy > 0 && e && e.cancelable) e.preventDefault();
-            coachPanel.style.transform = `translate3d(0, ${downDy}px, 0)`;
+            coachPanel.style.transform = `translate3d(${coachOffsetX}px, ${coachOffsetY + downDy}px, 0)`;
             if (coachExpanded) coachDrawer.style.opacity = String(Math.max(0.5, 1 - downDy / 420));
           }
         };
@@ -4901,9 +5634,36 @@
           if (!swActive) return;
           swActive = false;
           coachDrawer.style.opacity = '1';
-          if (!coachExpanded && (swDy < -50 || swVy < -0.35)) {
-            applyCoachSize(true, true);
-          } else if (coachExpanded && swDy > 220) {
+          const elapsed = performance.now() - swStartT;
+          const verticalGesture = Math.abs(swDy) > Math.abs(swDx) * 1.45;
+          const isQuickFlick = elapsed < 280 && verticalGesture;
+          const pr = coachPanel.getBoundingClientRect();
+          if (!coachExpanded && !swFromMsgs) {
+            if (isQuickFlick && swDy < -40 && swVy < -0.40) {
+              applyCoachSize(true, true);
+              return;
+            }
+            if ((isQuickFlick && swDy > 40 && swVy > 0.40) || pr.bottom > window.innerHeight - 28) {
+              closeCoach();
+              return;
+            }
+            // Reposition & clamp cleanly inside viewport
+            let nx = coachOffsetX + swDx;
+            let ny = coachOffsetY + swDy;
+            const minX = 10 - (pr.left - (coachOffsetX + swDx));
+            const maxX = (window.innerWidth - 10) - (pr.right - (coachOffsetX + swDx));
+            const baseTop = pr.top - (coachOffsetY + swDy);
+            const baseBot = pr.bottom - (coachOffsetY + swDy);
+            const minY = 64 - baseTop;
+            const maxBot = window.innerWidth < 768 ? (window.innerHeight - 76) : (window.innerHeight - 16);
+            const maxY = maxBot - baseBot;
+            coachOffsetX = Math.max(minX, Math.min(maxX, nx));
+            coachOffsetY = Math.max(minY, Math.min(maxY, ny));
+            coachPanel.style.transition = 'transform 320ms cubic-bezier(0.32, 0.72, 0, 1)';
+            coachPanel.style.transform = `translate3d(${coachOffsetX}px, ${coachOffsetY}px, 0)`;
+            return;
+          }
+          if (coachExpanded && swDy > 220) {
             closeCoach();
           } else if (coachExpanded && (swDy > 65 || swVy > 0.4)) {
             applyCoachSize(false, true);
@@ -4911,30 +5671,44 @@
             closeCoach();
           } else {
             coachPanel.style.transition = 'transform 320ms cubic-bezier(0.32, 0.72, 0, 1)';
-            coachPanel.style.transform = 'translate3d(0, 0, 0) scale(1)';
+            coachPanel.style.transform = `translate3d(${coachOffsetX}px, ${coachOffsetY}px, 0)`;
           }
         };
         coachHandle.addEventListener('touchstart', e => {
           if (e.target.closest('button')) return;
-          if (e.touches.length === 1) startSwipe(e.touches[0].clientY);
+          if (e.touches.length === 1) startSwipe(e.touches[0].clientX, e.touches[0].clientY, false);
         }, { passive: true });
         coachHandle.addEventListener('touchmove', e => {
-          if (swActive && e.touches.length === 1) moveSwipe(e.touches[0].clientY, e);
+          if (swActive && e.touches.length === 1) moveSwipe(e.touches[0].clientX, e.touches[0].clientY, e);
         }, { passive: false });
         coachHandle.addEventListener('touchend', endSwipe, { passive: true });
         coachHandle.addEventListener('touchcancel', endSwipe, { passive: true });
 
-        let msgPull = false, msgY0 = 0;
+        // Also support mouse drag on desktop handle in medium mode
+        let mDown = false;
+        coachHandle.addEventListener('mousedown', e => {
+          if (e.target.closest('button') || coachExpanded) return;
+          mDown = true;
+          startSwipe(e.clientX, e.clientY, false);
+        });
+        window.addEventListener('mousemove', e => {
+          if (mDown && swActive) moveSwipe(e.clientX, e.clientY, e);
+        });
+        window.addEventListener('mouseup', () => {
+          if (mDown) { mDown = false; endSwipe(); }
+        });
+
+        let msgPull = false, msgX0 = 0, msgY0 = 0;
         coachMsgs.addEventListener('touchstart', e => {
-          if (e.touches.length === 1 && coachMsgs.scrollTop <= 2) { msgPull = true; msgY0 = e.touches[0].clientY; }
+          if (e.touches.length === 1 && coachMsgs.scrollTop <= 2) { msgPull = true; msgX0 = e.touches[0].clientX; msgY0 = e.touches[0].clientY; }
           else msgPull = false;
         }, { passive: true });
         coachMsgs.addEventListener('touchmove', e => {
           if (!msgPull || e.touches.length !== 1) return;
           const dy = e.touches[0].clientY - msgY0;
           if (dy > 10 && coachMsgs.scrollTop <= 2) {
-            if (!swActive) startSwipe(msgY0);
-            moveSwipe(e.touches[0].clientY, e);
+            if (!swActive) startSwipe(msgX0, msgY0, true);
+            moveSwipe(e.touches[0].clientX, e.touches[0].clientY, e);
           } else if (dy < -4 && !swActive) {
             msgPull = false;
           }
@@ -5018,14 +5792,14 @@
     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
   </button>
 
-  <!-- Floating AssistiveTouch-style Liquid Glass Ask Coach Button -->
-  <button type="button" id="fab-coach" aria-label="Ask Coach" title="Ask Coach" class="fixed fab-above-nav right-3.5 md:bottom-6 md:right-6 z-50 w-[50px] h-[50px] rounded-full liquid-glass flex items-center justify-center ed-accent transition-opacity duration-300 touch-none select-none" style="opacity: 0.92;">
+  <!-- Floating AssistiveTouch-style Liquid Glass Ask Coach Button (Desktop only) -->
+  <button type="button" id="fab-coach" aria-label="Ask Coach" title="Ask Coach" class="hidden md:flex fixed md:bottom-6 md:right-6 z-50 w-[50px] h-[50px] rounded-full liquid-glass items-center justify-center ed-accent transition-opacity duration-300 touch-none select-none" style="opacity: 0.92;">
     <svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
   </button>
 
-  <!-- iOS Liquid Glass Floating Mobile Bottom Navigation -->
-  <nav id="mobile-nav" class="md:hidden fixed inset-x-3 z-40 liquid-glass rounded-full p-1 grid grid-cols-4 font-sans text-[10px] tracking-tight touch-none select-none" style="bottom: max(0.65rem, calc(env(safe-area-inset-bottom) - 0.9rem));">
-    <div id="mnav-pill" class="absolute top-1 bottom-1 left-1 rounded-full liquid-pill-active pointer-events-none" style="width: calc((100% - 0.5rem) / 4); transition: transform 320ms cubic-bezier(0.22, 1.18, 0.36, 1);"></div>
+  <!-- iOS Liquid Glass Floating Mobile Bottom Navigation with Center Ask Coach -->
+  <nav id="mobile-nav" class="md:hidden fixed inset-x-3 z-40 liquid-glass rounded-full p-1 grid grid-cols-5 items-center font-sans text-[10px] tracking-tight touch-none select-none" style="bottom: max(0.65rem, calc(env(safe-area-inset-bottom) - 0.9rem));">
+    <div id="mnav-pill" class="absolute top-1 bottom-1 left-1 rounded-full liquid-pill-active pointer-events-none" style="width: calc((100% - 0.5rem) / 5); transition: transform 320ms cubic-bezier(0.22, 1.18, 0.36, 1);"></div>
     <button type="button" data-mnav="overview" class="relative z-10 py-1.5 rounded-full flex flex-col items-center justify-center gap-0.5 ed-accent font-semibold transition-colors">
       <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
       <span>Overview</span>
@@ -5034,6 +5808,11 @@
       <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></svg>
       <span>Run Log</span>
     </button>
+    <div class="relative z-20 flex items-center justify-center">
+      <button type="button" id="mnav-coach-btn" aria-label="Ask Coach" title="Ask Coach" class="-mt-4 w-12 h-12 rounded-full flex items-center justify-center active:scale-95">
+        <svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/><path d="M20 3v4"/><path d="M22 5h-4"/></svg>
+      </button>
+    </div>
     <button type="button" data-mnav="perf" class="relative z-10 py-1.5 rounded-full flex flex-col items-center justify-center gap-0.5 ed-muted transition-colors">
       <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
       <span>Performance</span>
