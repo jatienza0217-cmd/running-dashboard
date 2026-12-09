@@ -547,8 +547,14 @@
           <div class="ov-raised-tile p-3.5 flex items-center gap-3.5">
             <div class="relative w-12 h-12 shrink-0">
               <svg viewBox="0 0 44 44" class="w-12 h-12 -rotate-90">
+                <defs>
+                  <linearGradient id="ring-recovery-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop id="ring-recovery-stop1" offset="0%" style="stop-color: var(--neutral); transition: stop-color 240ms ease;" />
+                    <stop id="ring-recovery-stop2" offset="100%" style="stop-color: var(--pos); transition: stop-color 240ms ease;" />
+                  </linearGradient>
+                </defs>
                 <circle cx="22" cy="22" r="18" fill="none" stroke="var(--border)" stroke-width="4"></circle>
-                <circle id="ring-recovery-arc" cx="22" cy="22" r="18" fill="none" stroke="var(--pos)" stroke-width="4" stroke-linecap="round" stroke-dasharray="113.1" stroke-dashoffset="22.6" style="transition: stroke-dashoffset 280ms ease, stroke 240ms ease;"></circle>
+                <circle id="ring-recovery-arc" cx="22" cy="22" r="18" fill="none" stroke="url(#ring-recovery-grad)" stroke-width="4" stroke-linecap="round" stroke-dasharray="113.1" stroke-dashoffset="22.6" style="transition: stroke-dashoffset 280ms ease;"></circle>
               </svg>
               <span id="ring-recovery-val" class="absolute inset-0 flex items-center justify-center font-mono-num text-xs font-semibold tabular-nums">80</span>
             </div>
@@ -560,8 +566,14 @@
           <div class="ov-raised-tile p-3.5 flex items-center gap-3.5">
             <div class="relative w-12 h-12 shrink-0">
               <svg viewBox="0 0 44 44" class="w-12 h-12 -rotate-90">
+                <defs>
+                  <linearGradient id="ring-load-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop id="ring-load-stop1" offset="0%" style="stop-color: var(--accent); transition: stop-color 240ms ease;" />
+                    <stop id="ring-load-stop2" offset="100%" style="stop-color: var(--indigo); transition: stop-color 240ms ease;" />
+                  </linearGradient>
+                </defs>
                 <circle cx="22" cy="22" r="18" fill="none" stroke="var(--border)" stroke-width="4"></circle>
-                <circle id="ring-load-arc" cx="22" cy="22" r="18" fill="none" stroke="var(--accent)" stroke-width="4" stroke-linecap="round" stroke-dasharray="113.1" stroke-dashoffset="33.9" style="transition: stroke-dashoffset 280ms ease, stroke 240ms ease;"></circle>
+                <circle id="ring-load-arc" cx="22" cy="22" r="18" fill="none" stroke="url(#ring-load-grad)" stroke-width="4" stroke-linecap="round" stroke-dasharray="113.1" stroke-dashoffset="33.9" style="transition: stroke-dashoffset 280ms ease;"></circle>
               </svg>
               <span id="ring-load-val" class="absolute inset-0 flex items-center justify-center font-mono-num text-xs font-semibold tabular-nums">70</span>
             </div>
@@ -1757,9 +1769,15 @@
       const recArc = document.getElementById('ring-recovery-arc');
       const recVal = document.getElementById('ring-recovery-val');
       const recRead = document.getElementById('ring-recovery-read');
+      const recStop1 = document.getElementById('ring-recovery-stop1');
+      const recStop2 = document.getElementById('ring-recovery-stop2');
       if (recArc && recVal && recRead) {
         recArc.style.strokeDashoffset = (circ * (1 - recScore / 100)).toFixed(1);
-        recArc.style.stroke = recScore >= 75 ? 'var(--pos)' : (recScore >= 55 ? 'var(--load)' : 'var(--warn)');
+        const [r1, r2] = recScore >= 75
+          ? ['var(--pos)', 'var(--accent)']
+          : (recScore >= 55 ? ['var(--neutral)', 'var(--pos)'] : ['var(--load)', 'var(--warn)']);
+        if (recStop1) recStop1.style.stopColor = r1;
+        if (recStop2) recStop2.style.stopColor = r2;
         recVal.textContent = String(recScore);
         recRead.textContent = recScore >= 80 ? 'HRV rebounding — primed for work' : (recScore >= 60 ? 'Autonomic balance steady' : 'Suppressed recovery — keep effort easy');
       }
@@ -1768,9 +1786,15 @@
       const loadArc = document.getElementById('ring-load-arc');
       const loadVal = document.getElementById('ring-load-val');
       const loadRead = document.getElementById('ring-load-read');
+      const loadStop1 = document.getElementById('ring-load-stop1');
+      const loadStop2 = document.getElementById('ring-load-stop2');
       if (loadArc && loadVal && loadRead) {
         loadArc.style.strokeDashoffset = (circ * (1 - loadScore / 100)).toFixed(1);
-        loadArc.style.stroke = tsb >= 5 ? 'var(--indigo)' : (tsb >= -5 ? 'var(--load)' : (tsb >= -15 ? 'var(--pos)' : 'var(--warn)'));
+        const [l1, l2] = tsb >= 5
+          ? ['var(--indigo)', 'var(--accent)']
+          : (tsb >= -5 ? ['var(--accent)', 'var(--indigo)'] : (tsb >= -15 ? ['var(--pos)', 'var(--accent)'] : ['var(--load)', 'var(--warn)']));
+        if (loadStop1) loadStop1.style.stopColor = l1;
+        if (loadStop2) loadStop2.style.stopColor = l2;
         loadVal.textContent = String(loadScore);
         loadRead.textContent = tsb >= 5 ? 'Fresh form — race-ready' : (tsb >= -5 ? 'Balanced load — ready for quality' : (tsb >= -15 ? 'Productive training load' : 'High fatigue — absorb recent load'));
       }
