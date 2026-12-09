@@ -41,6 +41,7 @@
     :root {
       --font-sans: 'Manrope', system-ui, -apple-system, sans-serif;
       --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+      --band-clear: 2.25rem;
       --bg: #0E1026;
       --surface: #171B3A;
       --elevated: #222854;
@@ -57,7 +58,7 @@
     body {
       font-family: var(--font-sans);
       background-color: var(--bg);
-      background-image: radial-gradient(ellipse 85% 42% at 50% -8%, rgba(100, 108, 255, 0.24), rgba(168, 85, 247, 0.08) 45%, transparent 72%);
+      background-image: radial-gradient(ellipse 100% 56% at 50% -2%, rgba(100, 108, 255, 0.26), rgba(168, 85, 247, 0.10) 48%, transparent 78%), linear-gradient(180deg, color-mix(in srgb, var(--surface) 45%, var(--bg)) 0%, var(--bg) 140px);
       background-repeat: no-repeat;
       color: var(--ink);
       color-scheme: dark;
@@ -429,7 +430,7 @@
 <body class="h-full overflow-hidden transition-colors duration-200">
   <div id="top-scroll-zone" aria-label="Scroll to top" class="fixed top-0 inset-x-0 z-40 md:hidden touch-none" style="height: calc(env(safe-area-inset-top, 20px) + 28px);"></div>
   <div id="app-scroll">
-  <div id="app-shell" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-20 md:pb-10" style="padding-top: max(1.5rem, calc(env(safe-area-inset-top) + 2.15rem));">
+  <div id="app-shell" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-20 md:pb-10" style="padding-top: max(1.5rem, calc(env(safe-area-inset-top) + var(--band-clear)));">
     <div id="ptr-indicator" class="overflow-hidden transition-all duration-200 flex items-center justify-center gap-2 font-mono-num text-[11px] uppercase tracking-wider ed-muted" style="height:0px;opacity:0;">
       <svg id="ptr-icon" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="transition-transform duration-150"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
       <span id="ptr-text">Pull to sync</span>
@@ -1025,18 +1026,16 @@
 
   <!-- DEDICATED PERFORMANCE SUB-PAGE -->
   <div id="perf-subpage" class="hidden fixed inset-0 z-[35] flex flex-col" style="background-color: var(--bg); transform: translate3d(100%, 0, 0); transition: transform 320ms cubic-bezier(0.32, 0.72, 0, 1);">
-    <div class="px-4 sm:px-6 pb-3 border-b ed-rule shrink-0 relative z-10" style="background-color: var(--bg); padding-top: max(1.25rem, calc(env(safe-area-inset-top) + 2.0rem));">
-      <div class="max-w-4xl mx-auto grid grid-cols-[1fr_auto_1fr] items-center gap-2">
-        <button type="button" id="btn-perf-back" class="justify-self-start inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border ed-rule ed-surface text-xs font-semibold ed-ink ed-hover-ink transition active:scale-95">
-          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
-          <span>Performance</span>
-        </button>
-        <div id="perf-subpage-title" class="text-center text-sm sm:text-base font-bold ed-ink truncate">Personal Bests</div>
-        <span></span>
-      </div>
-    </div>
-    <div id="perf-subpage-scroll" class="flex-1 min-h-0 overflow-y-auto px-4 sm:px-6 py-4" style="-webkit-overflow-scrolling: touch; padding-bottom: max(5rem, calc(env(safe-area-inset-bottom) + 3.75rem));">
+    <div id="perf-subpage-scroll" class="flex-1 min-h-0 overflow-y-auto px-4 sm:px-6" style="-webkit-overflow-scrolling: touch; padding-top: max(1.25rem, calc(env(safe-area-inset-top) + var(--band-clear))); padding-bottom: max(5rem, calc(env(safe-area-inset-bottom) + 3.75rem));">
       <div class="max-w-4xl mx-auto">
+        <div class="pb-3 mb-4 border-b ed-rule grid grid-cols-[1fr_auto_1fr] items-center gap-2">
+          <button type="button" id="btn-perf-back" class="justify-self-start inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border ed-rule ed-surface text-xs font-semibold ed-ink ed-hover-ink transition active:scale-95">
+            <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+            <span>Performance</span>
+          </button>
+          <div id="perf-subpage-title" class="text-center text-sm sm:text-base font-bold ed-ink truncate">Personal Bests</div>
+          <span></span>
+        </div>
         <div id="perf-panel-pbs" class="hidden">      <div class="py-2">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
           <div>
@@ -1068,18 +1067,16 @@
 
   <!-- DEDICATED ATHLETE SUB-PAGE -->
   <div id="ath-subpage" class="hidden fixed inset-0 z-[35] flex flex-col" style="background-color: var(--bg); transform: translate3d(100%, 0, 0); transition: transform 320ms cubic-bezier(0.32, 0.72, 0, 1);">
-    <div class="px-4 sm:px-6 pb-3 border-b ed-rule shrink-0 relative z-10" style="background-color: var(--bg); padding-top: max(1.25rem, calc(env(safe-area-inset-top) + 2.0rem));">
-      <div class="max-w-5xl mx-auto grid grid-cols-[1fr_auto_1fr] items-center gap-2">
-        <button type="button" id="btn-ath-back" class="justify-self-start inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border ed-rule ed-surface text-xs font-semibold ed-ink ed-hover-ink transition active:scale-95">
-          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
-          <span>Athlete</span>
-        </button>
-        <div id="ath-subpage-title" class="text-center text-sm sm:text-base font-bold ed-ink truncate">Race Planner</div>
-        <span></span>
-      </div>
-    </div>
-    <div id="ath-subpage-scroll" class="flex-1 min-h-0 overflow-y-auto px-4 sm:px-6 py-4" style="-webkit-overflow-scrolling: touch; padding-bottom: max(5rem, calc(env(safe-area-inset-bottom) + 3.75rem));">
+    <div id="ath-subpage-scroll" class="flex-1 min-h-0 overflow-y-auto px-4 sm:px-6" style="-webkit-overflow-scrolling: touch; padding-top: max(1.25rem, calc(env(safe-area-inset-top) + var(--band-clear))); padding-bottom: max(5rem, calc(env(safe-area-inset-bottom) + 3.75rem));">
       <div class="max-w-5xl mx-auto space-y-6">
+        <div class="pb-3 border-b ed-rule grid grid-cols-[1fr_auto_1fr] items-center gap-2">
+          <button type="button" id="btn-ath-back" class="justify-self-start inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border ed-rule ed-surface text-xs font-semibold ed-ink ed-hover-ink transition active:scale-95">
+            <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+            <span>Athlete</span>
+          </button>
+          <div id="ath-subpage-title" class="text-center text-sm sm:text-base font-bold ed-ink truncate">Race Planner</div>
+          <span></span>
+        </div>
         <div id="ath-panel-planner" class="hidden">      <!-- Section 02: Interactive Race Planner -->
       <div class="pt-2 space-y-5">
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
@@ -1266,21 +1263,18 @@
 
   <!-- DEDICATED RUN CATEGORY / ALL-RUNS SUB-PAGE -->
   <div id="runs-subpage" class="hidden fixed inset-0 z-[35] flex flex-col" style="background-color: var(--bg); transform: translate3d(100%, 0, 0); transition: transform 320ms cubic-bezier(0.32, 0.72, 0, 1);">
-    <div class="px-4 sm:px-6 pb-3 border-b ed-rule shrink-0 relative z-10" style="background-color: var(--bg); padding-top: max(1.25rem, calc(env(safe-area-inset-top) + 2.0rem));">
-      <div class="max-w-3xl mx-auto grid grid-cols-[1fr_auto_1fr] items-center gap-2">
-        <button type="button" id="btn-runs-back" class="justify-self-start inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border ed-rule ed-surface text-xs font-semibold ed-ink ed-hover-ink transition active:scale-95">
-          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
-          <span>Run Log</span>
-        </button>
-        <div class="text-center min-w-0">
-          <div id="subpage-title" class="text-sm sm:text-base font-bold ed-ink truncate">All Runs</div>
-        </div>
-        <span id="subpage-count" class="justify-self-end font-mono-num text-[11px] ed-accent whitespace-nowrap">—</span>
-      </div>
-    </div>
-
-    <div id="runs-subpage-scroll" class="flex-1 min-h-0 overflow-y-auto px-4 sm:px-6 py-4" style="-webkit-overflow-scrolling: touch; padding-bottom: max(5rem, calc(env(safe-area-inset-bottom) + 3.75rem));">
+    <div id="runs-subpage-scroll" class="flex-1 min-h-0 overflow-y-auto px-4 sm:px-6" style="-webkit-overflow-scrolling: touch; padding-top: max(1.25rem, calc(env(safe-area-inset-top) + var(--band-clear))); padding-bottom: max(5rem, calc(env(safe-area-inset-bottom) + 3.75rem));">
       <div class="max-w-3xl mx-auto space-y-4">
+        <div class="pb-3 border-b ed-rule grid grid-cols-[1fr_auto_1fr] items-center gap-2">
+          <button type="button" id="btn-runs-back" class="justify-self-start inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border ed-rule ed-surface text-xs font-semibold ed-ink ed-hover-ink transition active:scale-95">
+            <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+            <span>Run Log</span>
+          </button>
+          <div class="text-center min-w-0">
+            <div id="subpage-title" class="text-sm sm:text-base font-bold ed-ink truncate">All Runs</div>
+          </div>
+          <span id="subpage-count" class="justify-self-end font-mono-num text-[11px] ed-accent whitespace-nowrap">—</span>
+        </div>
         <div id="subpage-summary" class="run-glass-card rounded-2xl px-4 py-3 grid grid-cols-3 divide-x ed-rule text-center"></div>
 
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
@@ -4520,6 +4514,9 @@
             });
           }, 290);
         }
+        if (view === prevView && !opts.instant && typeof window.__closeOpenSubpage === 'function') {
+          window.__closeOpenSubpage();
+        }
         if (!opts.skipSave && window.__saveNavState) window.__saveNavState();
       }
 
@@ -4938,14 +4935,27 @@
       if (btnRunsBack) {
         btnRunsBack.addEventListener('click', closeRunsSubpage);
       }
+      function shouldIgnoreEdgeSwipe(target, stopEl) {
+        if (!target || !target.closest) return false;
+        if (target.closest('canvas, .leaflet-container, input, textarea, select, [data-no-swipe]')) return true;
+        let el = target;
+        while (el && el !== stopEl) {
+          if (el.scrollWidth > el.clientWidth + 2) {
+            const ox = getComputedStyle(el).overflowX;
+            if (ox === 'auto' || ox === 'scroll') return true;
+          }
+          el = el.parentElement;
+        }
+        return false;
+      }
       function attachSwipeBack(subEl, closeFn) {
         if (!subEl) return;
         let active = false, locked = false, x0 = 0, y0 = 0, prevX = 0, prevT = 0, vx = 0, curDx = 0;
         subEl.addEventListener('touchstart', e => {
           if (subEl.classList.contains('hidden') || e.touches.length !== 1) return;
-          if (e.target && e.target.closest && e.target.closest('canvas, input, textarea, select')) return;
-          e.stopPropagation();
           const t = e.touches[0];
+          if (t.clientX > 36 || shouldIgnoreEdgeSwipe(e.target, subEl)) return;
+          e.stopPropagation();
           x0 = prevX = t.clientX; y0 = t.clientY; prevT = performance.now();
           vx = 0; curDx = 0; locked = false; active = true;
         }, { passive: true });
@@ -4956,21 +4966,20 @@
           const dy = t.clientY - y0;
           if (!locked) {
             if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)) { active = false; return; }
-            if (dx > 10 && (x0 <= 44 || Math.abs(dx) > Math.abs(dy) * 1.25)) {
+            if (dx > 10 && Math.abs(dx) > Math.abs(dy) * 1.25) {
               locked = true;
               subEl.style.transition = 'none';
               subEl.style.boxShadow = '-16px 0 40px rgba(0, 0, 0, 0.35)';
             } else { return; }
           }
           e.stopPropagation();
-          if (e.cancelable) e.preventDefault();
           const nowT = performance.now();
           const dt = Math.max(4, nowT - prevT);
           vx = (t.clientX - prevX) / dt;
           prevX = t.clientX; prevT = nowT;
           curDx = Math.max(0, dx);
           subEl.style.transform = `translate3d(${curDx}px, 0, 0)`;
-        }, { passive: false });
+        }, { passive: true });
         const finish = () => {
           if (!active) return;
           active = false;
@@ -5074,14 +5083,21 @@
       attachSwipeBack(athSubEl, closeAthSubpage);
 
       // Interactive iOS-style swipe-right gesture on #runs-subpage to drag & close
+      window.__closeOpenSubpage = () => {
+        if (perfSubEl && !perfSubEl.classList.contains('hidden')) closePerfSubpage();
+        if (athSubEl && !athSubEl.classList.contains('hidden')) closeAthSubpage();
+        const rSub = document.getElementById('runs-subpage');
+        if (rSub && !rSub.classList.contains('hidden')) closeRunsSubpage();
+      };
       (() => {
         const subEl = document.getElementById('runs-subpage');
         if (!subEl) return;
         let active = false, locked = false, x0 = 0, y0 = 0, prevX = 0, prevT = 0, vx = 0, curDx = 0;
         subEl.addEventListener('touchstart', e => {
           if (subEl.classList.contains('hidden') || e.touches.length !== 1) return;
-          e.stopPropagation();
           const t = e.touches[0];
+          if (t.clientX > 36 || shouldIgnoreEdgeSwipe(e.target, subEl)) return;
+          e.stopPropagation();
           x0 = prevX = t.clientX; y0 = t.clientY; prevT = performance.now();
           vx = 0; curDx = 0; locked = false;
           active = true;
@@ -5093,7 +5109,7 @@
           const dy = t.clientY - y0;
           if (!locked) {
             if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)) { active = false; return; }
-            if (dx > 10 && (x0 <= 44 || Math.abs(dx) > Math.abs(dy) * 1.25)) {
+            if (dx > 10 && Math.abs(dx) > Math.abs(dy) * 1.25) {
               locked = true;
               subEl.style.transition = 'none';
               subEl.style.boxShadow = '-16px 0 40px rgba(0, 0, 0, 0.35)';
@@ -5102,14 +5118,13 @@
             }
           }
           e.stopPropagation();
-          if (e.cancelable) e.preventDefault();
           const nowT = performance.now();
           const dt = Math.max(4, nowT - prevT);
           vx = (t.clientX - prevX) / dt;
           prevX = t.clientX; prevT = nowT;
           curDx = Math.max(0, dx);
           subEl.style.transform = `translate3d(${curDx}px, 0, 0)`;
-        }, { passive: false });
+        }, { passive: true });
         const finishDrag = () => {
           if (!active) return;
           active = false;
