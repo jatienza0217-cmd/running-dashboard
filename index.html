@@ -26,7 +26,25 @@
     })();
   </script>
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta id="status-bar-style-meta" name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <script>
+    (function () {
+      var raw = new URLSearchParams(location.search).get('fix') || '';
+      var fixes = raw.split(',').map(function (s) { return s.trim(); }).filter(function (s) { return /^[123]$/.test(s); });
+      if (!fixes.length) return;
+      if (fixes.indexOf('2') !== -1) {
+        var m = document.getElementById('status-bar-style-meta');
+        if (m) m.setAttribute('content', 'default');
+      }
+      var cls = fixes.map(function (n) { return 'fix' + n; });
+      window.__activeFixes = cls;
+      var applyFixes = function () {
+        if (document.body) cls.forEach(function (c) { document.body.classList.add(c); });
+      };
+      if (document.body) applyFixes();
+      else document.addEventListener('DOMContentLoaded', applyFixes);
+    })();
+  </script>
   <meta name="theme-color" id="theme-color-meta" content="#0E1026">
   <meta name="apple-mobile-web-app-title" content="STRIDE">
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
@@ -61,7 +79,21 @@
       background-repeat: no-repeat;
       color: var(--ink);
       color-scheme: dark;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
     }
+    body.fix1 #top-scroll-zone { display: none !important; }
+    body.fix2 #app-shell { padding-top: 0.75rem !important; }
+    body.fix2 #perf-subpage > div:first-child,
+    body.fix2 #ath-subpage > div:first-child,
+    body.fix2 #runs-subpage > div:first-child { padding-top: 0.75rem !important; }
+    body.fix3 #fix3-status-fill { display: block !important; }
+    body.fix3 #perf-subpage,
+    body.fix3 #ath-subpage,
+    body.fix3 #runs-subpage { top: env(safe-area-inset-top, 0px) !important; will-change: auto !important; }
+    body.fix3 #perf-subpage > div:first-child,
+    body.fix3 #ath-subpage > div:first-child,
+    body.fix3 #runs-subpage > div:first-child { padding-top: 0.65rem !important; }
     body.light-mode {
       color-scheme: light;
       --bg: #F6F7FF;
@@ -425,6 +457,7 @@
   </style>
 </head>
 <body class="h-full overflow-hidden transition-colors duration-200">
+  <div id="fix3-status-fill" class="hidden fixed top-0 inset-x-0 z-[34] pointer-events-none" style="height: env(safe-area-inset-top, 0px); background-color: var(--bg);"></div>
   <div id="top-scroll-zone" aria-label="Scroll to top" class="fixed top-0 inset-x-0 z-40 md:hidden touch-none" style="height: calc(env(safe-area-inset-top, 20px) + 28px);"></div>
   <div id="app-scroll">
   <div id="app-shell" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-20 md:pb-10" style="padding-top: max(1.25rem, calc(env(safe-area-inset-top) + 0.95rem));">
@@ -5953,6 +5986,12 @@
       (getAppScrollEl() || window).addEventListener('scroll', updateScrollBot, { passive: true });
       ['runs-subpage-scroll', 'perf-subpage-scroll', 'ath-subpage-scroll'].forEach(id => {
         document.getElementById(id)?.addEventListener('scroll', updateScrollBot, { passive: true });
+      });
+      ['perf-subpage-title', 'ath-subpage-title', 'subpage-title'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('click', () => {
+          if (document.body.classList.contains('fix1')) scrollCurrentToY(0, true);
+        });
       });
       const topZone = document.getElementById('top-scroll-zone');
       if (topZone) {
