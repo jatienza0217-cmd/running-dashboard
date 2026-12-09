@@ -434,6 +434,96 @@
       padding-top: max(1rem, calc(env(safe-area-inset-top) + 0.4rem));
     }
 
+    /* Ambient page depth & dimensional surface sheen */
+    body:not(.light-mode) #app-scroll {
+      background-image:
+        radial-gradient(ellipse 85% 42% at 15% -5%, color-mix(in srgb, var(--accent) 11%, transparent), transparent 65%),
+        radial-gradient(ellipse 70% 38% at 88% 18%, color-mix(in srgb, var(--indigo) 9%, transparent), transparent 62%);
+    }
+    body.light-mode #app-scroll {
+      background-image:
+        radial-gradient(ellipse 85% 42% at 15% -5%, color-mix(in srgb, var(--accent) 8%, transparent), transparent 65%),
+        radial-gradient(ellipse 70% 38% at 88% 18%, color-mix(in srgb, var(--indigo) 6%, transparent), transparent 62%);
+    }
+    .ed-surface.border.ed-rule {
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+    body.light-mode .ed-surface.border.ed-rule {
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    }
+
+    /* Run Detail Modal premium glass & animations */
+    @keyframes rmPopIn {
+      0% { opacity: 0; transform: translateY(18px) scale(0.975); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .rm-animate-in {
+      animation: rmPopIn 280ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    #run-modal-card {
+      background:
+        radial-gradient(ellipse 90% 32% at 50% 0%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 72%),
+        linear-gradient(165deg, rgba(255, 255, 255, 0.055) 0%, rgba(255, 255, 255, 0.01) 42%, rgba(255, 255, 255, 0.025) 100%),
+        var(--surface) !important;
+      border: 1px solid rgba(255, 255, 255, 0.14) !important;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.58), 0 0 0 1px rgba(255, 255, 255, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.18) !important;
+    }
+    body.light-mode #run-modal-card {
+      background:
+        radial-gradient(ellipse 90% 32% at 50% 0%, color-mix(in srgb, var(--accent) 11%, transparent), transparent 72%),
+        #FFFFFF !important;
+      border: 1px solid rgba(15, 23, 42, 0.09) !important;
+      box-shadow: 0 24px 60px rgba(14, 16, 38, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
+    }
+    .rm-stat-tile {
+      border-radius: 12px;
+      padding: 0.65rem 0.75rem;
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.055) 0%, rgba(255, 255, 255, 0.015) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09);
+      transition: transform 160ms ease, border-color 160ms ease;
+    }
+    .rm-stat-tile.is-hero {
+      background: linear-gradient(155deg, color-mix(in srgb, var(--accent) 14%, transparent) 0%, color-mix(in srgb, var(--indigo) 6%, transparent) 100%);
+      border-color: color-mix(in srgb, var(--accent) 32%, transparent);
+    }
+    body.light-mode .rm-stat-tile {
+      background: linear-gradient(160deg, rgba(248, 250, 252, 0.95) 0%, rgba(241, 245, 249, 0.65) 100%);
+      border-color: rgba(15, 23, 42, 0.08);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    }
+    body.light-mode .rm-stat-tile.is-hero {
+      background: linear-gradient(155deg, color-mix(in srgb, var(--accent) 12%, #ffffff) 0%, color-mix(in srgb, var(--indigo) 6%, #ffffff) 100%);
+      border-color: color-mix(in srgb, var(--accent) 34%, transparent);
+    }
+    .rm-section-card {
+      border-radius: 14px;
+      padding: 0.85rem;
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+    body.light-mode .rm-section-card {
+      background: rgba(248, 250, 252, 0.72);
+      border-color: rgba(15, 23, 42, 0.07);
+    }
+    body:not(.light-mode) #rm-map .leaflet-tile-pane {
+      filter: grayscale(100%) invert(92%) contrast(1.08) brightness(0.92);
+    }
+    body:not(.light-mode) #rm-map .leaflet-bar {
+      border: 1px solid rgba(255, 255, 255, 0.16) !important;
+      border-radius: 10px !important;
+      overflow: hidden;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35) !important;
+    }
+    body:not(.light-mode) #rm-map .leaflet-bar a {
+      background: rgba(15, 23, 42, 0.82) !important;
+      color: #e2e8f0 !important;
+      border-bottom-color: rgba(255, 255, 255, 0.12) !important;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+    #rm-map { background: var(--surface); }
     #stride-splash {
       position: fixed;
       inset: 0;
@@ -1387,7 +1477,12 @@
             </div>
             <select id="runs-period-select" aria-label="Filter by month or year" class="compact-select hidden h-[26px] px-2 py-0.5 text-[11px] leading-none font-mono-num rounded-lg border ed-rule bg-transparent ed-accent focus:outline-none"></select>
           </div>
-          <input id="run-search" type="text" placeholder="Filter by location or session..." class="px-3 py-1.5 text-xs rounded-lg border ed-rule bg-transparent focus:outline-none focus:border-[#79BCE0] w-full sm:w-64 ed-ink placeholder:opacity-60">
+          <div class="relative w-full sm:w-64">
+            <input id="run-search" type="text" placeholder="Filter by location or session..." class="pl-3 pr-8 py-1.5 text-xs rounded-lg border ed-rule bg-transparent focus:outline-none focus:border-[#79BCE0] w-full ed-ink placeholder:opacity-60">
+            <button type="button" id="btn-clear-search" aria-label="Clear search" class="hidden absolute right-2 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full flex items-center justify-center theme-muted hover:text-white transition" style="background: rgba(255,255,255,0.08);">
+              <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+          </div>
         </div>
 
         <div id="runs-subpage-list" class="space-y-3"></div>
@@ -1396,15 +1491,21 @@
   </div>
 
   <!-- RUN DETAIL MODAL -->
-  <div id="run-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-xl w-full p-5 sm:p-6 shadow-xl border border-slate-200 theme-card max-h-[90vh] overflow-y-auto">
+  <div id="run-modal" class="hidden fixed inset-0 z-[70] bg-slate-950/65 backdrop-blur-md flex items-start sm:items-center justify-center px-3 sm:p-4" style="padding-top: max(1rem, calc(env(safe-area-inset-top) + var(--band-clear))); padding-bottom: max(1rem, calc(env(safe-area-inset-bottom) + 0.75rem));">
+    <div id="run-modal-card" class="bg-white rounded-3xl max-w-xl w-full p-5 sm:p-6 shadow-xl border border-slate-200 theme-card max-h-full overflow-y-auto overscroll-contain" style="touch-action: pan-y; will-change: transform;">
+      <div class="sm:hidden flex justify-center -mt-2 mb-3">
+        <span class="w-10 h-1 rounded-full bg-white/20"></span>
+      </div>
       <div class="flex items-start justify-between gap-3 mb-4">
         <div>
-          <h3 id="rm-title" class="text-lg font-bold leading-snug">Run</h3>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h3 id="rm-title" class="text-lg font-bold tracking-tight leading-snug">Run</h3>
+            <span id="rm-type-badge" class="hidden text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full" style="background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent); border: 1px solid color-mix(in srgb, var(--accent) 28%, transparent);"></span>
+          </div>
           <p id="rm-date" class="text-xs text-slate-500 theme-muted mt-0.5"></p>
         </div>
-        <button type="button" id="btn-close-run" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 shrink-0">
-          <i data-lucide="x" class="w-5 h-5"></i>
+        <button type="button" id="btn-close-run" class="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:text-white transition shrink-0" style="background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1);">
+          <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
 
@@ -1412,28 +1513,35 @@
 
       <div id="rm-stream-status" class="text-xs text-slate-500 theme-muted mb-3 hidden"></div>
 
-      <div id="rm-map-wrap" class="hidden mb-4">
-        <div class="text-xs font-semibold text-slate-500 theme-muted mb-1.5">GPS Route</div>
-        <div id="rm-map" class="w-full rounded-xl overflow-hidden border border-slate-200" style="height: 210px;"></div>
+      <div id="rm-map-wrap" class="hidden mb-4 rm-section-card">
+        <div class="flex items-center justify-between mb-2">
+          <div class="text-[11px] font-semibold uppercase tracking-wider theme-muted">GPS Route</div>
+          <div id="rm-pace-legend" class="hidden items-center gap-1.5 text-[10px] theme-muted">
+            <span>Slower</span>
+            <span class="inline-block w-14 h-1.5 rounded-full" style="background: linear-gradient(90deg, #3b82f6, #22d3ee, #10b981, #f59e0b, #f43f5e);"></span>
+            <span>Faster</span>
+          </div>
+        </div>
+        <div id="rm-map" class="w-full rounded-xl overflow-hidden border border-white/10" style="height: 240px;"></div>
       </div>
 
-      <div id="rm-stream-wrap" class="hidden mb-4">
-        <div class="text-xs font-semibold text-slate-500 theme-muted mb-1.5">Pace &amp; Heart Rate over Distance</div>
+      <div id="rm-stream-wrap" class="hidden mb-4 rm-section-card">
+        <div class="text-[11px] font-semibold uppercase tracking-wider theme-muted mb-2">Pace &amp; Heart Rate over Distance</div>
         <div class="relative h-48">
           <canvas id="chart-run-streams"></canvas>
         </div>
       </div>
 
-      <div class="mb-4">
-        <div class="text-xs font-semibold text-slate-500 theme-muted mb-2">Heart Rate Zones</div>
+      <div class="mb-4 rm-section-card">
+        <div class="text-[11px] font-semibold uppercase tracking-wider theme-muted mb-2">Heart Rate Zones</div>
         <div class="relative h-40">
           <canvas id="chart-run-zones"></canvas>
         </div>
       </div>
 
-      <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-200">
-        <span class="text-[11px] text-slate-500 theme-muted">GPS map &amp; second-by-second streams open on Intervals.icu</span>
-        <a id="rm-intervals-link" href="https://intervals.icu" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-blue-600 text-white hover:bg-blue-700 transition">
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t ed-rule">
+        <span class="text-[11px] text-slate-500 theme-muted">Full telemetry &amp; splits on Intervals.icu</span>
+        <a id="rm-intervals-link" href="https://intervals.icu" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold text-white transition active:scale-[0.98]" style="background: linear-gradient(135deg, var(--accent) 0%, var(--indigo) 100%); box-shadow: 0 6px 18px -4px color-mix(in srgb, var(--accent) 42%, transparent);">
           <span>Open in Intervals.icu</span>
           <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
         </a>
@@ -1994,11 +2102,61 @@
         }
         if (projEl) projEl.textContent = `Done ${doneKm.toFixed(2)} km · Planned remaining ${remPlanKm.toFixed(1)} km (dashed) · Projected week ${projKm.toFixed(1)} km`;
         mOpts.scales.y.suggestedMax = Math.max(15, Math.ceil(Math.max(...mData, 10) + 2));
+        const sheetPlanFallback = {
+          '2026-12-07': [
+            'Rest',
+            '8k Easy',
+            '2.5k WU + 6x800m @ 4:55-5:05/km (90s rest) + 0.7k CD',
+            '8k Easy',
+            '7.2k Easy',
+            '4.8k Easy',
+            '2.5k WU; 10k @ 5:41/km'
+          ],
+          '2026-12-14': [
+            'Rest',
+            '4.5k Easy',
+            '2.5k WU + 3x1km @ 5:20-5:30/km (2m walk) + CD',
+            '4k Easy',
+            'Rest',
+            '3.0k Shakeout + 3x 20s strides',
+            'Taipei Half Marathon (21.1 km)'
+          ]
+        };
+        const getPlannedSheetNote = (pl, i) => {
+          if (!pl) return '';
+          const live = pl.raw || pl.detail || pl.desc || pl.text || pl.workout || pl.sheetNote;
+          let rawText = (live && String(live).trim()) ? String(live).trim() : '';
+          const note = pl.note ? String(pl.note).trim() : '';
+          if (!rawText && note && !/^(easy|quality|long|long run|rest)$/i.test(note)) rawText = note;
+          if (!rawText) {
+            const wkKey = activePlan && activePlan.start;
+            rawText = (wkKey && sheetPlanFallback[wkKey] ? sheetPlanFallback[wkKey][i] : '') || note || (pl.type || 'Run');
+          }
+          // Plain easy/recovery runs with no extra workout cues (strides/wu/tempo/race) stay concise
+          if (/^(\d+(?:\.\d+)?\s*k(?:m)?\s*)?(easy|recovery|super slow)?$/i.test(rawText)) return 'Easy';
+          return rawText;
+        };
         mOpts.plugins.tooltip.callbacks = {
+          title: items => {
+            const idx = items && items[0] ? items[0].dataIndex : -1;
+            const lbl = idx >= 0 ? mLabels[idx] : null;
+            return Array.isArray(lbl) ? `${lbl[0]} · ${lbl[1]}` : (lbl || '');
+          },
           label: ctx => {
             const i = ctx.dataIndex;
-            if (mPlannedFlags[i]) return ` Planned: ${ctx.parsed.y.toFixed(1)} km (${planned[i].note})`;
+            if (mPlannedFlags[i]) {
+              const pl = planned[i] || {};
+              const sheetNote = getPlannedSheetNote(pl, i);
+              if (sheetNote && sheetNote.length <= 28) return ` Planned: ${ctx.parsed.y.toFixed(1)} km (${sheetNote})`;
+              return ` Planned: ${ctx.parsed.y.toFixed(1)} km (${pl.note || pl.type || 'Run'})`;
+            }
             return ` ${ctx.parsed.y} km (${dayRuns[i].note})`;
+          },
+          afterLabel: ctx => {
+            const i = ctx.dataIndex;
+            if (!mPlannedFlags[i]) return '';
+            const sheetNote = getPlannedSheetNote(planned[i], i);
+            return sheetNote && sheetNote.length > 28 ? ` Plan: ${sheetNote}` : '';
           }
         };
       } else {
@@ -2367,21 +2525,27 @@
       if (!r) return;
       document.getElementById('rm-title').textContent = r.name;
       document.getElementById('rm-date').textContent = `${fmtFullDate(r.date)}${r.time ? ' · ' + r.time : ''}`;
+      const badgeEl = document.getElementById('rm-type-badge');
+      if (badgeEl) {
+        const tLabel = r.type === 'TrailRun' ? 'Trail' : (r.type === 'VirtualRun' ? 'Treadmill' : 'Road');
+        badgeEl.textContent = tLabel;
+        badgeEl.classList.remove('hidden');
+      }
       const dur = r.durSec || Math.round((r.dist || 0) * (r.paceSec || 360));
       const stats = [
-        ['Distance', `${r.dist.toFixed(2)} km`],
-        ['Duration', fmtDur(dur)],
-        ['Avg Pace', r.pace],
-        ['Avg / Max HR', `${r.hr}${r.maxHr ? ' / ' + r.maxHr : ''} bpm`],
-        ['Elevation', r.elev != null ? `${r.elev} m` : '—'],
-        ['Cadence', r.cad ? `${r.cad} spm` : '—'],
-        ['Avg Power', r.watts ? `${r.watts} W` : '—'],
-        ['Load / RPE', `${r.load}${r.rpe ? ' · RPE ' + r.rpe : ''}`]
+        ['Distance', `${r.dist.toFixed(2)} km`, true],
+        ['Duration', fmtDur(dur), false],
+        ['Avg Pace', r.pace, true],
+        ['Avg / Max HR', `${r.hr}${r.maxHr ? ' / ' + r.maxHr : ''} bpm`, false],
+        ['Elevation', r.elev != null ? `${r.elev} m` : '—', false],
+        ['Cadence', r.cad ? `${r.cad} spm` : '—', false],
+        ['Avg Power', r.watts ? `${r.watts} W` : '—', false],
+        ['Load / RPE', `${r.load}${r.rpe ? ' · RPE ' + r.rpe : ''}`, false]
       ];
-      document.getElementById('rm-stats').innerHTML = stats.map(([k, v]) => `
-        <div class="p-2.5 border ed-rule ed-surface">
-          <div class="text-[11px] text-slate-500 theme-muted">${k}</div>
-          <div class="text-sm font-bold theme-text mt-0.5">${v}</div>
+      document.getElementById('rm-stats').innerHTML = stats.map(([k, v, hero]) => `
+        <div class="rm-stat-tile${hero ? ' is-hero' : ''}">
+          <div class="text-[10px] font-medium uppercase tracking-wider theme-muted">${k}</div>
+          <div class="${hero ? 'text-base' : 'text-sm'} font-bold theme-text mt-0.5">${v}</div>
         </div>
       `).join('');
 
@@ -2414,6 +2578,15 @@
         options: opts
       });
 
+      const rmCard = document.getElementById('run-modal-card');
+      if (rmCard) {
+        rmCard.style.transition = '';
+        rmCard.style.transform = '';
+        rmCard.scrollTop = 0;
+        rmCard.classList.remove('rm-animate-in');
+        void rmCard.offsetWidth;
+        rmCard.classList.add('rm-animate-in');
+      }
       document.getElementById('run-modal').classList.remove('hidden');
       if (window.lucide) lucide.createIcons();
       loadRunStreams(r.id);
@@ -2446,21 +2619,67 @@
         const st = data.streams;
         statusEl.classList.add('hidden');
 
-        // Render GPS Route with Leaflet
-        if (Array.isArray(st.latlng) && st.latlng.length > 1 && window.L) {
+        // Render GPS Route with Leaflet (Retina Google Maps tiles + exact raw vertices)
+        const pts = Array.isArray(st.latlng)
+          ? st.latlng.filter(pt => Array.isArray(pt) && Number.isFinite(pt[0]) && Number.isFinite(pt[1]) && (Math.abs(pt[0]) > 0.01 || Math.abs(pt[1]) > 0.01))
+          : [];
+        if (pts.length > 1 && window.L) {
           mapWrap.classList.remove('hidden');
           if (runMap) { runMap.remove(); runMap = null; }
           runMap = L.map('rm-map', { zoomControl: true, attributionControl: false });
-          L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}', {
-            maxZoom: 18
+          L.tileLayer('https://mt{s}.google.com/vt/lyrs=m&hl=en&x={x}&y={y}&z={z}&scale=2', {
+            subdomains: '0123',
+            maxZoom: 20
           }).addTo(runMap);
-          const poly = L.polyline(st.latlng, { color: '#2563eb', weight: 4, opacity: 0.9 }).addTo(runMap);
-          L.circleMarker(st.latlng[0], { radius: 5, color: '#16a34a', fillColor: '#16a34a', fillOpacity: 1 }).addTo(runMap);
-          L.circleMarker(st.latlng[st.latlng.length - 1], { radius: 5, color: '#dc2626', fillColor: '#dc2626', fillOpacity: 1 }).addTo(runMap);
-          setTimeout(() => {
+          const pAccent = getComputedStyle(document.body).getPropertyValue('--accent').trim() || '#22D3EE';
+          L.polyline(pts, { color: '#090d1a', weight: 5.5, opacity: 0.85, smoothFactor: 0, lineCap: 'round', lineJoin: 'round' }).addTo(runMap);
+          const poly = L.polyline(pts, { color: pAccent, weight: 3.2, opacity: 0.98, smoothFactor: 0, lineCap: 'round', lineJoin: 'round' }).addTo(runMap);
+          const paceArr = Array.isArray(st.pace) ? st.pace : [];
+          const validPaces = paceArr.filter(v => Number.isFinite(v) && v > 1.5 && v < 15).slice().sort((a, b) => a - b);
+          const paceLegend = document.getElementById('rm-pace-legend');
+          if (validPaces.length >= 10 && paceArr.length >= 10) {
+            poly.setStyle({ opacity: 0 });
+            const pFast = validPaces[Math.floor(validPaces.length * 0.08)];
+            const pSlow = validPaces[Math.floor(validPaces.length * 0.92)];
+            const span = Math.max(0.25, pSlow - pFast);
+            const stops = [[59,130,246],[34,211,238],[16,185,129],[245,158,11],[244,63,94]];
+            const paceColor = p => {
+              if (!Number.isFinite(p)) return pAccent;
+              const t = Math.max(0, Math.min(1, (pSlow - p) / span));
+              const scaled = t * (stops.length - 1);
+              const idx = Math.min(stops.length - 2, Math.floor(scaled));
+              const f = scaled - idx;
+              const c0 = stops[idx], c1 = stops[idx + 1];
+              return `rgb(${Math.round(c0[0]+(c1[0]-c0[0])*f)},${Math.round(c0[1]+(c1[1]-c0[1])*f)},${Math.round(c0[2]+(c1[2]-c0[2])*f)})`;
+            };
+            const chunks = Math.min(110, pts.length - 1);
+            const cStep = Math.max(1, Math.floor((pts.length - 1) / chunks));
+            for (let i = 0; i < pts.length - 1; i += cStep) {
+              const end = Math.min(pts.length - 1, i + cStep);
+              const pIdx = Math.min(paceArr.length - 1, Math.floor(((i + end) * 0.5 / pts.length) * paceArr.length));
+              L.polyline(pts.slice(i, end + 1), {
+                color: paceColor(paceArr[pIdx]),
+                weight: 3.3,
+                opacity: 0.98,
+                smoothFactor: 0,
+                lineCap: 'round',
+                lineJoin: 'round'
+              }).addTo(runMap);
+            }
+            if (paceLegend) { paceLegend.classList.remove('hidden'); paceLegend.classList.add('flex'); }
+          } else if (paceLegend) {
+            paceLegend.classList.add('hidden');
+            paceLegend.classList.remove('flex');
+          }
+          L.circleMarker(pts[0], { radius: 5, color: '#ffffff', weight: 2, fillColor: '#10b981', fillOpacity: 1 }).addTo(runMap);
+          L.circleMarker(pts[pts.length - 1], { radius: 5, color: '#ffffff', weight: 2, fillColor: '#f43f5e', fillOpacity: 1 }).addTo(runMap);
+          const fitRoute = () => {
+            if (!runMap) return;
             runMap.invalidateSize();
-            runMap.fitBounds(poly.getBounds(), { padding: [16, 16] });
-          }, 80);
+            runMap.fitBounds(poly.getBounds(), { padding: [22, 22], maxZoom: 18 });
+          };
+          requestAnimationFrame(fitRoute);
+          setTimeout(fitRoute, 180);
         }
 
         // Render Pace & HR Chart
@@ -5043,10 +5262,25 @@
       });
 
       const runSearchEl = document.getElementById('run-search');
+      const btnClearSearch = document.getElementById('btn-clear-search');
+      const syncClearBtn = () => {
+        if (btnClearSearch && runSearchEl) btnClearSearch.classList.toggle('hidden', !runSearchEl.value);
+      };
       if (runSearchEl) {
         runSearchEl.addEventListener('input', e => {
           STATE.search = e.target.value;
+          syncClearBtn();
           renderRunsSubpage();
+        });
+        syncClearBtn();
+      }
+      if (btnClearSearch && runSearchEl) {
+        btnClearSearch.addEventListener('click', () => {
+          runSearchEl.value = '';
+          STATE.search = '';
+          syncClearBtn();
+          renderRunsSubpage();
+          runSearchEl.focus();
         });
       }
       const btnViewAll = document.getElementById('btn-runs-viewall');
@@ -5289,12 +5523,96 @@
           if (btn) openRunDetail(parseInt(btn.dataset.runIdx, 10));
         });
       });
-      document.getElementById('btn-close-run').addEventListener('click', () => {
-        document.getElementById('run-modal').classList.add('hidden');
-      });
+      const closeRunModal = () => {
+        const rm = document.getElementById('run-modal');
+        const card = document.getElementById('run-modal-card');
+        if (card) {
+          card.classList.remove('rm-animate-in');
+          card.style.transition = '';
+          card.style.transform = '';
+          card.style.opacity = '';
+        }
+        if (rm) {
+          rm.style.transition = '';
+          rm.style.opacity = '';
+          rm.classList.add('hidden');
+        }
+      };
+      document.getElementById('btn-close-run').addEventListener('click', closeRunModal);
       document.getElementById('run-modal').addEventListener('click', e => {
-        if (e.target.id === 'run-modal') e.target.classList.add('hidden');
+        if (e.target.id === 'run-modal') closeRunModal();
       });
+      (() => {
+        const rm = document.getElementById('run-modal');
+        const card = document.getElementById('run-modal-card');
+        if (!card || !rm) return;
+        card.addEventListener('animationend', () => card.classList.remove('rm-animate-in'));
+        let sx = 0, sy = 0, lx = 0, ly = 0, lt = 0, vx = 0, vy = 0, mode = '', active = false;
+        let rafId = 0, pendingDx = 0, pendingDy = 0;
+        const flush = () => {
+          rafId = 0;
+          if (mode === 'down') {
+            card.style.transform = `translate3d(0, ${pendingDy}px, 0)`;
+            rm.style.opacity = String(Math.max(0.2, 1 - pendingDy / 420));
+          } else if (mode === 'right') {
+            card.style.transform = `translate3d(${pendingDx}px, 0, 0)`;
+            rm.style.opacity = String(Math.max(0.2, 1 - pendingDx / 360));
+          }
+        };
+        card.addEventListener('touchstart', e => {
+          if (e.touches.length !== 1) return;
+          if (e.target.closest('.leaflet-container, canvas, button, a, input, select, textarea')) return;
+          const t = e.touches[0];
+          sx = lx = t.clientX; sy = ly = t.clientY;
+          lt = performance.now(); vx = vy = 0; mode = ''; active = true;
+          pendingDx = pendingDy = 0;
+          card.classList.remove('rm-animate-in');
+          card.style.transition = 'none';
+          rm.style.transition = 'none';
+        }, { passive: true });
+        card.addEventListener('touchmove', e => {
+          if (!active) return;
+          const t = e.touches[0];
+          const dx = t.clientX - sx, dy = t.clientY - sy;
+          const now = performance.now(), dt = Math.max(1, now - lt);
+          vx = (t.clientX - lx) / dt; vy = (t.clientY - ly) / dt;
+          lx = t.clientX; ly = t.clientY; lt = now;
+          if (!mode) {
+            if (sx <= 38 && dx > 12 && Math.abs(dx) > Math.abs(dy) * 1.2) mode = 'right';
+            else if (card.scrollTop <= 2 && dy > 10 && Math.abs(dy) > Math.abs(dx) * 1.15) mode = 'down';
+            else if (Math.abs(dx) > 16 || Math.abs(dy) > 16) { active = false; return; }
+          }
+          if (mode === 'down') {
+            if (e.cancelable) e.preventDefault();
+            pendingDy = Math.max(0, dy);
+            if (!rafId) rafId = requestAnimationFrame(flush);
+          } else if (mode === 'right') {
+            if (e.cancelable) e.preventDefault();
+            pendingDx = Math.max(0, dx);
+            if (!rafId) rafId = requestAnimationFrame(flush);
+          }
+        }, { passive: false });
+        const endSwipe = () => {
+          if (!active && !mode) return;
+          active = false;
+          if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+          if (!mode) { card.style.transition = ''; rm.style.transition = ''; return; }
+          const dismiss = (mode === 'down' && (pendingDy > 80 || vy > 0.42)) || (mode === 'right' && (pendingDx > 85 || vx > 0.42));
+          card.style.transition = 'transform 240ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease';
+          rm.style.transition = 'opacity 220ms ease';
+          if (dismiss) {
+            card.style.transform = mode === 'down' ? 'translate3d(0, 100vh, 0)' : 'translate3d(100vw, 0, 0)';
+            rm.style.opacity = '0';
+            setTimeout(closeRunModal, 230);
+          } else {
+            card.style.transform = 'translate3d(0, 0, 0)';
+            rm.style.opacity = '1';
+          }
+          mode = ''; pendingDx = pendingDy = 0;
+        };
+        card.addEventListener('touchend', endSwipe, { passive: true });
+        card.addEventListener('touchcancel', endSwipe, { passive: true });
+      })();
 
       const modal = document.getElementById('import-modal');
       const toggleModal = show => modal.classList.toggle('hidden', !show);
