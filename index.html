@@ -2737,7 +2737,7 @@
         rmCard.classList.add('rm-animate-in');
       }
       document.getElementById('run-modal').classList.remove('hidden');
-      if (window.lucide) lucide.createIcons();
+      try { if (window.lucide) lucide.createIcons(); } catch (_) {}
       loadRunStreams(r.id);
     }
 
@@ -3616,7 +3616,7 @@
           throw new Error('Invalid sync payload');
         }
         try {
-          localStorage.setItem('stride_live_cache_v1', JSON.stringify({ ts: Date.now(), data }));
+          localStorage.setItem('stride_live_cache_v2', JSON.stringify({ ts: Date.now(), data }));
         } catch (_) {}
         window.__lastLiveSyncAt = Date.now();
         const sig = JSON.stringify({ w: data.wellness?.slice(-1), r: data.runs?.slice(0, 2), p: data.trainingPlans?.length, c: data.coachNotes?.length, m: data.meta?.todayIso });
@@ -3722,7 +3722,7 @@
           try { pref = localStorage.getItem('stride_theme_pref_v1'); } catch (_) {}
           if (!pref) {
             STATE.dark = e.matches;
-            applyTheme();
+            try { applyTheme(); } catch (_) {}
           }
         });
       }
@@ -3737,12 +3737,13 @@
         const DEFAULT_SYNC_URL = 'https://script.google.com/macros/s/AKfycbwiKFI1UfDM31dZbuJv5wmqJJuxGbBNrqDscqxh4c1__lxXaCxkNJdgPlKzhpOhEvjKFQ/exec';
         const savedUrl = localStorage.getItem('running_apps_script_url') || DEFAULT_SYNC_URL;
         document.getElementById('apps-script-url').value = savedUrl;
-        const cachedRaw = localStorage.getItem('stride_live_cache_v1');
+        try { localStorage.removeItem('stride_live_cache_v1'); } catch (_) {}
+        const cachedRaw = localStorage.getItem('stride_live_cache_v2');
         if (cachedRaw) {
           try {
             const cached = JSON.parse(cachedRaw);
             if (cached && cached.data) applyLivePayload(cached.data, { cachedAt: cached.ts });
-          } catch (_) { localStorage.removeItem('stride_live_cache_v1'); }
+          } catch (_) { localStorage.removeItem('stride_live_cache_v2'); }
         } else {
           document.getElementById('sync-subtitle').textContent = 'Syncing live data from Google Sheets...';
         }
@@ -5060,11 +5061,15 @@
       const TAB_ORDER = ['overview', 'runs', 'perf', 'athlete'];
       const tabTrack = document.getElementById('tab-track');
       STATE.activeView = 'overview';
+      const tabScrollMap = { overview: 0, runs: 0, perf: 0, athlete: 0 };
       let slideTimer = null;
 
       function setView(view, opts = {}) {
         if (!TAB_ORDER.includes(view)) return;
         const prevView = STATE.activeView;
+        if (prevView !== view && !opts.skipSaveScroll) {
+          tabScrollMap[prevView] = Math.max(0, Math.round(getAppScrollY() || 0));
+        }
         STATE.activeView = view;
         const idx = TAB_ORDER.indexOf(view);
         const views = {
@@ -5128,6 +5133,13 @@
               vEl.classList.toggle('tab-pane-inactive', k !== STATE.activeView);
             });
           }, 290);
+        }
+        if (prevView !== view && !opts.skipRestoreScroll) {
+          const targetY = Math.max(0, Math.round(tabScrollMap[view] || 0));
+          requestAnimationFrame(() => {
+            appScrollToY(targetY, false);
+            if (window.__updateScrollBot) window.__updateScrollBot();
+          });
         }
         if (view === prevView && !opts.instant && typeof window.__closeOpenSubpage === 'function') {
           window.__closeOpenSubpage();
@@ -5423,7 +5435,6 @@
           const nextIdx = shouldSwitch ? (lastDx < 0 ? idx + 1 : idx - 1) : idx;
           if (nextIdx >= 0 && nextIdx < TAB_ORDER.length && nextIdx !== idx) {
             setView(TAB_ORDER[nextIdx]);
-            if (getAppScrollY() > 80) appScrollToY(0, true);
           } else {
             tabTrack.style.transition = 'transform 280ms cubic-bezier(0.22, 1, 0.36, 1)';
             tabTrack.style.transform = `translate3d(-${idx * 100}%, 0, 0)`;
@@ -6744,10 +6755,13 @@
       const saveNavState = scrollOverride => {
         try {
           const sy = typeof scrollOverride === 'number' ? scrollOverride : getCurrentScrollY();
+          const curY = Math.max(0, Math.round(getAppScrollY() || 0));
+          tabScrollMap[STATE.activeView || 'overview'] = curY;
           localStorage.setItem(NAV_STATE_KEY, JSON.stringify({
             activeView: STATE.activeView || 'overview',
             subpage: __activeSubpage,
-            scrollY: Math.max(0, Math.round(sy || 0))
+            scrollY: Math.max(0, Math.round(sy || 0)),
+            tabScrolls: tabScrollMap
           }));
         } catch (_) {}
       };
@@ -6772,8 +6786,14 @@
         if (rawNav) {
           const savedNav = JSON.parse(rawNav);
           if (savedNav && typeof savedNav === 'object') {
+            if (savedNav.tabScrolls && typeof savedNav.tabScrolls === 'object') {
+              TAB_ORDER.forEach(k => {
+                const v = Number(savedNav.tabScrolls[k]);
+                if (Number.isFinite(v) && v >= 0) tabScrollMap[k] = Math.round(v);
+              });
+            }
             if (savedNav.activeView && TAB_ORDER.includes(savedNav.activeView)) {
-              setView(savedNav.activeView, { instant: true, skipSave: true });
+              setView(savedNav.activeView, { instant: true, skipSave: true, skipSaveScroll: true, skipRestoreScroll: true });
             }
             const sp = savedNav.subpage;
             if (sp && sp.type === 'runs') {
