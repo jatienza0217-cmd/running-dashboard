@@ -26,33 +26,7 @@
     })();
   </script>
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta id="status-bar-style-meta" name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <script>
-    (function () {
-      var params = new URLSearchParams(location.search);
-      var raw = params.get('fix') || '';
-      var fixes = raw.split(',').map(function (s) { return s.trim(); }).filter(function (s) { return /^[123457]$/.test(s); });
-      if (params.get('dbg') === '1') window.__strideDbg = true;
-      if (!fixes.length) return;
-      if (fixes.indexOf('2') !== -1) {
-        var m = document.getElementById('status-bar-style-meta');
-        if (m) m.setAttribute('content', 'default');
-      }
-      var cls = fixes.map(function (n) { return 'fix' + n; });
-      window.__activeFixes = cls;
-      if (fixes.indexOf('5') !== -1) {
-        document.documentElement.style.height = 'auto';
-        document.documentElement.style.minHeight = '100lvh';
-        document.documentElement.style.overflow = 'visible';
-        document.documentElement.style.overflowY = 'auto';
-      }
-      var applyFixes = function () {
-        if (document.body) cls.forEach(function (c) { document.body.classList.add(c); });
-      };
-      if (document.body) applyFixes();
-      else document.addEventListener('DOMContentLoaded', applyFixes);
-    })();
-  </script>
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="theme-color" id="theme-color-meta" content="#0E1026">
   <meta name="apple-mobile-web-app-title" content="STRIDE">
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
@@ -89,49 +63,6 @@
       color-scheme: dark;
       -webkit-font-smoothing: antialiased;
       text-rendering: optimizeLegibility;
-    }
-    body.fix1 #top-scroll-zone { display: none !important; }
-    body.fix2 #app-shell { padding-top: 0.75rem !important; }
-    body.fix2 #perf-subpage > div:first-child,
-    body.fix2 #ath-subpage > div:first-child,
-    body.fix2 #runs-subpage > div:first-child { padding-top: 0.75rem !important; }
-    body.fix3 #fix3-status-fill { display: block !important; }
-    body.fix3 #perf-subpage,
-    body.fix3 #ath-subpage,
-    body.fix3 #runs-subpage { top: env(safe-area-inset-top, 0px) !important; will-change: auto !important; }
-    body.fix3 #perf-subpage > div:first-child,
-    body.fix3 #ath-subpage > div:first-child,
-    body.fix3 #runs-subpage > div:first-child { padding-top: 0.65rem !important; }
-    body.fix4 #fix3-status-fill { display: block !important; }
-    body.fix4 #app-scroll {
-      top: env(safe-area-inset-top, 0px) !important;
-      height: calc(100lvh - env(safe-area-inset-top, 0px)) !important;
-      min-height: 0 !important;
-    }
-    body.fix4 #app-shell { padding-top: 0.65rem !important; }
-    body.fix4 #perf-subpage,
-    body.fix4 #ath-subpage,
-    body.fix4 #runs-subpage { top: env(safe-area-inset-top, 0px) !important; }
-    body.fix4 #perf-subpage > div:first-child,
-    body.fix4 #ath-subpage > div:first-child,
-    body.fix4 #runs-subpage > div:first-child { padding-top: 0.65rem !important; }
-    body.fix5 {
-      height: auto !important;
-      min-height: 100lvh !important;
-      overflow: visible !important;
-      overflow-y: auto !important;
-    }
-    body.fix5 #app-scroll {
-      position: static !important;
-      height: auto !important;
-      min-height: 0 !important;
-      overflow: visible !important;
-    }
-    body.fix7 #app-shell,
-    body.fix7 #perf-subpage > div:first-child,
-    body.fix7 #ath-subpage > div:first-child,
-    body.fix7 #runs-subpage > div:first-child {
-      padding-top: calc(env(safe-area-inset-top, 0px) + 3.5rem) !important;
     }
     body.light-mode {
       color-scheme: light;
@@ -496,10 +427,9 @@
   </style>
 </head>
 <body class="h-full overflow-hidden transition-colors duration-200">
-  <div id="fix3-status-fill" class="hidden fixed top-0 inset-x-0 z-[34] pointer-events-none" style="height: env(safe-area-inset-top, 0px); background-color: var(--bg);"></div>
   <div id="top-scroll-zone" aria-label="Scroll to top" class="fixed top-0 inset-x-0 z-40 md:hidden touch-none" style="height: calc(env(safe-area-inset-top, 20px) + 28px);"></div>
   <div id="app-scroll">
-  <div id="app-shell" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-20 md:pb-10" style="padding-top: max(1.25rem, calc(env(safe-area-inset-top) + 0.95rem));">
+  <div id="app-shell" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-20 md:pb-10" style="padding-top: max(1.5rem, calc(env(safe-area-inset-top) + 2.15rem));">
     <div id="ptr-indicator" class="overflow-hidden transition-all duration-200 flex items-center justify-center gap-2 font-mono-num text-[11px] uppercase tracking-wider ed-muted" style="height:0px;opacity:0;">
       <svg id="ptr-icon" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="transition-transform duration-150"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
       <span id="ptr-text">Pull to sync</span>
@@ -1095,7 +1025,7 @@
 
   <!-- DEDICATED PERFORMANCE SUB-PAGE -->
   <div id="perf-subpage" class="hidden fixed inset-0 z-[35] flex flex-col" style="background-color: var(--bg); transform: translate3d(100%, 0, 0); transition: transform 320ms cubic-bezier(0.32, 0.72, 0, 1);">
-    <div class="px-4 sm:px-6 pb-3 border-b ed-rule shrink-0 relative z-10" style="background-color: var(--bg); padding-top: max(1rem, calc(env(safe-area-inset-top) + 0.65rem));">
+    <div class="px-4 sm:px-6 pb-3 border-b ed-rule shrink-0 relative z-10" style="background-color: var(--bg); padding-top: max(1.25rem, calc(env(safe-area-inset-top) + 2.0rem));">
       <div class="max-w-4xl mx-auto grid grid-cols-[1fr_auto_1fr] items-center gap-2">
         <button type="button" id="btn-perf-back" class="justify-self-start inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border ed-rule ed-surface text-xs font-semibold ed-ink ed-hover-ink transition active:scale-95">
           <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
@@ -1138,7 +1068,7 @@
 
   <!-- DEDICATED ATHLETE SUB-PAGE -->
   <div id="ath-subpage" class="hidden fixed inset-0 z-[35] flex flex-col" style="background-color: var(--bg); transform: translate3d(100%, 0, 0); transition: transform 320ms cubic-bezier(0.32, 0.72, 0, 1);">
-    <div class="px-4 sm:px-6 pb-3 border-b ed-rule shrink-0 relative z-10" style="background-color: var(--bg); padding-top: max(1rem, calc(env(safe-area-inset-top) + 0.65rem));">
+    <div class="px-4 sm:px-6 pb-3 border-b ed-rule shrink-0 relative z-10" style="background-color: var(--bg); padding-top: max(1.25rem, calc(env(safe-area-inset-top) + 2.0rem));">
       <div class="max-w-5xl mx-auto grid grid-cols-[1fr_auto_1fr] items-center gap-2">
         <button type="button" id="btn-ath-back" class="justify-self-start inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border ed-rule ed-surface text-xs font-semibold ed-ink ed-hover-ink transition active:scale-95">
           <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
@@ -1336,7 +1266,7 @@
 
   <!-- DEDICATED RUN CATEGORY / ALL-RUNS SUB-PAGE -->
   <div id="runs-subpage" class="hidden fixed inset-0 z-[35] flex flex-col" style="background-color: var(--bg); transform: translate3d(100%, 0, 0); transition: transform 320ms cubic-bezier(0.32, 0.72, 0, 1);">
-    <div class="px-4 sm:px-6 pb-3 border-b ed-rule shrink-0 relative z-10" style="background-color: var(--bg); padding-top: max(1rem, calc(env(safe-area-inset-top) + 0.65rem));">
+    <div class="px-4 sm:px-6 pb-3 border-b ed-rule shrink-0 relative z-10" style="background-color: var(--bg); padding-top: max(1.25rem, calc(env(safe-area-inset-top) + 2.0rem));">
       <div class="max-w-3xl mx-auto grid grid-cols-[1fr_auto_1fr] items-center gap-2">
         <button type="button" id="btn-runs-back" class="justify-self-start inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border ed-rule ed-surface text-xs font-semibold ed-ink ed-hover-ink transition active:scale-95">
           <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
@@ -1530,7 +1460,7 @@
       dt.setUTCDate(dt.getUTCDate() - dow);
       return dt.toISOString().slice(0, 10);
     };
-    const getAppScrollEl = () => (document.body && document.body.classList.contains('fix5')) ? null : document.getElementById('app-scroll');
+    const getAppScrollEl = () => document.getElementById('app-scroll');
     const getOpenSubpageScrollEl = () => {
       for (const [pageId, scrollId] of [['runs-subpage', 'runs-subpage-scroll'], ['perf-subpage', 'perf-subpage-scroll'], ['ath-subpage', 'ath-subpage-scroll']]) {
         const p = document.getElementById(pageId);
@@ -6026,12 +5956,6 @@
       ['runs-subpage-scroll', 'perf-subpage-scroll', 'ath-subpage-scroll'].forEach(id => {
         document.getElementById(id)?.addEventListener('scroll', updateScrollBot, { passive: true });
       });
-      ['perf-subpage-title', 'ath-subpage-title', 'subpage-title'].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.addEventListener('click', () => {
-          if (document.body.classList.contains('fix1')) scrollCurrentToY(0, true);
-        });
-      });
       const topZone = document.getElementById('top-scroll-zone');
       if (topZone) {
         let lastTopTs = 0;
@@ -6100,32 +6024,6 @@
         }
       } catch (_) {}
       updateScrollBot();
-      if (window.__strideDbg) {
-        const dbgEl = document.createElement('div');
-        dbgEl.id = 'stride-dbg-badge';
-        dbgEl.style.cssText = 'position:fixed;bottom:5.25rem;left:0.75rem;z-index:60;pointer-events:none;font:10px/1.35 ui-monospace,monospace;padding:6px 8px;border-radius:8px;background:rgba(0,0,0,0.78);color:#fff;max-width:85vw;white-space:pre-wrap;word-break:break-word;';
-        document.body.appendChild(dbgEl);
-        const renderDbg = () => {
-          const probe = document.createElement('div');
-          probe.style.cssText = 'position:fixed;top:0;left:0;visibility:hidden;pointer-events:none;padding-top:env(safe-area-inset-top,0px);';
-          document.body.appendChild(probe);
-          const insetTop = getComputedStyle(probe).paddingTop;
-          probe.remove();
-          const sbMeta = document.getElementById('status-bar-style-meta')?.getAttribute('content') || 'none';
-          const vvOff = window.visualViewport ? window.visualViewport.offsetTop : 'n/a';
-          dbgEl.textContent = [
-            `standalone=${!!navigator.standalone}`,
-            `insetTop=${insetTop}`,
-            `sbMeta=${sbMeta}`,
-            `bodyClass=${document.body.className}`,
-            `innerH=${window.innerHeight}`,
-            `vvOffsetTop=${vvOff}`
-          ].join('\n');
-        };
-        renderDbg();
-        window.addEventListener('resize', renderDbg);
-        if (window.visualViewport) window.visualViewport.addEventListener('resize', renderDbg);
-      }
       if (btnScrollBot) {
         let lastBotTs = 0;
         const triggerScrollBot = e => {
