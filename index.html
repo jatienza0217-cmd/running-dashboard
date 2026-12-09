@@ -27,6 +27,7 @@
   </script>
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" id="theme-color-meta" content="#0E1026">
   <meta name="apple-mobile-web-app-title" content="STRIDE">
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
@@ -365,7 +366,7 @@
     .theme-input { background-color: var(--bg) !important; border-color: var(--border) !important; color: var(--ink) !important; }
     #weekly-goal-input { color: var(--ink) !important; }
     #seiler-strip { background-color: transparent !important; border-color: var(--border) !important; }
-    html, body { height: 100%; height: 100lvh; min-height: 100lvh; overflow: hidden; }
+    html, body { height: 100%; height: 100lvh; min-height: 100lvh; overflow: hidden; background-color: var(--bg); }
     #app-scroll { position: fixed; top: 0; left: 0; right: 0; bottom: 0; height: 100lvh; min-height: 100lvh; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-y: contain; }
     .tab-pane-inactive { height: 0 !important; overflow: hidden !important; opacity: 0 !important; pointer-events: none !important; margin-top: 0 !important; }
     @keyframes coachPulse { 0%, 80%, 100% { opacity: 0.25; transform: scale(0.85); } 40% { opacity: 1; transform: scale(1.1); } }
@@ -419,14 +420,14 @@
       box-shadow: 0 10px 26px rgba(14, 16, 38, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.95);
     }
     #coach-drawer.coach-expanded #coach-drag-handle {
-      padding-top: max(1.25rem, calc(env(safe-area-inset-top) + 1.65rem));
+      padding-top: max(1rem, calc(env(safe-area-inset-top) + 0.4rem));
     }
   </style>
 </head>
 <body class="h-full overflow-hidden transition-colors duration-200">
   <div id="top-scroll-zone" aria-label="Scroll to top" class="fixed top-0 inset-x-0 z-40 md:hidden touch-none" style="height: calc(env(safe-area-inset-top, 20px) + 28px);"></div>
   <div id="app-scroll" class="pb-16 md:pb-8">
-  <div id="app-shell" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-28 md:pb-12" style="padding-top: max(1.5rem, calc(env(safe-area-inset-top) + 1.85rem));">
+  <div id="app-shell" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-28 md:pb-12" style="padding-top: max(1rem, calc(env(safe-area-inset-top) + 0.4rem));">
     <div id="ptr-indicator" class="overflow-hidden transition-all duration-200 flex items-center justify-center gap-2 font-mono-num text-[11px] uppercase tracking-wider ed-muted" style="height:0px;opacity:0;">
       <svg id="ptr-icon" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="transition-transform duration-150"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
       <span id="ptr-text">Pull to sync</span>
@@ -1022,14 +1023,14 @@
 
   <!-- DEDICATED PERFORMANCE SUB-PAGE -->
   <div id="perf-subpage" class="hidden fixed inset-0 z-[35] flex flex-col" style="background-color: var(--bg); transform: translate3d(100%, 0, 0); transition: transform 320ms cubic-bezier(0.32, 0.72, 0, 1);">
-    <div class="px-4 sm:px-6 pb-3 border-b ed-rule shrink-0 relative z-10" style="background-color: var(--bg); padding-top: max(1.25rem, calc(env(safe-area-inset-top) + 1.35rem));">
-      <div class="max-w-4xl mx-auto flex items-center justify-between gap-3">
-        <button type="button" id="btn-perf-back" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border ed-rule ed-surface text-xs font-semibold ed-ink ed-hover-ink transition active:scale-95">
+    <div class="px-4 sm:px-6 pb-3 border-b ed-rule shrink-0 relative z-10" style="background-color: var(--bg); padding-top: max(0.9rem, calc(env(safe-area-inset-top) + 0.3rem));">
+      <div class="max-w-4xl mx-auto grid grid-cols-[1fr_auto_1fr] items-center gap-2">
+        <button type="button" id="btn-perf-back" class="justify-self-start inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border ed-rule ed-surface text-xs font-semibold ed-ink ed-hover-ink transition active:scale-95">
           <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
           <span>Performance</span>
         </button>
-        <div id="perf-subpage-title" class="text-sm sm:text-base font-bold ed-ink truncate">Personal Bests</div>
-        <span class="w-16"></span>
+        <div id="perf-subpage-title" class="text-center text-sm sm:text-base font-bold ed-ink truncate">Personal Bests</div>
+        <span></span>
       </div>
     </div>
     <div id="perf-subpage-scroll" class="flex-1 min-h-0 overflow-y-auto px-4 sm:px-6 py-4" style="-webkit-overflow-scrolling: touch; padding-bottom: max(6.75rem, calc(env(safe-area-inset-bottom) + 5.75rem));">
@@ -1065,14 +1066,14 @@
 
   <!-- DEDICATED ATHLETE SUB-PAGE -->
   <div id="ath-subpage" class="hidden fixed inset-0 z-[35] flex flex-col" style="background-color: var(--bg); transform: translate3d(100%, 0, 0); transition: transform 320ms cubic-bezier(0.32, 0.72, 0, 1);">
-    <div class="px-4 sm:px-6 pb-3 border-b ed-rule shrink-0 relative z-10" style="background-color: var(--bg); padding-top: max(1.25rem, calc(env(safe-area-inset-top) + 1.35rem));">
-      <div class="max-w-5xl mx-auto flex items-center justify-between gap-3">
-        <button type="button" id="btn-ath-back" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border ed-rule ed-surface text-xs font-semibold ed-ink ed-hover-ink transition active:scale-95">
+    <div class="px-4 sm:px-6 pb-3 border-b ed-rule shrink-0 relative z-10" style="background-color: var(--bg); padding-top: max(0.9rem, calc(env(safe-area-inset-top) + 0.3rem));">
+      <div class="max-w-5xl mx-auto grid grid-cols-[1fr_auto_1fr] items-center gap-2">
+        <button type="button" id="btn-ath-back" class="justify-self-start inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border ed-rule ed-surface text-xs font-semibold ed-ink ed-hover-ink transition active:scale-95">
           <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
           <span>Athlete</span>
         </button>
-        <div id="ath-subpage-title" class="text-sm sm:text-base font-bold ed-ink truncate">Race Planner</div>
-        <span class="w-16"></span>
+        <div id="ath-subpage-title" class="text-center text-sm sm:text-base font-bold ed-ink truncate">Race Planner</div>
+        <span></span>
       </div>
     </div>
     <div id="ath-subpage-scroll" class="flex-1 min-h-0 overflow-y-auto px-4 sm:px-6 py-4" style="-webkit-overflow-scrolling: touch; padding-bottom: max(6.75rem, calc(env(safe-area-inset-bottom) + 5.75rem));">
@@ -1263,16 +1264,16 @@
 
   <!-- DEDICATED RUN CATEGORY / ALL-RUNS SUB-PAGE -->
   <div id="runs-subpage" class="hidden fixed inset-0 z-[35] flex flex-col" style="background-color: var(--bg); transform: translate3d(100%, 0, 0); transition: transform 320ms cubic-bezier(0.32, 0.72, 0, 1);">
-    <div class="px-4 sm:px-6 pb-3 border-b ed-rule shrink-0 relative z-10" style="background-color: var(--bg); padding-top: max(1.25rem, calc(env(safe-area-inset-top) + 1.35rem));">
-      <div class="max-w-3xl mx-auto flex items-center justify-between gap-3">
-        <button type="button" id="btn-runs-back" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border ed-rule ed-surface text-xs font-semibold ed-ink ed-hover-ink transition active:scale-95">
+    <div class="px-4 sm:px-6 pb-3 border-b ed-rule shrink-0 relative z-10" style="background-color: var(--bg); padding-top: max(0.9rem, calc(env(safe-area-inset-top) + 0.3rem));">
+      <div class="max-w-3xl mx-auto grid grid-cols-[1fr_auto_1fr] items-center gap-2">
+        <button type="button" id="btn-runs-back" class="justify-self-start inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border ed-rule ed-surface text-xs font-semibold ed-ink ed-hover-ink transition active:scale-95">
           <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
           <span>Run Log</span>
         </button>
         <div class="text-center min-w-0">
           <div id="subpage-title" class="text-sm sm:text-base font-bold ed-ink truncate">All Runs</div>
         </div>
-        <span id="subpage-count" class="font-mono-num text-[11px] ed-accent shrink-0">—</span>
+        <span id="subpage-count" class="justify-self-end font-mono-num text-[11px] ed-accent whitespace-nowrap">—</span>
       </div>
     </div>
 
@@ -3159,8 +3160,18 @@
       }
     }
 
+    window.__syncThemeColorMeta = function () {
+      const meta = document.getElementById('theme-color-meta');
+      const bg = getComputedStyle(document.body).getPropertyValue('--bg').trim();
+      if (bg) {
+        if (meta) meta.setAttribute('content', bg);
+        document.documentElement.style.backgroundColor = bg;
+      }
+    };
+
     function applyTheme() {
       document.body.classList.toggle('light-mode', !STATE.dark);
+      window.__syncThemeColorMeta();
       const tBtn = document.getElementById('btn-theme');
       if (tBtn) {
         tBtn.setAttribute('aria-label', STATE.dark ? 'Switch to light mode' : 'Switch to dark mode');
@@ -6031,6 +6042,7 @@
         const chosen = PALETTES.includes(name) ? name : 'magic';
         PALETTES.forEach(p => document.body.classList.remove('palette-' + p));
         document.body.classList.add('palette-' + chosen);
+        if (window.__syncThemeColorMeta) window.__syncThemeColorMeta();
         if (palSel) palSel.value = chosen;
         if (rerender && typeof renderCharts === 'function') renderCharts();
       };
