@@ -2005,9 +2005,14 @@
 
     function animateCountUp(el, targetVal, decimals, suffixHtml, prefix = '') {
       if (!el) return;
+      if (targetVal === null || targetVal === undefined || !Number.isFinite(Number(targetVal))) {
+        el.innerHTML = `—${suffixHtml || ''}`;
+        return;
+      }
+      targetVal = Number(targetVal);
       const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       const fmt = v => `${prefix}${decimals > 0 ? v.toFixed(decimals) : Math.round(v)}${suffixHtml}`;
-      if (reduced || !Number.isFinite(targetVal)) {
+      if (reduced) {
         el.innerHTML = fmt(targetVal);
         return;
       }
@@ -2108,6 +2113,7 @@
     }
 
     function renderCharts() {
+      if (typeof Chart === 'undefined') return;
       const p = palette();
       Chart.defaults.font.family = "'IBM Plex Mono', 'Manrope', sans-serif";
 
@@ -3577,10 +3583,12 @@
       document.getElementById('sync-subtitle').textContent = opts.cachedAt
         ? `Cached · ${tStr} · Refreshing...`
         : `Live (${getActiveTz().split('/').pop().replace(/_/g, ' ')}) · ${tStr}${errNote}`;
-      updateGoalUI();
-      renderCharts();
-      renderRunsTable();
-      renderCoachJournal();
+      try {
+        updateGoalUI();
+        renderCharts();
+        renderRunsTable();
+        renderCoachJournal();
+      } catch (e) { console.error('Initial render error:', e); }
       if (window.renderPerformance) window.renderPerformance();
       if (window.renderAthlete) window.renderAthlete();
     }
