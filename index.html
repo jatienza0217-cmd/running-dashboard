@@ -1028,13 +1028,12 @@
   <div id="perf-subpage" class="hidden fixed inset-0 z-[35] flex flex-col" style="background-color: var(--bg); transform: translate3d(100%, 0, 0); transition: transform 320ms cubic-bezier(0.32, 0.72, 0, 1);">
     <div id="perf-subpage-scroll" class="flex-1 min-h-0 overflow-y-auto px-4 sm:px-6" style="-webkit-overflow-scrolling: touch; padding-top: max(1.25rem, calc(env(safe-area-inset-top) + var(--band-clear))); padding-bottom: max(5rem, calc(env(safe-area-inset-bottom) + 3.75rem));">
       <div class="max-w-4xl mx-auto">
-        <div class="pb-3 mb-4 border-b ed-rule grid grid-cols-[1fr_auto_1fr] items-center gap-2">
-          <button type="button" id="btn-perf-back" class="justify-self-start inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border ed-rule ed-surface text-xs font-semibold ed-ink ed-hover-ink transition active:scale-95">
-            <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
-            <span>Performance</span>
+        <div class="relative pb-3 mb-4 border-b ed-rule flex items-center justify-between min-h-[2rem]">
+          <button type="button" id="btn-perf-back" aria-label="Back to Performance" title="Back to Performance" class="relative z-10 shrink-0 w-8 h-8 rounded-full border ed-rule ed-surface inline-flex items-center justify-center ed-ink ed-hover-ink transition active:scale-95">
+            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
           </button>
-          <div id="perf-subpage-title" class="text-center text-sm sm:text-base font-bold ed-ink truncate">Personal Bests</div>
-          <span></span>
+          <div id="perf-subpage-title" class="absolute inset-x-10 text-center text-sm sm:text-base font-bold ed-ink truncate pointer-events-none">Personal Bests</div>
+          <span class="w-8"></span>
         </div>
         <div id="perf-panel-pbs" class="hidden">      <div class="py-2">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
@@ -1069,13 +1068,12 @@
   <div id="ath-subpage" class="hidden fixed inset-0 z-[35] flex flex-col" style="background-color: var(--bg); transform: translate3d(100%, 0, 0); transition: transform 320ms cubic-bezier(0.32, 0.72, 0, 1);">
     <div id="ath-subpage-scroll" class="flex-1 min-h-0 overflow-y-auto px-4 sm:px-6" style="-webkit-overflow-scrolling: touch; padding-top: max(1.25rem, calc(env(safe-area-inset-top) + var(--band-clear))); padding-bottom: max(5rem, calc(env(safe-area-inset-bottom) + 3.75rem));">
       <div class="max-w-5xl mx-auto space-y-6">
-        <div class="pb-3 border-b ed-rule grid grid-cols-[1fr_auto_1fr] items-center gap-2">
-          <button type="button" id="btn-ath-back" class="justify-self-start inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border ed-rule ed-surface text-xs font-semibold ed-ink ed-hover-ink transition active:scale-95">
-            <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
-            <span>Athlete</span>
+        <div class="relative pb-3 border-b ed-rule flex items-center justify-between min-h-[2rem]">
+          <button type="button" id="btn-ath-back" aria-label="Back to Athlete" title="Back to Athlete" class="relative z-10 shrink-0 w-8 h-8 rounded-full border ed-rule ed-surface inline-flex items-center justify-center ed-ink ed-hover-ink transition active:scale-95">
+            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
           </button>
-          <div id="ath-subpage-title" class="text-center text-sm sm:text-base font-bold ed-ink truncate">Race Planner</div>
-          <span></span>
+          <div id="ath-subpage-title" class="absolute inset-x-10 text-center text-sm sm:text-base font-bold ed-ink truncate pointer-events-none">Race Planner</div>
+          <span class="w-8"></span>
         </div>
         <div id="ath-panel-planner" class="hidden">      <!-- Section 02: Interactive Race Planner -->
       <div class="pt-2 space-y-5">
@@ -1265,15 +1263,12 @@
   <div id="runs-subpage" class="hidden fixed inset-0 z-[35] flex flex-col" style="background-color: var(--bg); transform: translate3d(100%, 0, 0); transition: transform 320ms cubic-bezier(0.32, 0.72, 0, 1);">
     <div id="runs-subpage-scroll" class="flex-1 min-h-0 overflow-y-auto px-4 sm:px-6" style="-webkit-overflow-scrolling: touch; padding-top: max(1.25rem, calc(env(safe-area-inset-top) + var(--band-clear))); padding-bottom: max(5rem, calc(env(safe-area-inset-bottom) + 3.75rem));">
       <div class="max-w-3xl mx-auto space-y-4">
-        <div class="pb-3 border-b ed-rule grid grid-cols-[1fr_auto_1fr] items-center gap-2">
-          <button type="button" id="btn-runs-back" class="justify-self-start inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border ed-rule ed-surface text-xs font-semibold ed-ink ed-hover-ink transition active:scale-95">
-            <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
-            <span>Run Log</span>
+        <div class="relative pb-3 border-b ed-rule flex items-center justify-between min-h-[2rem]">
+          <button type="button" id="btn-runs-back" aria-label="Back to Run Log" title="Back to Run Log" class="relative z-10 shrink-0 w-8 h-8 rounded-full border ed-rule ed-surface inline-flex items-center justify-center ed-ink ed-hover-ink transition active:scale-95">
+            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
           </button>
-          <div class="text-center min-w-0">
-            <div id="subpage-title" class="text-sm sm:text-base font-bold ed-ink truncate">All Runs</div>
-          </div>
-          <span id="subpage-count" class="justify-self-end font-mono-num text-[11px] ed-accent whitespace-nowrap">—</span>
+          <div id="subpage-title" class="absolute inset-x-14 text-center text-sm sm:text-base font-bold ed-ink truncate pointer-events-none">All Runs</div>
+          <span id="subpage-count" class="relative z-10 font-mono-num text-[11px] ed-accent whitespace-nowrap">—</span>
         </div>
         <div id="subpage-summary" class="run-glass-card rounded-2xl px-4 py-3 grid grid-cols-3 divide-x ed-rule text-center"></div>
 
@@ -4733,20 +4728,34 @@
             return m && !m.classList.contains('hidden');
           });
         };
+        let prevX = 0, prevT = 0, instVx = 0, rafId = 0, pendingIdx = 0, pendingEffDx = 0;
+        const mnavPillEl = document.getElementById('mnav-pill');
+        const flushSwipeFrame = () => {
+          rafId = 0;
+          tabTrack.style.transition = 'none';
+          tabTrack.style.transform = `translate3d(calc(-${pendingIdx * 100}% + ${pendingEffDx.toFixed(1)}px), 0, 0)`;
+          if (mnavPillEl) {
+            const p = pendingIdx - pendingEffDx / Math.max(1, window.innerWidth);
+            const slot = p <= 1 ? p : (p < 2 ? 1 + (p - 1) * 2 : p + 1);
+            mnavPillEl.style.transition = 'none';
+            mnavPillEl.style.transform = `translate3d(${(slot * 100).toFixed(2)}%, 0, 0)`;
+          }
+        };
         document.addEventListener('touchstart', e => {
           if (e.touches.length !== 1 || isBlockedTarget(e.target)) { armed = false; touchScroller = null; return; }
-          armed = true; dragging = false; lastDx = 0; peekIdx = -1;
+          armed = true; dragging = false; lastDx = 0; peekIdx = -1; instVx = 0;
           touchScroller = e.target.closest ? e.target.closest('.overflow-x-auto') : null;
-          sx = e.touches[0].clientX;
+          sx = prevX = e.touches[0].clientX;
           sy = e.touches[0].clientY;
-          st = Date.now();
+          st = prevT = performance.now();
         }, { passive: true });
         document.addEventListener('touchmove', e => {
           if (!armed || e.touches.length !== 1) return;
-          const dx = e.touches[0].clientX - sx;
+          const cx = e.touches[0].clientX;
+          const dx = cx - sx;
           const dy = e.touches[0].clientY - sy;
           if (!dragging) {
-            if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.25) {
+            if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy) * 1.2) {
               if (touchScroller && touchScroller.scrollWidth > touchScroller.clientWidth + 2) {
                 const canLeft = touchScroller.scrollLeft > 2;
                 const canRight = touchScroller.scrollLeft + touchScroller.clientWidth < touchScroller.scrollWidth - 2;
@@ -4762,56 +4771,52 @@
               return;
             }
           }
+          const nowT = performance.now();
+          const dt = Math.max(4, nowT - prevT);
+          instVx = 0.65 * ((cx - prevX) / dt) + 0.35 * instVx;
+          prevX = cx; prevT = nowT;
           const idx = TAB_ORDER.indexOf(STATE.activeView);
           const dir = dx < 0 ? 1 : -1;
           const candIdx = idx + dir;
           let effDx = dx;
           if (candIdx < 0 || candIdx >= TAB_ORDER.length) {
-            effDx = dx * 0.22; // iOS edge rubber-band
+            effDx = dx * 0.22;
           } else if (peekIdx !== candIdx) {
             peekIdx = candIdx;
             const pKey = TAB_ORDER[peekIdx];
             paneEls[pKey].classList.remove('tab-pane-inactive');
-            if (pKey === 'perf') renderPerformance();
-            if (pKey === 'athlete') renderAthlete();
           }
           lastDx = dx;
-          tabTrack.style.transition = 'none';
-          tabTrack.style.transform = `translate3d(calc(-${idx * 100}% + ${effDx}px), 0, 0)`;
-          const mnavPill = document.getElementById('mnav-pill');
-          if (mnavPill) {
-            const p = idx - effDx / Math.max(1, window.innerWidth);
-            const slot = p <= 1 ? p : (p < 2 ? 1 + (p - 1) * 2 : p + 1);
-            mnavPill.style.transition = 'none';
-            mnavPill.style.transform = `translate3d(${slot * 100}%, 0, 0)`;
-          }
+          pendingIdx = idx;
+          pendingEffDx = effDx;
+          if (!rafId) rafId = requestAnimationFrame(flushSwipeFrame);
         }, { passive: true });
         const finishDrag = () => {
           if (!dragging) { armed = false; return; }
           armed = false; dragging = false;
+          if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
           const idx = TAB_ORDER.indexOf(STATE.activeView);
-          const dt = Math.max(1, Date.now() - st);
-          const vel = Math.abs(lastDx) / dt;
-          const threshold = Math.min(110, window.innerWidth * 0.22);
-          const shouldSwitch = Math.abs(lastDx) > threshold || (Math.abs(lastDx) > 40 && vel > 0.35);
+          const vel = Math.abs(instVx);
+          const threshold = Math.min(100, window.innerWidth * 0.22);
+          const flicked = Math.abs(lastDx) > 28 && vel > 0.32 && ((lastDx < 0 && instVx < 0) || (lastDx > 0 && instVx > 0));
+          const shouldSwitch = Math.abs(lastDx) > threshold || flicked;
           const nextIdx = shouldSwitch ? (lastDx < 0 ? idx + 1 : idx - 1) : idx;
           if (nextIdx >= 0 && nextIdx < TAB_ORDER.length && nextIdx !== idx) {
             setView(TAB_ORDER[nextIdx]);
             if (getAppScrollY() > 80) appScrollToY(0, true);
           } else {
-            tabTrack.style.transition = 'transform 260ms cubic-bezier(0.22, 1, 0.36, 1)';
+            tabTrack.style.transition = 'transform 280ms cubic-bezier(0.22, 1, 0.36, 1)';
             tabTrack.style.transform = `translate3d(-${idx * 100}%, 0, 0)`;
-            const mnavPill = document.getElementById('mnav-pill');
-            if (mnavPill) {
+            if (mnavPillEl) {
               const navSlot = idx >= 2 ? idx + 1 : idx;
-              mnavPill.style.transition = 'transform 280ms cubic-bezier(0.22, 1.18, 0.36, 1)';
-              mnavPill.style.transform = `translate3d(${navSlot * 100}%, 0, 0)`;
+              mnavPillEl.style.transition = 'transform 280ms cubic-bezier(0.22, 1.18, 0.36, 1)';
+              mnavPillEl.style.transform = `translate3d(${navSlot * 100}%, 0, 0)`;
             }
             if (peekIdx >= 0 && peekIdx !== idx) {
               const hideKey = TAB_ORDER[peekIdx];
               slideTimer = setTimeout(() => {
                 if (STATE.activeView !== hideKey) paneEls[hideKey].classList.add('tab-pane-inactive');
-              }, 270);
+              }, 290);
             }
           }
         };
