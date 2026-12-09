@@ -5571,21 +5571,33 @@
               hist: hist.map(h => ({ role: h.role, text: String(h.text || '').slice(0, 1200) })),
               attachments: atts.map(a => ({ name: a.name, mimeType: a.mimeType, kind: a.kind, data: a.data }))
             };
-            let res = await fetch(syncUrl, {
-              method: 'POST',
-              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-              body: JSON.stringify(payload)
-            });
-            let raw = await res.text();
+            let raw = '';
             let data = null;
-            try { data = JSON.parse(raw); } catch (_) {}
-            if ((!data || (!data.reply && !data.error)) && !atts.length) {
-              const shortHist = hist.slice(-2).map(h => ({ role: h.role, text: String(h.text || '').slice(0, 280) }));
-              const coachUrl = `${syncUrl}?coach=${encodeURIComponent(qForModel)}&ctx=${encodeURIComponent(JSON.stringify(ctx))}&hist=${encodeURIComponent(JSON.stringify(shortHist))}`;
-              res = await fetch(coachUrl);
+            let postErr = null;
+            try {
+              const res = await fetch(syncUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify(payload)
+              });
               raw = await res.text();
               try { data = JSON.parse(raw); } catch (_) {}
+            } catch (e) {
+              postErr = e;
             }
+            if ((!data || (!data.reply && !data.error)) && !atts.length) {
+              const shortHist = hist.slice(-2).map(h => ({ role: h.role, text: String(h.text || '').slice(0, 280) }));
+              let coachUrl = `${syncUrl}?coach=${encodeURIComponent(qForModel)}&ctx=${encodeURIComponent(JSON.stringify(ctx))}&hist=${encodeURIComponent(JSON.stringify(shortHist))}`;
+              if (coachUrl.length > 6500) {
+                coachUrl = `${syncUrl}?coach=${encodeURIComponent(qForModel)}&ctx=${encodeURIComponent(JSON.stringify(ctx))}&hist=${encodeURIComponent('[]')}`;
+              }
+              const resGet = await fetch(coachUrl);
+              raw = await resGet.text();
+              data = null;
+              try { data = JSON.parse(raw); } catch (_) {}
+              postErr = null;
+            }
+            if (postErr && !data) throw postErr;
             if (data && data.reply) {
               if (data.savedNote) {
                 STATE.coachNotes = [data.savedNote, ...(STATE.coachNotes || [])].slice(0, 20);
