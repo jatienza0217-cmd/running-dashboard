@@ -260,7 +260,7 @@
     .ed-hover-ink:hover { color: var(--ink) !important; }
     .ed-row-hover:hover { background-color: var(--surface) !important; }
     .liquid-glass {
-      background: rgba(23, 27, 58, 0.14);
+      background: color-mix(in srgb, var(--surface) 18%, transparent);
       backdrop-filter: blur(22px) saturate(190%);
       -webkit-backdrop-filter: blur(22px) saturate(190%);
       border: 0.5px solid rgba(255, 255, 255, 0.14);
@@ -270,7 +270,7 @@
       backface-visibility: hidden;
     }
     body.light-mode .liquid-glass {
-      background: rgba(255, 255, 255, 0.20);
+      background: color-mix(in srgb, var(--surface) 24%, transparent);
       border: 0.5px solid rgba(255, 255, 255, 0.45);
       box-shadow: 0 8px 24px rgba(18, 22, 56, 0.10), inset 0 0.5px 0 rgba(255, 255, 255, 0.65);
     }
@@ -285,22 +285,24 @@
     body.light-mode #mnav-glass-wrap {
       filter: drop-shadow(0 8px 22px rgba(18, 22, 56, 0.10));
     }
-    #mnav-rim-top { stop-color: rgba(255, 255, 255, 0.40); }
-    #mnav-rim-mid { stop-color: rgba(255, 255, 255, 0.12); }
-    #mnav-rim-bot { stop-color: rgba(0, 0, 0, 0.18); }
-    body.light-mode #mnav-rim-top { stop-color: rgba(255, 255, 255, 0.94); }
-    body.light-mode #mnav-rim-mid { stop-color: rgba(255, 255, 255, 0.40); }
-    body.light-mode #mnav-rim-bot { stop-color: rgba(15, 23, 42, 0.07); }
-    #mnav-sheen-top { stop-color: rgba(255, 255, 255, 0.34); }
-    #mnav-sheen-bot { stop-color: rgba(255, 255, 255, 0); }
-    body.light-mode #mnav-sheen-top { stop-color: rgba(255, 255, 255, 0.72); }
+    #mnav-rim-top { stop-color: rgba(255, 255, 255, 0.52); }
+    #mnav-rim-mid { stop-color: rgba(255, 255, 255, 0.14); }
+    #mnav-rim-bot { stop-color: rgba(255, 255, 255, 0.36); }
+    body.light-mode #mnav-rim-top { stop-color: rgba(255, 255, 255, 0.96); }
+    body.light-mode #mnav-rim-mid { stop-color: rgba(255, 255, 255, 0.42); }
+    body.light-mode #mnav-rim-bot { stop-color: rgba(255, 255, 255, 0.84); }
+    #mnav-sheen-top { stop-color: rgba(255, 255, 255, 0.36); }
+    #mnav-sheen-mid { stop-color: rgba(255, 255, 255, 0); }
+    #mnav-sheen-bot { stop-color: rgba(255, 255, 255, 0.28); }
+    body.light-mode #mnav-sheen-top { stop-color: rgba(255, 255, 255, 0.78); }
+    body.light-mode #mnav-sheen-bot { stop-color: rgba(255, 255, 255, 0.68); }
     body.glass-tinted .liquid-glass {
-      background: rgba(23, 27, 58, 0.80);
-      border-color: rgba(123, 134, 255, 0.26);
+      background: color-mix(in srgb, var(--surface) 82%, transparent);
+      border-color: color-mix(in srgb, var(--accent) 22%, var(--border));
     }
     body.light-mode.glass-tinted .liquid-glass {
-      background: rgba(246, 247, 255, 0.86);
-      border-color: rgba(85, 97, 255, 0.18);
+      background: color-mix(in srgb, var(--bg) 86%, transparent);
+      border-color: color-mix(in srgb, var(--accent) 18%, var(--border));
     }
     @media (prefers-reduced-transparency: reduce) {
       .liquid-glass { background: var(--surface) !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
@@ -6207,18 +6209,23 @@
         <defs>
           <linearGradient id="mnav-rim-grad" x1="0%" y1="0%" x2="0%" y2="100%">
             <stop offset="0%" id="mnav-rim-top" />
-            <stop offset="45%" id="mnav-rim-mid" />
+            <stop offset="50%" id="mnav-rim-mid" />
             <stop offset="100%" id="mnav-rim-bot" />
           </linearGradient>
           <linearGradient id="mnav-sheen-grad" x1="0%" y1="0%" x2="0%" y2="100%">
             <stop offset="0%" id="mnav-sheen-top" />
-            <stop offset="55%" id="mnav-sheen-bot" />
+            <stop offset="28%" id="mnav-sheen-mid" />
+            <stop offset="72%" id="mnav-sheen-mid" />
+            <stop offset="100%" id="mnav-sheen-bot" />
           </linearGradient>
+          <filter id="mnav-sheen-blur" x="-10%" y="-10%" width="120%" height="120%">
+            <feGaussianBlur stdDeviation="1.1" />
+          </filter>
           <clipPath id="mnav-glass-clip">
             <path id="mnav-glass-clip-path" />
           </clipPath>
         </defs>
-        <path id="mnav-glass-sheen" clip-path="url(#mnav-glass-clip)" stroke="url(#mnav-sheen-grad)" stroke-width="3" />
+        <path id="mnav-glass-sheen" clip-path="url(#mnav-glass-clip)" stroke="url(#mnav-sheen-grad)" stroke-width="5" filter="url(#mnav-sheen-blur)" />
         <path id="mnav-glass-stroke" stroke="url(#mnav-rim-grad)" stroke-width="0.75" />
       </svg>
     </div>
