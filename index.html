@@ -777,19 +777,25 @@
         </div>
       </section>
 
-      <!-- SECTION 01 — TRAINING VOLUME -->
+      <!-- SECTION 01 — TRAINING VOLUME & LOAD -->
       <section id="ov-sec-mileage" class="pb-6 scroll-mt-4">
-        <div class="flex flex-wrap items-end justify-between gap-4 mb-5">
+        <div class="flex flex-wrap items-end justify-between gap-3 mb-5">
           <div>
-            <span class="font-mono-num text-[11px] uppercase tracking-[0.08em] ed-accent">Training Volume</span>
-            <h2 class="text-lg font-bold tracking-tight mt-0.5">Volume vs. Weekly Target</h2>
+            <span id="eyebrow-mileage" class="font-mono-num text-[11px] uppercase tracking-[0.08em] ed-accent">Training Volume</span>
+            <h2 id="title-mileage" class="text-lg font-bold tracking-tight mt-0.5">Volume vs. Weekly Target</h2>
             <p id="sub-mileage" class="text-xs ed-muted mt-0.5">Present week · Mon Nov 30 – Sun Dec 06</p>
           </div>
-          <div class="inline-flex rp-pill rp-seg">
-            <button type="button" id="mileage-mode-daily" class="px-2.5 py-1 text-[11px] font-mono-num uppercase ed-seg-active transition">Daily</button>
-            <button type="button" id="mileage-mode-weekly" class="px-2.5 py-1 text-[11px] font-mono-num uppercase ed-muted transition">Weekly</button>
-            <button type="button" id="mileage-mode-monthly" class="px-2.5 py-1 text-[11px] font-mono-num uppercase ed-muted transition">Monthly</button>
-            <button type="button" id="mileage-mode-yearly" class="px-2.5 py-1 text-[11px] font-mono-num uppercase ed-muted transition">Yearly</button>
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="inline-flex rp-pill rp-seg" role="group" aria-label="Metric">
+              <button type="button" id="mileage-metric-km" class="px-2.5 py-1 text-[11px] font-mono-num uppercase ed-seg-active transition">Volume</button>
+              <button type="button" id="mileage-metric-load" class="px-2.5 py-1 text-[11px] font-mono-num uppercase ed-muted transition">Load</button>
+            </div>
+            <div class="inline-flex rp-pill rp-seg" role="group" aria-label="Timeframe">
+              <button type="button" id="mileage-mode-daily" class="px-2.5 py-1 text-[11px] font-mono-num uppercase ed-seg-active transition">Daily</button>
+              <button type="button" id="mileage-mode-weekly" class="px-2.5 py-1 text-[11px] font-mono-num uppercase ed-muted transition">Weekly</button>
+              <button type="button" id="mileage-mode-monthly" class="px-2.5 py-1 text-[11px] font-mono-num uppercase ed-muted transition">Monthly</button>
+              <button type="button" id="mileage-mode-yearly" class="px-2.5 py-1 text-[11px] font-mono-num uppercase ed-muted transition">Yearly</button>
+            </div>
           </div>
         </div>
         <div id="mileage-legend" class="flex flex-wrap items-center gap-4 mb-3 font-mono-num text-[11px] ed-muted">
@@ -1048,12 +1054,74 @@
         </button>
       </div>
 
+      <!-- Running Fitness Gauge & Energy System Breakdown -->
+      <div id="perf-running-fitness" class="py-2 space-y-5">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-semibold tracking-tight ed-ink">Running Fitness</h2>
+            <p class="text-[11px] ed-muted mt-0.5">42-day composite from HR zones, efficiency &amp; load</p>
+          </div>
+          <span id="rf-badge" class="font-mono-num text-[10px] uppercase tracking-wider px-2.5 py-1 rounded-full whitespace-nowrap shrink-0" style="background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); border: 1px solid color-mix(in srgb, var(--accent) 28%, transparent);">STRIDE Index</span>
+        </div>
+
+        <!-- Semi-Circular Segmented Arc Gauge -->
+        <div class="flex flex-col items-center pt-1 pb-1">
+          <div class="relative w-60 sm:w-64">
+            <svg id="rf-gauge-svg" viewBox="0 0 240 132" class="w-full h-auto overflow-visible" aria-label="Running Fitness Gauge">
+              <defs>
+                <linearGradient id="rf-arc-grad" gradientUnits="userSpaceOnUse" x1="28" y1="116" x2="212" y2="116">
+                  <stop offset="0%" stop-color="var(--accent)"/>
+                  <stop offset="55%" stop-color="var(--pos)"/>
+                  <stop offset="100%" stop-color="var(--indigo)"/>
+                </linearGradient>
+              </defs>
+              <g id="rf-gauge-track"></g>
+              <g id="rf-gauge-fill"></g>
+              <path d="M 46 116 A 74 74 0 0 1 194 116" fill="none" stroke="currentColor" class="ed-muted opacity-15" stroke-width="1"/>
+              <g id="rf-gauge-needle" style="transform-origin: 120px 116px; transition: transform 650ms cubic-bezier(0.22, 1, 0.36, 1);">
+                <path d="M 36 116 L 51 113 A 3 3 0 0 1 51 119 Z" fill="var(--ink)"/>
+              </g>
+              <text x="28" y="130" text-anchor="middle" class="font-mono-num text-[10px] fill-current ed-muted">0</text>
+              <text x="212" y="130" text-anchor="middle" class="font-mono-num text-[10px] fill-current ed-muted">100</text>
+            </svg>
+            <div class="absolute inset-x-0 bottom-3 flex flex-col items-center pointer-events-none">
+              <div id="rf-score" class="font-mono-num text-4xl font-bold tracking-tight ed-ink leading-none">—</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Running Fitness Breakdown -->
+        <div class="pt-3 border-t ed-rule">
+          <div class="text-xs font-semibold ed-ink">Running Fitness Breakdown</div>
+          <p class="text-[11px] ed-muted mt-0.5 mb-3.5">Training within each pace zone builds that system's capacity.</p>
+          <div id="rf-breakdown" class="space-y-3"></div>
+        </div>
+
+        <!-- Basic Metrics Footer -->
+        <div class="pt-3 border-t ed-rule grid grid-cols-3 divide-x ed-rule text-center">
+          <div class="px-1">
+            <div id="rf-vo2" class="font-mono-num text-lg sm:text-xl font-bold ed-ink">—</div>
+            <div class="text-[10px] uppercase tracking-wider ed-muted mt-0.5">VDOT</div>
+          </div>
+          <div class="px-1">
+            <div id="rf-tp" class="font-mono-num text-lg sm:text-xl font-bold ed-ink">—</div>
+            <div class="text-[10px] uppercase tracking-wider ed-muted mt-0.5">Threshold Pace</div>
+          </div>
+          <div class="px-1">
+            <div id="rf-lthr" class="font-mono-num text-lg sm:text-xl font-bold ed-ink">—</div>
+            <div class="text-[10px] uppercase tracking-wider ed-muted mt-0.5">Threshold HR</div>
+          </div>
+        </div>
+      </div>
+
       <div class="py-2">
         <div class="flex flex-wrap items-start justify-between gap-3 mb-4">
           <div>
-            <div class="flex flex-wrap items-center gap-2">
-              <h2 id="title-fitness" class="text-base font-semibold">Overall Fitness Score Over Time (90 Days)</h2>
-              <span id="badge-fitness-peak" class="font-mono-num text-xs uppercase tracking-wider ed-accent whitespace-nowrap">Peak CTL: 46.3</span>
+            <div>
+              <h2 id="title-fitness" class="text-base font-semibold">Overall Fitness Score Over Time</h2>
+              <div class="mt-0.5">
+                <span id="badge-fitness-peak" class="font-mono-num text-xs uppercase tracking-wider ed-accent whitespace-nowrap">Peak CTL: 46.3</span>
+              </div>
             </div>
             <p id="sub-fitness" class="text-xs text-slate-500 theme-muted mt-0.5">Fitness (CTL: 29.8 → 43.1) &amp; Run eFTP (283.7 W → 293.8 W)</p>
           </div>
@@ -1770,6 +1838,7 @@
         { label: 'Nov 30', km: 22.23, runs: 2, load: 161 }
       ],
       mileageMode: 'daily',
+      mileageMetric: 'km',
       monthlyMileage: [
         { label: 'Dec 25', km: 53.30, runs: 5, load: 506 },
         { label: 'Jan 26', km: 31.35, runs: 5, load: 306 },
@@ -2042,22 +2111,100 @@
       const p = palette();
       Chart.defaults.font.family = "'IBM Plex Mono', 'Manrope', sans-serif";
 
-      // 1. Unified Running Mileage (Daily / Weekly / Monthly / Yearly)
+      // 1. Unified Running Volume & Load (Daily / Weekly / Monthly / Yearly)
       if (charts.mileage) charts.mileage.destroy();
       const mMode = STATE.mileageMode;
-      const mOpts = baseOpts(' km');
+      const isLoadMetric = STATE.mileageMetric === 'load';
+      const mOpts = baseOpts(isLoadMetric ? '' : ' km');
       mOpts.scales.y.beginAtZero = true;
       let mLabels = [], mData = [], mColors = [];
       const subEl = document.getElementById('sub-mileage');
       const badgeEl = document.getElementById('badge-mileage');
+      const titleMilEl = document.getElementById('title-mileage');
+      const eyeMilEl = document.getElementById('eyebrow-mileage');
+      if (titleMilEl) titleMilEl.textContent = isLoadMetric ? (mMode === 'daily' ? 'Weekly Training Load' : 'Training Load Over Time') : 'Volume vs. Weekly Target';
 
       const legEl = document.getElementById('mileage-legend');
       const projEl = document.getElementById('mileage-projected-line');
-      if (legEl) legEl.classList.toggle('hidden', mMode !== 'daily');
-      if (projEl) projEl.classList.toggle('hidden', mMode !== 'daily');
+      if (legEl) legEl.classList.toggle('hidden', isLoadMetric || mMode !== 'daily');
+      if (projEl) projEl.classList.toggle('hidden', isLoadMetric || mMode !== 'daily');
 
       let mBorders = null, mPlannedFlags = null;
-      if (mMode === 'daily') {
+      if (isLoadMetric) {
+        const stCss = getComputedStyle(document.body);
+        const cAccent = stCss.getPropertyValue('--accent').trim() || '#22D3EE';
+        const cMuted = 'rgba(148,163,184,0.16)';
+        const todayIsoStr = getTodayIso();
+        const activePlan = (STATE.trainingPlans || []).find(w => todayIsoStr >= w.start && todayIsoStr <= w.end);
+
+        if (mMode === 'daily') {
+          const dayRuns = STATE.dailyWeek || [];
+          const dayNames = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+          mLabels = dayRuns.length === 7 ? dayRuns.map(d => d.label) : dayNames;
+          const wlIsoList = dayRuns.length === 7 ? dayRuns.map(d => d.iso) : [];
+          const wlDayRuns = wlIsoList.map(iso => (STATE.runs || []).filter(r => r.date === iso));
+          mData = wlDayRuns.map(arr => Math.round(arr.reduce((s, r) => s + (r.load || 0), 0)));
+          mColors = mData.map(v => v > 0 ? cAccent : cMuted);
+          const weeklyTlSum = mData.reduce((a, b) => a + b, 0);
+
+          const curStart = (STATE.meta && STATE.meta.weekStartIso) || (wlIsoList[0] || '');
+          const priorWks = (STATE.weeklyMileage || []).filter(w => w.start && (!curStart || w.start < curStart) && (w.load || 0) > 0);
+          const last4 = priorWks.slice(-4);
+          const latestCtl = (STATE.wellness && STATE.wellness.length) ? Number(STATE.wellness[STATE.wellness.length - 1].ctl || 45) : 45;
+          const avgLoad = last4.length ? (last4.reduce((s, w) => s + w.load, 0) / last4.length) : Math.round(latestCtl * 7);
+          const last3 = priorWks.slice(-3);
+          const threeRising = last3.length === 3 && last3[0].load < last3[1].load && last3[1].load < last3[2].load;
+          const planTitle = activePlan ? String(activePlan.name || '') : '';
+          let loMult = 0.90, hiMult = 1.18, wlBadge = '3:1 Build';
+          if (/race/i.test(planTitle)) { loMult = 0.45; hiMult = 0.70; wlBadge = 'Race Week'; }
+          else if (/taper/i.test(planTitle)) { loMult = 0.65; hiMult = 0.85; wlBadge = 'Taper'; }
+          else if (threeRising) { loMult = 0.70; hiMult = 0.85; wlBadge = '3:1 Deload'; }
+          const sugLo = Math.round((avgLoad * loMult) / 5) * 5;
+          const sugHi = Math.round((avgLoad * hiMult) / 5) * 5;
+          subEl.textContent = `Weekly TL: ${weeklyTlSum} · Suggested: ${sugLo}–${sugHi} (${wlBadge})`;
+          mOpts.scales.y.suggestedMax = Math.max(120, ...mData) * 1.2;
+          mOpts.plugins.tooltip.callbacks = {
+            title: items => {
+              const i = items[0].dataIndex;
+              return wlIsoList[i] ? `${dayNames[i]} · ${fmtFullDate(wlIsoList[i])}` : dayNames[i];
+            },
+            label: ctx => {
+              const runsOnDay = wlDayRuns[ctx.dataIndex] || [];
+              if (!runsOnDay.length) return ' Rest / No load logged';
+              return runsOnDay.map(r => ` ${r.name}: Load ${r.load || 0} (${r.dist.toFixed(1)} km)`);
+            }
+          };
+        } else if (mMode === 'weekly') {
+          const wks = (STATE.weeklyMileage || []).slice(-8);
+          mLabels = wks.map(w => w.label);
+          mData = wks.map(w => Math.round(w.load || 0));
+          mColors = wks.map((_, i) => i === wks.length - 1 ? cAccent : 'rgba(148,163,184,0.35)');
+          const tot = mData.reduce((a, b) => a + b, 0);
+          subEl.textContent = `Last ${wks.length} weeks · Avg ${Math.round(tot / Math.max(1, wks.length))} load/wk`;
+          mOpts.scales.y.suggestedMax = Math.max(200, ...mData) * 1.15;
+          mOpts.plugins.tooltip.callbacks = { label: ctx => ` Weekly Load: ${ctx.parsed.y}` };
+        } else if (mMode === 'monthly') {
+          const map = {};
+          (STATE.runs || []).forEach(r => { const ym = (r.date || '').slice(0, 7); if (ym) map[ym] = (map[ym] || 0) + (r.load || 0); });
+          const keys = Object.keys(map).sort().slice(-12);
+          mLabels = keys.map(ym => { const [y, m] = ym.split('-'); return new Date(Date.UTC(Number(y), Number(m) - 1, 1)).toLocaleDateString('en-US', { month: 'short', year: '2-digit', timeZone: 'UTC' }); });
+          mData = keys.map(k => Math.round(map[k]));
+          mColors = keys.map((_, i) => i === keys.length - 1 ? cAccent : 'rgba(148,163,184,0.35)');
+          subEl.textContent = `Last ${keys.length} months · Total ${mData.reduce((a, b) => a + b, 0)} load`;
+          mOpts.scales.y.suggestedMax = Math.max(500, ...mData) * 1.15;
+          mOpts.plugins.tooltip.callbacks = { label: ctx => ` Monthly Load: ${ctx.parsed.y}` };
+        } else {
+          const map = {};
+          (STATE.runs || []).forEach(r => { const y = (r.date || '').slice(0, 4); if (y) map[y] = (map[y] || 0) + (r.load || 0); });
+          const keys = Object.keys(map).sort();
+          mLabels = keys;
+          mData = keys.map(k => Math.round(map[k]));
+          mColors = keys.map((_, i) => i === keys.length - 1 ? cAccent : 'rgba(148,163,184,0.35)');
+          subEl.textContent = `All-time · Total ${mData.reduce((a, b) => a + b, 0)} load`;
+          mOpts.scales.y.suggestedMax = Math.max(1000, ...mData) * 1.15;
+          mOpts.plugins.tooltip.callbacks = { label: ctx => ` Yearly Load: ${ctx.parsed.y}` };
+        }
+      } else if (mMode === 'daily') {
         const st = getComputedStyle(document.body);
         const cEasy = st.getPropertyValue('--accent').trim() || '#2563EB';
         const cQual = st.getPropertyValue('--load').trim() || '#EA580C';
@@ -2069,11 +2216,7 @@
         const planned = activePlan ? activePlan.days : (STATE.plannedWeek || []);
         const dayRuns = STATE.dailyWeek || [];
 
-        mLabels = dayRuns.map((d, i) => {
-          const pl = planned[i];
-          const sub = d.km > 0 ? (/vo2|tempo|interval|speed|threshold/i.test(d.note || '') || (pl && pl.type === 'quality') ? 'Quality' : (i === 6 || d.km >= 14 ? 'Long' : 'Easy')) : (pl ? pl.note : 'Rest');
-          return [d.label, sub];
-        });
+        mLabels = dayRuns.map(d => d.label);
         mData = dayRuns.map((d, i) => {
           if (d.km > 0) return d.km;
           const pl = planned[i];
@@ -2209,7 +2352,7 @@
             }
             if (val > 0) {
               ctx.fillStyle = mPlannedFlags[i] ? mutedColor : inkColor;
-              ctx.fillText(val.toFixed(1), bar.x, bar.y - 6);
+              ctx.fillText(isLoadMetric ? String(Math.round(val)) : val.toFixed(1), bar.x, bar.y - 6);
             }
           });
           ctx.restore();
@@ -3444,17 +3587,18 @@
 
     let __syncSeq = 0;
     let __lastPayloadSig = '';
-    async function syncFromAppsScript(url) {
+    async function syncFromAppsScript(url, opts = {}) {
       const seq = ++__syncSeq;
       const statusEl = document.getElementById('import-status');
       const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-      const timer = ctrl ? setTimeout(() => ctrl.abort(), 15000) : null;
+      const timer = ctrl ? setTimeout(() => ctrl.abort(), 30000) : null;
       try {
         statusEl.textContent = 'Syncing from Google Sheets...';
         statusEl.className = 'text-xs text-blue-600';
         statusEl.classList.remove('hidden');
         const sep = url.includes('?') ? '&' : '?';
-        const reqUrl = `${url}${sep}tz=${encodeURIComponent(getActiveTz())}`;
+        const freshPart = opts.fresh ? '&fresh=1' : '';
+        const reqUrl = `${url}${sep}tz=${encodeURIComponent(getActiveTz())}${freshPart}`;
         const res = await fetch(reqUrl, ctrl ? { signal: ctrl.signal } : undefined);
         if (timer) clearTimeout(timer);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -3480,7 +3624,7 @@
       } catch (err) {
         if (timer) clearTimeout(timer);
         if (seq !== __syncSeq) return;
-        const msg = err && err.name === 'AbortError' ? 'Timed out (15s)' : (err.message || String(err));
+        const msg = err && err.name === 'AbortError' ? 'Timed out (30s)' : (err.message || String(err));
         statusEl.textContent = `Sync failed: ${msg}`;
         statusEl.className = 'text-xs text-rose-600';
         statusEl.classList.remove('hidden');
@@ -3772,7 +3916,7 @@
         const cutoffMs = new Date(lastIso).getTime() - days * 86400000;
         const fitSlice = allHist.filter(d => !d.iso || new Date(d.iso).getTime() >= cutoffMs);
         const labelMap = { 30: '30 Days', 60: '60 Days', 90: '90 Days', 180: '6 Months', 365: '1 Year' };
-        document.getElementById('title-fitness').textContent = `Overall Fitness Score Over Time (${labelMap[days] || days + ' Days'})`;
+        document.getElementById('title-fitness').textContent = 'Overall Fitness Score Over Time';
         if (fitSlice.length) {
           const f0 = fitSlice[0], f1 = fitSlice[fitSlice.length - 1];
           const peakCtl = Math.max(...fitSlice.map(d => d.ctl));
@@ -3823,6 +3967,138 @@
         const aerBadge = document.getElementById('aerobic-dev-badge');
         if (aerSub && aerBadge && aerBadge.textContent && aerBadge.textContent !== '—') {
           aerSub.textContent = aerBadge.textContent;
+        }
+      
+        // Render Running Fitness Gauge & Breakdown
+        const rfScoreEl = document.getElementById('rf-score');
+        const rfBreakEl = document.getElementById('rf-breakdown');
+        const rfTrack = document.getElementById('rf-gauge-track');
+        const rfFill = document.getElementById('rf-gauge-fill');
+        const rfNeedle = document.getElementById('rf-gauge-needle');
+        if (rfScoreEl && rfBreakEl && rfTrack && rfFill) {
+          const tIso = getTodayIso();
+          const tMs = new Date(tIso + 'T12:00:00Z').getTime();
+          const runs42 = (STATE.runs || []).filter(r => {
+            const d = (tMs - new Date(r.date + 'T12:00:00Z').getTime()) / 86400000;
+            return d >= 0 && d < 42;
+          });
+          const parsePaceSec = s => {
+            const m = String(s || '').match(/(\d+):(\d+)/);
+            return m ? parseInt(m[1], 10) * 60 + parseInt(m[2], 10) : 310;
+          };
+          const fmtMinSec = sec => {
+            const r = Math.round(sec);
+            return `${Math.floor(r / 60)}:${String(r % 60).padStart(2, '0')}`;
+          };
+          const tpSec = parsePaceSec(a.threshPace || '5:10/km');
+          const tpMps = 1000 / tpSec;
+          const vMpm = tpMps * 60;
+          const estVo2 = (-4.60 + 0.182258 * vMpm + 0.000104 * vMpm * vMpm) / 0.88;
+
+          let z12s = 0, z3s = 0, z4s = 0, z5s = 0, maxKm42 = 0, fastReps = 0;
+          runs42.forEach(r => {
+            if ((r.dist || 0) > maxKm42) maxKm42 = r.dist;
+            if (Array.isArray(r.zSecs)) {
+              z12s += (r.zSecs[0] || 0) + (r.zSecs[1] || 0);
+              z3s += (r.zSecs[2] || 0);
+              z4s += (r.zSecs[3] || 0);
+              z5s += (r.zSecs[4] || 0);
+            }
+            if ((r.paceSec && r.paceSec <= tpSec * 0.96) || (r.watts && r.watts >= 280) || (r.cad && r.cad >= 184)) fastReps++;
+          });
+          const latestW = (STATE.wellness && STATE.wellness.length) ? STATE.wellness[STATE.wellness.length - 1] : {};
+          const ctlVal = Number(latestW.ctl || 45);
+          const effVal = Number(a.eff30 || 1.55);
+          const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+
+          const enduScore = clamp(25 + (Math.min(28, z12s / 3600) / 28) * 26 + (Math.min(22, maxKm42) / 22) * 14 + (Math.min(1.85, effVal) / 1.85) * 18, 20, 99);
+          const thrScore  = clamp(22 + (Math.min(200, (z4s + z3s * 0.35) / 60) / 200) * 28 + (Math.min(65, ctlVal) / 65) * 25, 20, 99);
+          const spdBase   = clamp(94 - (tpSec - 210) * 0.34, 25, 95);
+          const spdScore  = clamp(spdBase * 0.68 + (Math.min(40, z5s / 60) / 40) * 22, 20, 99);
+          const sprScore  = clamp(40 + (Math.min(25, z5s / 60) / 25) * 14 + Math.min(6, fastReps) * 2.2, 20, 99);
+          const overall   = clamp(0.35 * enduScore + 0.30 * thrScore + 0.20 * spdScore + 0.15 * sprScore, 20, 99);
+
+          rfScoreEl.textContent = overall.toFixed(1);
+          const vo2Out = document.getElementById('rf-vo2');
+          const tpOut = document.getElementById('rf-tp');
+          const lthrOut = document.getElementById('rf-lthr');
+          if (vo2Out) vo2Out.textContent = estVo2.toFixed(0);
+          if (tpOut) tpOut.textContent = `${fmtMinSec(tpSec)}/km`;
+          if (lthrOut) lthrOut.textContent = (a.zones && a.zones.lthr) ? `${a.zones.lthr} bpm` : '—';
+
+          // Linear 0-100 angle mapping (50 = dead center 90°) with progressive tier widths (40 -> 20 -> 15 -> 10 -> 8 -> 7)
+          const tiers = [
+            { min: 0,  max: 40,  w: 40 },
+            { min: 40, max: 60,  w: 20 },
+            { min: 60, max: 75,  w: 15 },
+            { min: 75, max: 85,  w: 10 },
+            { min: 85, max: 93,  w: 8 },
+            { min: 93, max: 100, w: 7 }
+          ];
+          const wSum = tiers.reduce((s, t) => s + t.w, 0);
+          const cx = 120, cy = 116, rad = 92, gapDeg = 5.4;
+          const usableDeg = 180 - gapDeg * (tiers.length - 1);
+          const polar = (deg, r) => {
+            const radA = (deg * Math.PI) / 180;
+            return [cx + r * Math.cos(radA), cy - r * Math.sin(radA)];
+          };
+          const arcPath = (a0, a1) => {
+            const [x0, y0] = polar(a0, rad);
+            const [x1, y1] = polar(a1, rad);
+            return `M ${x0.toFixed(2)} ${y0.toFixed(2)} A ${rad} ${rad} 0 0 1 ${x1.toFixed(2)} ${y1.toFixed(2)}`;
+          };
+
+          let cursorDeg = 180, trackHtml = '', fillHtml = '', pointerRot = 0;
+          tiers.forEach((t, idx) => {
+            const segDeg = (t.w / wSum) * usableDeg;
+            const aStart = cursorDeg;
+            const aEnd = cursorDeg - segDeg;
+            const fullD = arcPath(aStart, aEnd);
+            trackHtml += `<path d="${fullD}" fill="none" stroke="currentColor" class="ed-muted opacity-15" stroke-width="7.5" stroke-linecap="round"/>`;
+            const frac = clamp((overall - t.min) / (t.max - t.min), 0, 1);
+            if (frac > 0) {
+              const aFillEnd = aStart - segDeg * frac;
+              const fillD = arcPath(aStart, aFillEnd);
+              fillHtml += `<path d="${fillD}" fill="none" stroke="url(#rf-arc-grad)" stroke-width="7.5" stroke-linecap="round"/>`;
+            }
+            if (overall >= t.min && (overall <= t.max || idx === tiers.length - 1)) {
+              const aNeedle = aStart - segDeg * frac;
+              pointerRot = 180 - aNeedle;
+            }
+            cursorDeg = aEnd - gapDeg;
+          });
+          rfTrack.innerHTML = trackHtml;
+          rfFill.innerHTML = fillHtml;
+          if (rfNeedle) {
+            rfNeedle.style.transform = `rotate(${pointerRot.toFixed(1)}deg)`;
+          }
+
+          const rows = [
+            ['Endurance', `${fmtMinSec(tpSec * 1.15)}–${fmtMinSec(tpSec * 1.32)}/km`, enduScore],
+            ['Threshold', `${fmtMinSec(tpSec * 0.97)}–${fmtMinSec(tpSec * 1.06)}/km`, thrScore],
+            ['Speed', `${fmtMinSec(tpSec * 0.85)}–${fmtMinSec(tpSec * 0.96)}/km`, spdScore],
+            ['Sprint', `<${fmtMinSec(tpSec * 0.85)}/km`, sprScore]
+          ];
+          rfBreakEl.innerHTML = rows.map(([lbl, range, sc]) => {
+            const bars = tiers.map((t, bi) => {
+              const frac = clamp((sc - t.min) / (t.max - t.min), 0, 1);
+              const segColor = bi < 2 ? 'var(--accent)' : bi < 4 ? 'var(--pos)' : 'var(--indigo)';
+              return `
+                <div class="h-1.5 rounded-full overflow-hidden" style="flex: ${t.w}; background: color-mix(in srgb, var(--ink) 12%, transparent);">
+                  <div class="h-full rounded-full" style="width: ${(frac * 100).toFixed(1)}%; background: ${segColor};"></div>
+                </div>
+              `;
+            }).join('');
+            return `
+              <div>
+                <div class="flex items-baseline justify-between gap-2 mb-1.5">
+                  <div class="text-xs font-medium ed-ink">${lbl} <span class="text-[11px] ed-muted font-normal">(${range})</span></div>
+                  <div class="font-mono-num text-xs font-semibold ed-ink">${sc.toFixed(1)}</div>
+                </div>
+                <div class="flex items-center gap-1">${bars}</div>
+              </div>
+            `;
+          }).join('');
         }
       }
       window.renderPerformance = renderPerformance;
@@ -5211,6 +5487,24 @@
         monthly: document.getElementById('mileage-mode-monthly'),
         yearly: document.getElementById('mileage-mode-yearly')
       };
+      const metricBtns = {
+        km: document.getElementById('mileage-metric-km'),
+        load: document.getElementById('mileage-metric-load')
+      };
+      Object.entries(metricBtns).forEach(([metric, btn]) => {
+        if (!btn) return;
+        btn.addEventListener('click', () => {
+          STATE.mileageMetric = metric;
+          Object.entries(metricBtns).forEach(([m, b]) => {
+            if (!b) return;
+            b.className = m === metric
+              ? 'px-2.5 py-1 text-[11px] font-mono-num uppercase ed-seg-active transition'
+              : 'px-2.5 py-1 text-[11px] font-mono-num uppercase ed-muted transition';
+          });
+          renderCharts();
+        });
+      });
+
       Object.entries(mileageBtns).forEach(([mode, btn]) => {
         btn.addEventListener('click', () => {
           STATE.mileageMode = mode;
@@ -5624,7 +5918,7 @@
         const url = document.getElementById('apps-script-url').value.trim();
         if (!url) return;
         try { localStorage.setItem('running_apps_script_url', url); } catch (_) {}
-        syncFromAppsScript(url);
+        syncFromAppsScript(url, { fresh: true });
       });
 
       document.getElementById('btn-apply-import').addEventListener('click', async () => {
