@@ -2639,32 +2639,46 @@
       if (runsViewAll) renderRunsSubpage();
     }
 
-    function openRunsSubpage(catId = 'all') {
+    function openRunsSubpage(catId = 'all', opts = {}) {
       runsCatFilter = catId || 'all';
       runsPeriodFilter = 'all';
       runsViewAll = true;
+      if (window.__setActiveSubpage) window.__setActiveSubpage({ type: 'runs', cat: runsCatFilter }, !opts.skipSave);
       const subEl = document.getElementById('runs-subpage');
       if (!subEl) return;
       renderRunsSubpage();
-      subEl.classList.remove('hidden');
-      void subEl.offsetWidth;
-      requestAnimationFrame(() => {
-        subEl.style.transform = 'translate3d(0, 0, 0)';
-        setTimeout(() => { if (runsViewAll && !subEl.classList.contains('hidden')) subEl.style.transform = 'none'; }, 340); if (window.__updateScrollBot) window.__updateScrollBot();
-      });
+      if (opts.instant) {
+        const prevTr = subEl.style.transition;
+        subEl.style.transition = 'none';
+        subEl.classList.remove('hidden');
+        subEl.style.transform = 'none';
+        void subEl.offsetWidth;
+        subEl.style.transition = prevTr;
+        if (window.__updateScrollBot) window.__updateScrollBot();
+      } else {
+        subEl.classList.remove('hidden');
+        void subEl.offsetWidth;
+        requestAnimationFrame(() => {
+          subEl.style.transform = 'translate3d(0, 0, 0)';
+          setTimeout(() => { if (runsViewAll && !subEl.classList.contains('hidden')) subEl.style.transform = 'none'; }, 340);
+          if (window.__updateScrollBot) window.__updateScrollBot();
+        });
+      }
       const sc = document.getElementById('runs-subpage-scroll');
-      if (sc) sc.scrollTop = 0;
+      if (sc && !opts.preserveScroll) sc.scrollTop = 0;
     }
 
     function closeRunsSubpage() {
       runsViewAll = false;
+      if (window.__setActiveSubpage) window.__setActiveSubpage(null, true);
       const subEl = document.getElementById('runs-subpage');
       if (!subEl || subEl.classList.contains('hidden')) return;
       if (subEl.style.transform === 'none') { subEl.style.transform = 'translate3d(0, 0, 0)'; void subEl.offsetWidth; }
       subEl.style.transform = 'translate3d(100%, 0, 0)';
       setTimeout(() => {
         if (!runsViewAll) subEl.classList.add('hidden');
-      if (window.__updateScrollBot) window.__updateScrollBot(); }, 330);
+        if (window.__updateScrollBot) window.__updateScrollBot();
+      }, 330);
     }
 
     function renderRunsSubpage() {
@@ -4470,15 +4484,30 @@
         });
         if (view === 'perf') renderPerformance();
         if (view === 'athlete') { renderAthlete(); if (typeof renderRacePlanner === 'function') renderRacePlanner(); }
+        if (opts.instant) {
+          const mPill = document.getElementById('mnav-pill');
+          const slots = [0, 1, 3, 4];
+          if (mPill) {
+            mPill.style.transition = 'none';
+            mPill.style.transform = `translate3d(${(slots[idx] ?? 0) * 100}%, 0, 0)`;
+            void mPill.offsetWidth;
+            mPill.style.transition = 'transform 320ms cubic-bezier(0.22, 1.18, 0.36, 1)';
+          }
+        }
         tabTrack.style.transition = opts.instant ? 'none' : 'transform 280ms cubic-bezier(0.22, 1, 0.36, 1)';
         tabTrack.style.transform = `translate3d(-${idx * 100}%, 0, 0)`;
-        if (prevView !== view) {
+        if (opts.instant) {
+          Object.entries(views).forEach(([k, [vEl]]) => {
+            vEl.classList.toggle('tab-pane-inactive', k !== STATE.activeView);
+          });
+        } else if (prevView !== view) {
           slideTimer = setTimeout(() => {
             Object.entries(views).forEach(([k, [vEl]]) => {
               vEl.classList.toggle('tab-pane-inactive', k !== STATE.activeView);
             });
           }, 290);
         }
+        if (!opts.skipSave && window.__saveNavState) window.__saveNavState();
       }
 
       tabOverview.addEventListener('click', () => setView('overview'));
@@ -4948,22 +4977,34 @@
 
       const perfSubEl = document.getElementById('perf-subpage');
       const closePerfSubpage = () => {
+        if (window.__setActiveSubpage) window.__setActiveSubpage(null, true);
         if (!perfSubEl || perfSubEl.classList.contains('hidden')) return;
         if (perfSubEl.style.transform === 'none') { perfSubEl.style.transform = 'translate3d(0, 0, 0)'; void perfSubEl.offsetWidth; }
         perfSubEl.style.transform = 'translate3d(100%, 0, 0)';
         setTimeout(() => { perfSubEl.classList.add('hidden'); perfSubEl.style.boxShadow = ''; if (window.__updateScrollBot) window.__updateScrollBot(); }, 330);
       };
-      const openPerfSubpage = mode => {
+      const openPerfSubpage = (mode, opts = {}) => {
         if (!perfSubEl) return;
+        if (window.__setActiveSubpage) window.__setActiveSubpage({ type: 'perf', mode }, !opts.skipSave);
         document.getElementById('perf-panel-pbs')?.classList.toggle('hidden', mode !== 'pbs');
         document.getElementById('perf-panel-aerobic')?.classList.toggle('hidden', mode !== 'aerobic');
         const t = document.getElementById('perf-subpage-title');
         if (t) t.textContent = mode === 'aerobic' ? 'Aerobic Development' : 'Personal Bests';
-        perfSubEl.classList.remove('hidden');
-        void perfSubEl.offsetWidth;
-        requestAnimationFrame(() => { perfSubEl.style.transform = 'translate3d(0, 0, 0)'; setTimeout(() => { if (!perfSubEl.classList.contains('hidden')) perfSubEl.style.transform = 'none'; }, 340); if (window.__updateScrollBot) window.__updateScrollBot(); });
+        if (opts.instant) {
+          const prevTr = perfSubEl.style.transition;
+          perfSubEl.style.transition = 'none';
+          perfSubEl.classList.remove('hidden');
+          perfSubEl.style.transform = 'none';
+          void perfSubEl.offsetWidth;
+          perfSubEl.style.transition = prevTr;
+          if (window.__updateScrollBot) window.__updateScrollBot();
+        } else {
+          perfSubEl.classList.remove('hidden');
+          void perfSubEl.offsetWidth;
+          requestAnimationFrame(() => { perfSubEl.style.transform = 'translate3d(0, 0, 0)'; setTimeout(() => { if (!perfSubEl.classList.contains('hidden')) perfSubEl.style.transform = 'none'; }, 340); if (window.__updateScrollBot) window.__updateScrollBot(); });
+        }
         const sc = document.getElementById('perf-subpage-scroll');
-        if (sc) sc.scrollTop = 0;
+        if (sc && !opts.preserveScroll) sc.scrollTop = 0;
       };
       document.getElementById('btn-perf-back')?.addEventListener('click', closePerfSubpage);
       document.querySelectorAll('button[data-perf-card]').forEach(b => {
@@ -4973,30 +5014,45 @@
 
       const athSubEl = document.getElementById('ath-subpage');
       const closeAthSubpage = () => {
+        if (window.__setActiveSubpage) window.__setActiveSubpage(null, true);
         if (!athSubEl || athSubEl.classList.contains('hidden')) return;
         if (athSubEl.style.transform === 'none') { athSubEl.style.transform = 'translate3d(0, 0, 0)'; void athSubEl.offsetWidth; }
         athSubEl.style.transform = 'translate3d(100%, 0, 0)';
         setTimeout(() => { athSubEl.classList.add('hidden'); athSubEl.style.boxShadow = ''; if (window.__updateScrollBot) window.__updateScrollBot(); }, 330);
       };
-      const openAthSubpage = mode => {
+      const openAthSubpage = (mode, opts = {}) => {
         if (!athSubEl) return;
+        if (window.__setActiveSubpage) window.__setActiveSubpage({ type: 'ath', mode }, !opts.skipSave);
         ['planner', 'zones', 'schedule', 'brain'].forEach(k => {
           document.getElementById('ath-panel-' + k)?.classList.toggle('hidden', k !== mode);
         });
         const tMap = { planner: 'Race Planner', zones: 'Zones & Baselines', schedule: 'Weekly Structure', brain: "Coach's Brain" };
         const t = document.getElementById('ath-subpage-title');
         if (t) t.textContent = tMap[mode] || 'Athlete';
-        athSubEl.classList.remove('hidden');
-        void athSubEl.offsetWidth;
-        requestAnimationFrame(() => {
-          athSubEl.style.transform = 'translate3d(0, 0, 0)';
-          setTimeout(() => { if (!athSubEl.classList.contains('hidden')) athSubEl.style.transform = 'none'; }, 340); if (window.__updateScrollBot) window.__updateScrollBot();
+        if (opts.instant) {
+          const prevTr = athSubEl.style.transition;
+          athSubEl.style.transition = 'none';
+          athSubEl.classList.remove('hidden');
+          athSubEl.style.transform = 'none';
+          void athSubEl.offsetWidth;
+          athSubEl.style.transition = prevTr;
+          if (window.__updateScrollBot) window.__updateScrollBot();
           if (mode === 'planner' && typeof renderRacePlanner === 'function') {
-            setTimeout(() => renderRacePlanner(), 60);
+            requestAnimationFrame(() => renderRacePlanner());
           }
-        });
+        } else {
+          athSubEl.classList.remove('hidden');
+          void athSubEl.offsetWidth;
+          requestAnimationFrame(() => {
+            athSubEl.style.transform = 'translate3d(0, 0, 0)';
+            setTimeout(() => { if (!athSubEl.classList.contains('hidden')) athSubEl.style.transform = 'none'; }, 340); if (window.__updateScrollBot) window.__updateScrollBot();
+            if (mode === 'planner' && typeof renderRacePlanner === 'function') {
+              setTimeout(() => renderRacePlanner(), 60);
+            }
+          });
+        }
         const sc = document.getElementById('ath-subpage-scroll');
-        if (sc) sc.scrollTop = 0;
+        if (sc && !opts.preserveScroll) sc.scrollTop = 0;
       };
       document.getElementById('btn-ath-back')?.addEventListener('click', closeAthSubpage);
       document.querySelectorAll('button[data-ath-card]').forEach(b => {
@@ -5901,6 +5957,59 @@
         topZone.addEventListener('touchend', goTop, { passive: false });
         topZone.addEventListener('click', goTop);
       }
+      const NAV_STATE_KEY = 'stride_nav_state_v1';
+      let __activeSubpage = null;
+      const saveNavState = scrollOverride => {
+        try {
+          const sy = typeof scrollOverride === 'number' ? scrollOverride : getCurrentScrollY();
+          localStorage.setItem(NAV_STATE_KEY, JSON.stringify({
+            activeView: STATE.activeView || 'overview',
+            subpage: __activeSubpage,
+            scrollY: Math.max(0, Math.round(sy || 0))
+          }));
+        } catch (_) {}
+      };
+      window.__saveNavState = saveNavState;
+      window.__setActiveSubpage = (sp, doSave = true) => {
+        __activeSubpage = sp || null;
+        if (doSave) saveNavState();
+      };
+      let __scrollSaveTimer = null;
+      const scheduleNavScrollSave = () => {
+        if (__scrollSaveTimer) clearTimeout(__scrollSaveTimer);
+        __scrollSaveTimer = setTimeout(() => saveNavState(), 250);
+      };
+      (getAppScrollEl() || window).addEventListener('scroll', scheduleNavScrollSave, { passive: true });
+      ['runs-subpage-scroll', 'perf-subpage-scroll', 'ath-subpage-scroll'].forEach(id => {
+        document.getElementById(id)?.addEventListener('scroll', scheduleNavScrollSave, { passive: true });
+      });
+      document.addEventListener('visibilitychange', () => { if (document.hidden) saveNavState(); });
+      window.addEventListener('pagehide', () => saveNavState());
+      try {
+        const rawNav = localStorage.getItem(NAV_STATE_KEY);
+        if (rawNav) {
+          const savedNav = JSON.parse(rawNav);
+          if (savedNav && typeof savedNav === 'object') {
+            if (savedNav.activeView && TAB_ORDER.includes(savedNav.activeView)) {
+              setView(savedNav.activeView, { instant: true, skipSave: true });
+            }
+            const sp = savedNav.subpage;
+            if (sp && sp.type === 'runs') {
+              openRunsSubpage(sp.cat || 'all', { instant: true, preserveScroll: true, skipSave: true });
+            } else if (sp && sp.type === 'perf') {
+              openPerfSubpage(sp.mode || 'pbs', { instant: true, preserveScroll: true, skipSave: true });
+            } else if (sp && sp.type === 'ath') {
+              openAthSubpage(sp.mode || 'planner', { instant: true, preserveScroll: true, skipSave: true });
+            }
+            if (typeof savedNav.scrollY === 'number' && savedNav.scrollY > 0) {
+              requestAnimationFrame(() => {
+                scrollCurrentToY(savedNav.scrollY, false);
+                updateScrollBot();
+              });
+            }
+          }
+        }
+      } catch (_) {}
       updateScrollBot();
       if (btnScrollBot) {
         let lastBotTs = 0;
