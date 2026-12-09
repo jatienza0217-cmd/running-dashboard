@@ -161,13 +161,13 @@
       -webkit-backdrop-filter: blur(22px) saturate(185%);
       border: 0.5px solid rgba(255, 255, 255, 0.16);
       border-radius: 18px;
-      box-shadow: 0 18px 42px -12px rgba(0, 0, 0, 0.45), 0 4px 12px -2px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+      box-shadow: 0 14px 28px -12px rgba(0, 0, 0, 0.44), 0 4px 10px -2px rgba(0, 0, 0, 0.20), inset 0 1px 0 rgba(255, 255, 255, 0.16);
       transition: background 260ms ease, border-color 260ms ease, box-shadow 260ms ease;
     }
     body.light-mode .ov-hero-surface {
       background: linear-gradient(155deg, color-mix(in srgb, var(--surface) 84%, transparent) 0%, color-mix(in srgb, var(--surface) 64%, transparent) 100%);
       border: 0.5px solid rgba(255, 255, 255, 0.78);
-      box-shadow: 0 16px 38px -12px rgba(18, 22, 56, 0.12), 0 4px 12px -2px rgba(18, 22, 56, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.90);
+      box-shadow: 0 12px 26px -10px rgba(18, 22, 56, 0.11), 0 4px 10px -2px rgba(18, 22, 56, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.90);
     }
     .ov-hero-surface[data-phase="build"] {
       background: linear-gradient(155deg, color-mix(in srgb, var(--accent) 9%, color-mix(in srgb, var(--surface) 76%, transparent)) 0%, color-mix(in srgb, var(--surface) 60%, transparent) 100%);
@@ -195,6 +195,35 @@
     @media (hover: hover) {
       .ov-raised-tile:hover { transform: translateY(-1px); }
     }
+    .rp-field {
+      background: color-mix(in srgb, var(--elevated) 55%, var(--surface) 45%);
+      border: 0.5px solid var(--border);
+      border-radius: 12px;
+      box-shadow: 0 4px 12px -4px rgba(0, 0, 0, 0.28), inset 0 0.5px 0 rgba(255, 255, 255, 0.10);
+      transition: border-color 180ms ease, box-shadow 180ms ease, background 180ms ease;
+    }
+    body.light-mode .rp-field {
+      background: color-mix(in srgb, var(--surface) 78%, var(--elevated) 22%);
+      box-shadow: 0 2px 8px -2px rgba(18, 22, 56, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.80);
+    }
+    .rp-field:focus {
+      outline: none;
+      border-color: var(--accent) !important;
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    }
+    .rp-pill {
+      background: color-mix(in srgb, var(--surface) 72%, transparent);
+      border: 0.5px solid var(--border);
+      border-radius: 10px;
+      box-shadow: 0 2px 8px -3px rgba(0, 0, 0, 0.22), inset 0 0.5px 0 rgba(255, 255, 255, 0.14);
+      transition: transform 160ms ease, border-color 180ms ease, background 180ms ease;
+    }
+    body.light-mode .rp-pill {
+      background: color-mix(in srgb, var(--surface) 88%, transparent);
+      box-shadow: 0 2px 7px -3px rgba(18, 22, 56, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    }
+    .rp-seg { padding: 2px; border-radius: 10px; overflow: hidden; }
+    .rp-seg > button { border-radius: 8px !important; }
     #kpi-mileage-bar {
       transition: width 280ms cubic-bezier(0.22, 1, 0.36, 1);
     }
@@ -250,6 +279,21 @@
       transform-origin: center bottom;
       transform: translate3d(0, 0, 0) scale(1);
     }
+    #mnav-glass-wrap {
+      filter: drop-shadow(0 10px 26px rgba(0, 0, 0, 0.24));
+    }
+    body.light-mode #mnav-glass-wrap {
+      filter: drop-shadow(0 8px 22px rgba(18, 22, 56, 0.10));
+    }
+    #mnav-rim-top { stop-color: rgba(255, 255, 255, 0.40); }
+    #mnav-rim-mid { stop-color: rgba(255, 255, 255, 0.12); }
+    #mnav-rim-bot { stop-color: rgba(0, 0, 0, 0.18); }
+    body.light-mode #mnav-rim-top { stop-color: rgba(255, 255, 255, 0.94); }
+    body.light-mode #mnav-rim-mid { stop-color: rgba(255, 255, 255, 0.40); }
+    body.light-mode #mnav-rim-bot { stop-color: rgba(15, 23, 42, 0.07); }
+    #mnav-sheen-top { stop-color: rgba(255, 255, 255, 0.34); }
+    #mnav-sheen-bot { stop-color: rgba(255, 255, 255, 0); }
+    body.light-mode #mnav-sheen-top { stop-color: rgba(255, 255, 255, 0.72); }
     body.glass-tinted .liquid-glass {
       background: rgba(23, 27, 58, 0.80);
       border-color: rgba(123, 134, 255, 0.26);
@@ -289,20 +333,23 @@
       transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease, color 180ms ease;
     }
     #mnav-coach-btn {
-      background: linear-gradient(135deg, #22D3EE 0%, #A855F7 100%);
-      color: #0E1026;
-      border: 2.5px solid rgba(23, 27, 58, 0.92);
-      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.42), 0 0 18px rgba(34, 211, 238, 0.28);
+      background: linear-gradient(145deg, #22d3ee 0%, #6366f1 52%, #a855f7 100%);
+      background-clip: padding-box;
+      border: none;
+      color: #FFFFFF;
+      box-shadow: 0 6px 18px -4px rgba(34, 211, 238, 0.34), 0 4px 10px rgba(0, 0, 0, 0.26), inset 0 1px 1.5px rgba(255, 255, 255, 0.44), inset 0 -1.5px 3px rgba(0, 0, 0, 0.18);
       transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms ease;
     }
     body.light-mode #mnav-coach-btn {
-      border-color: rgba(255, 255, 255, 0.95);
+      border: none;
       color: #FFFFFF;
-      box-shadow: 0 8px 20px rgba(14, 16, 38, 0.22), 0 0 14px rgba(85, 97, 255, 0.22);
+      box-shadow: 0 6px 16px -4px rgba(85, 97, 255, 0.26), 0 3px 8px rgba(14, 16, 38, 0.12), inset 0 1px 1.5px rgba(255, 255, 255, 0.56), inset 0 -1.5px 3px rgba(18, 22, 56, 0.12);
     }
     body[class*="palette-"]:not(.palette-magic) #mnav-coach-btn {
-      background: linear-gradient(135deg, var(--accent) 0%, var(--indigo) 100%);
-      color: var(--bg);
+      background: linear-gradient(145deg, color-mix(in srgb, var(--accent) 88%, #ffffff) 0%, var(--indigo) 100%);
+      border: none;
+      color: #FFFFFF;
+      box-shadow: 0 6px 16px -4px color-mix(in srgb, var(--accent) 36%, transparent), 0 3px 8px rgba(0, 0, 0, 0.20), inset 0 1px 1.5px rgba(255, 255, 255, 0.48), inset 0 -1.5px 3px rgba(0, 0, 0, 0.14);
     }
     body.light-mode[class*="palette-"]:not(.palette-magic) #mnav-coach-btn {
       color: #FFFFFF;
@@ -411,19 +458,19 @@
         </nav>
 
         <div class="w-full md:w-auto flex items-center justify-between md:justify-end gap-2 flex-nowrap">
-          <div class="inline-flex border ed-rule shrink-0" role="group" aria-label="Timeframe">
+          <div class="inline-flex rp-pill rp-seg shrink-0" role="group" aria-label="Timeframe">
             <button type="button" id="range-7d" class="px-2 sm:px-2.5 py-1 text-[10px] sm:text-[11px] font-mono-num uppercase ed-muted transition">7D</button>
             <button type="button" id="range-14d" class="px-2 sm:px-2.5 py-1 text-[10px] sm:text-[11px] font-mono-num uppercase ed-seg-active transition">14D</button>
           </div>
-          <button type="button" id="btn-open-coach" class="inline-flex items-center h-8 px-2.5 sm:px-3 border ed-rule text-[10px] sm:text-[11px] font-mono-num uppercase tracking-wider ed-accent ed-hover-ink transition whitespace-nowrap shrink-0">Ask Coach</button>
+          <button type="button" id="btn-open-coach" class="rp-pill inline-flex items-center h-8 px-2.5 sm:px-3 text-[10px] sm:text-[11px] font-mono-num font-semibold uppercase tracking-wider ed-accent active:scale-[0.97] whitespace-nowrap shrink-0">Ask Coach</button>
         </div>
       </div>
     </header>
 
-    <div id="tab-viewport" style="overflow-x: clip;">
+    <div id="tab-viewport" class="-mx-4 sm:-mx-6 lg:-mx-8" style="overflow-x: clip;">
       <div id="tab-track" class="flex items-start w-full will-change-transform" style="transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);">
     <!-- OVERVIEW VIEW -->
-    <main id="view-overview" class="min-w-full max-w-full shrink-0 mt-0 space-y-7">
+    <main id="view-overview" class="min-w-full max-w-full shrink-0 px-4 sm:px-6 lg:px-8 mt-0 space-y-7">
       <!-- Overview Section Jump Bar -->
       <div id="ov-sticky-nav" class="py-2.5 border-b ed-rule flex flex-wrap items-center justify-between gap-2">
         <div class="flex flex-wrap items-center gap-1.5 font-mono-num text-[10px] uppercase tracking-wider">
@@ -537,7 +584,7 @@
             <h2 class="text-lg font-bold tracking-tight mt-0.5">Volume vs. Weekly Target</h2>
             <p id="sub-mileage" class="text-xs ed-muted mt-0.5">Present week · Mon Nov 30 – Sun Dec 06</p>
           </div>
-          <div class="inline-flex border ed-rule">
+          <div class="inline-flex rp-pill rp-seg">
             <button type="button" id="mileage-mode-daily" class="px-2.5 py-1 text-[11px] font-mono-num uppercase ed-seg-active transition">Daily</button>
             <button type="button" id="mileage-mode-weekly" class="px-2.5 py-1 text-[11px] font-mono-num uppercase ed-muted transition">Weekly</button>
             <button type="button" id="mileage-mode-monthly" class="px-2.5 py-1 text-[11px] font-mono-num uppercase ed-muted transition">Monthly</button>
@@ -618,7 +665,7 @@
                 <h3 id="title-form" class="text-sm font-semibold">Form (TSB)</h3>
                 <p id="sub-form" class="font-mono-num text-[11px] ed-muted">Fitness − Fatigue</p>
               </div>
-              <div class="inline-flex border ed-rule shrink-0">
+              <div class="inline-flex rp-pill rp-seg shrink-0">
                 <button type="button" id="form-mode-tsb" class="px-2 py-0.5 text-[11px] font-mono-num uppercase ed-seg-active">TSB</button>
                 <button type="button" id="form-mode-ctl" class="px-2 py-0.5 text-[11px] font-mono-num uppercase ed-muted">CTL/ATL</button>
                 <button type="button" id="form-mode-ramp" class="px-2 py-0.5 text-[11px] font-mono-num uppercase ed-muted">RAMP</button>
@@ -635,7 +682,7 @@
                 <h3 class="text-sm font-semibold">Heart Rate Zone Split</h3>
                 <p id="sub-zones" class="font-mono-num text-[11px] ed-muted">Time &amp; % in S1–S3 and Z1–Z5</p>
               </div>
-              <div class="inline-flex border ed-rule shrink-0">
+              <div class="inline-flex rp-pill rp-seg shrink-0">
                 <button type="button" id="zone-mode-summary" class="px-2 py-0.5 text-[11px] font-mono-num uppercase ed-seg-active">This Week</button>
                 <button type="button" id="zone-mode-runs" class="px-2 py-0.5 text-[11px] font-mono-num uppercase ed-muted">By Run</button>
               </div>
@@ -681,24 +728,24 @@
           </div>
           <span id="journal-date" class="font-mono-num text-[11px] ed-muted hidden sm:inline">LIVE EDITION</span>
         </div>
-        <div id="taper-monitor-card" class="hidden mb-5 p-4 border ed-rule ed-surface rounded-xl">
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+        <div id="taper-monitor-card" class="hidden mb-4 ov-raised-tile p-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
             <span id="taper-badge" class="font-mono-num text-[10px] uppercase tracking-[0.10em] ed-accent">Race Taper Monitor</span>
-            <span id="taper-verdict" class="font-mono-num text-[11px] font-semibold ed-pos">—</span>
+            <span id="taper-verdict" class="px-2 py-0.5 rounded-full font-mono-num text-[10px] font-semibold ed-pos">—</span>
           </div>
-          <div id="taper-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs"></div>
+          <div id="taper-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-3.5 text-xs"></div>
         </div>
 
         <!-- Side-by-Side Contrast: Current Shape vs A-Race Goal -->
-        <div class="mb-6 grid grid-cols-1 sm:grid-cols-2 rounded-xl border ed-rule ed-grad-card divide-y sm:divide-y-0 sm:divide-x ed-rule overflow-hidden">
+        <div class="mb-6 ov-raised-tile grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x ed-rule overflow-hidden">
           <div class="p-4">
             <div class="font-mono-num text-[10px] uppercase tracking-[0.08em] ed-accent">Current Shape</div>
-            <div id="contrast-current-val" class="font-mono-num text-xl font-semibold mt-1 ed-ink">Garmin 1:52:47 · 5:20/km</div>
+            <div id="contrast-current-val" class="text-lg font-bold tracking-tight mt-1 ed-ink">Garmin 1:52:47 · 5:20/km</div>
             <div id="contrast-current-sub" class="font-mono-num text-[11px] ed-muted mt-1">Threshold 5:10/km · VO2 Max 48 · eFTP 294 W</div>
           </div>
           <div class="p-4">
             <div class="font-mono-num text-[10px] uppercase tracking-[0.08em] ed-pos">A-Race Target</div>
-            <div id="contrast-goal-val" class="font-mono-num text-xl font-semibold mt-1 ed-ink">Sub-2:00 · 5:41/km</div>
+            <div id="contrast-goal-val" class="text-lg font-bold tracking-tight mt-1 ed-ink">Sub-2:00 · 5:41/km</div>
             <div id="contrast-goal-sub" class="font-mono-num text-[11px] ed-pos mt-1">+21s/km pace cushion · Taipei HM Dec 20</div>
           </div>
         </div>
@@ -723,20 +770,20 @@
     </main>
 
     <!-- RUN LOG VIEW -->
-    <section id="view-runs" class="min-w-full max-w-full shrink-0 tab-pane-inactive mt-6 space-y-6">
+    <section id="view-runs" class="min-w-full max-w-full shrink-0 px-4 sm:px-6 lg:px-8 tab-pane-inactive mt-6 space-y-6">
       <!-- Top 3-Metric Summary Pill -->
       <div id="runs-summary-card" class="py-2 grid grid-cols-3 divide-x ed-rule text-center">
-        <div class="px-1">
-          <div id="runs-stat-total" class="font-mono-num text-xl sm:text-2xl font-bold ed-ink">432</div>
-          <div class="text-[11px] ed-muted mt-0.5">Total runs</div>
+        <div class="px-1 flex flex-col items-center justify-end">
+          <div id="runs-stat-total" class="font-mono-num text-xl sm:text-2xl font-bold leading-none ed-ink">432</div>
+          <div class="text-[11px] ed-muted mt-1.5">Total runs</div>
         </div>
-        <div class="px-1">
-          <div id="runs-stat-status" class="text-base sm:text-xl font-bold ed-pos leading-tight pt-0.5">Productive</div>
-          <div class="text-[11px] ed-muted mt-0.5">Training status</div>
+        <div class="px-1 flex flex-col items-center justify-end">
+          <div id="runs-stat-status" class="text-xl sm:text-2xl font-bold leading-none ed-pos">Productive</div>
+          <div class="text-[11px] ed-muted mt-1.5">Training status</div>
         </div>
-        <div class="px-1">
-          <div id="runs-stat-streak" class="font-mono-num text-xl sm:text-2xl font-bold ed-accent">12w</div>
-          <div class="text-[11px] ed-muted mt-0.5">Week streak</div>
+        <div class="px-1 flex flex-col items-center justify-end">
+          <div id="runs-stat-streak" class="font-mono-num text-xl sm:text-2xl font-bold leading-none ed-accent">12w</div>
+          <div class="text-[11px] ed-muted mt-1.5">Week streak</div>
         </div>
       </div>
 
@@ -760,7 +807,7 @@
     </section>
 
     <!-- PERFORMANCE VIEW -->
-    <section id="view-perf" class="min-w-full max-w-full shrink-0 tab-pane-inactive mt-6 space-y-6">
+    <section id="view-perf" class="min-w-full max-w-full shrink-0 px-4 sm:px-6 lg:px-8 tab-pane-inactive mt-6 space-y-6">
       <div class="py-2 grid grid-cols-3 divide-x ed-rule text-center">
         <div class="px-1">
           <div id="perf-stat-vo2" class="font-mono-num text-xl sm:text-2xl font-bold ed-pos">48</div>
@@ -809,7 +856,7 @@
             </div>
             <p id="sub-fitness" class="text-xs text-slate-500 theme-muted mt-0.5">Fitness (CTL: 29.8 → 43.1) &amp; Run eFTP (283.7 W → 293.8 W)</p>
           </div>
-          <div class="inline-flex rounded-lg bg-slate-100 p-0.5 theme-pill-bg shrink-0">
+          <div class="inline-flex rp-pill rp-seg shrink-0">
             <button type="button" data-fit-range="30" class="fit-range-btn px-2 py-1 text-[11px] font-mono-num uppercase ed-muted whitespace-nowrap">30D</button>
             <button type="button" data-fit-range="60" class="fit-range-btn px-2 py-1 text-[11px] font-mono-num uppercase ed-muted whitespace-nowrap">60D</button>
             <button type="button" data-fit-range="90" class="fit-range-btn px-2 py-1 text-[11px] font-mono-num uppercase ed-seg-active whitespace-nowrap">90D</button>
@@ -824,7 +871,7 @@
     </section>
 
     <!-- ATHLETE PROFILE VIEW -->
-    <section id="view-athlete" class="min-w-full max-w-full shrink-0 tab-pane-inactive mt-8 space-y-10">
+    <section id="view-athlete" class="min-w-full max-w-full shrink-0 px-4 sm:px-6 lg:px-8 tab-pane-inactive mt-8 space-y-10">
       <!-- Race Countdown & Profile Hero -->
       <div class="pb-7 border-b ed-rule flex flex-col lg:flex-row lg:items-end justify-between gap-6">
         <div>
@@ -972,8 +1019,8 @@
   </div>
 
   <!-- DEDICATED PERFORMANCE SUB-PAGE -->
-  <div id="perf-subpage" class="hidden fixed inset-0 z-[45] flex flex-col will-change-transform" style="background-color: var(--bg); transform: translate3d(100%, 0, 0); transition: transform 320ms cubic-bezier(0.32, 0.72, 0, 1);">
-    <div class="px-4 sm:px-6 pb-3 border-b ed-rule shrink-0" style="padding-top: max(1rem, calc(env(safe-area-inset-top) + 1.15rem));">
+  <div id="perf-subpage" class="hidden fixed inset-0 z-[35] flex flex-col" style="background-color: var(--bg); transform: translate3d(100%, 0, 0); transition: transform 320ms cubic-bezier(0.32, 0.72, 0, 1);">
+    <div class="px-4 sm:px-6 pb-3 border-b ed-rule shrink-0 relative z-10" style="background-color: var(--bg); padding-top: max(1.25rem, calc(env(safe-area-inset-top) + 1.35rem));">
       <div class="max-w-4xl mx-auto flex items-center justify-between gap-3">
         <button type="button" id="btn-perf-back" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border ed-rule ed-surface text-xs font-semibold ed-ink ed-hover-ink transition active:scale-95">
           <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
@@ -983,7 +1030,7 @@
         <span class="w-16"></span>
       </div>
     </div>
-    <div id="perf-subpage-scroll" class="flex-1 min-h-0 overflow-y-auto px-4 sm:px-6 py-4" style="-webkit-overflow-scrolling: touch; padding-bottom: max(5.5rem, calc(env(safe-area-inset-bottom) + 4.5rem));">
+    <div id="perf-subpage-scroll" class="flex-1 min-h-0 overflow-y-auto px-4 sm:px-6 py-4" style="-webkit-overflow-scrolling: touch; padding-bottom: max(6.75rem, calc(env(safe-area-inset-bottom) + 5.75rem));">
       <div class="max-w-4xl mx-auto">
         <div id="perf-panel-pbs" class="hidden">      <div class="py-2">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
@@ -1015,8 +1062,8 @@
   </div>
 
   <!-- DEDICATED ATHLETE SUB-PAGE -->
-  <div id="ath-subpage" class="hidden fixed inset-0 z-[45] flex flex-col will-change-transform" style="background-color: var(--bg); transform: translate3d(100%, 0, 0); transition: transform 320ms cubic-bezier(0.32, 0.72, 0, 1);">
-    <div class="px-4 sm:px-6 pb-3 border-b ed-rule shrink-0" style="padding-top: max(1rem, calc(env(safe-area-inset-top) + 1.15rem));">
+  <div id="ath-subpage" class="hidden fixed inset-0 z-[35] flex flex-col" style="background-color: var(--bg); transform: translate3d(100%, 0, 0); transition: transform 320ms cubic-bezier(0.32, 0.72, 0, 1);">
+    <div class="px-4 sm:px-6 pb-3 border-b ed-rule shrink-0 relative z-10" style="background-color: var(--bg); padding-top: max(1.25rem, calc(env(safe-area-inset-top) + 1.35rem));">
       <div class="max-w-5xl mx-auto flex items-center justify-between gap-3">
         <button type="button" id="btn-ath-back" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border ed-rule ed-surface text-xs font-semibold ed-ink ed-hover-ink transition active:scale-95">
           <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
@@ -1026,7 +1073,7 @@
         <span class="w-16"></span>
       </div>
     </div>
-    <div id="ath-subpage-scroll" class="flex-1 min-h-0 overflow-y-auto px-4 sm:px-6 py-4" style="-webkit-overflow-scrolling: touch; padding-bottom: max(5.5rem, calc(env(safe-area-inset-bottom) + 4.5rem));">
+    <div id="ath-subpage-scroll" class="flex-1 min-h-0 overflow-y-auto px-4 sm:px-6 py-4" style="-webkit-overflow-scrolling: touch; padding-bottom: max(6.75rem, calc(env(safe-area-inset-bottom) + 5.75rem));">
       <div class="max-w-5xl mx-auto space-y-6">
         <div id="ath-panel-planner" class="hidden">      <!-- Section 02: Interactive Race Planner -->
       <div class="pt-2 space-y-5">
@@ -1037,49 +1084,51 @@
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <input id="rp-course-file" type="file" accept=".gpx,.tcx,image/*" class="hidden">
-            <button type="button" id="btn-rp-upload" class="px-3 py-1 border ed-rule font-mono-num text-[10px] uppercase tracking-wider ed-muted ed-hover-ink transition">Upload Course</button>
-            <div class="inline-flex border ed-rule" role="group" aria-label="Split View">
-              <button type="button" id="rp-view-phases" class="px-2.5 py-1 text-[10px] font-mono-num uppercase ed-seg-active transition">Phases</button>
-              <button type="button" id="rp-view-km" class="px-2.5 py-1 text-[10px] font-mono-num uppercase ed-muted transition">Every Km</button>
+            <button type="button" id="btn-rp-upload" class="rp-pill px-3 py-1.5 font-mono-num text-[10px] uppercase tracking-wider ed-ink active:scale-[0.97]">Upload Course</button>
+            <div class="inline-flex rp-pill rp-seg" role="group" aria-label="Split View">
+              <button type="button" id="rp-view-phases" class="px-2.5 py-1 rounded-[8px] text-[10px] font-mono-num uppercase ed-seg-active transition">Phases</button>
+              <button type="button" id="rp-view-km" class="px-2.5 py-1 rounded-[8px] text-[10px] font-mono-num uppercase ed-muted transition">Every Km</button>
             </div>
-            <button type="button" id="btn-rp-coach" class="px-3 py-1 border ed-rule font-mono-num text-[10px] uppercase tracking-wider ed-accent ed-hover-ink transition">Ask Coach Review</button>
+            <button type="button" id="btn-rp-coach" class="rp-pill px-3 py-1.5 font-mono-num text-[10px] font-semibold uppercase tracking-wider ed-accent active:scale-[0.97]" style="background: color-mix(in srgb, var(--accent) 12%, var(--surface)); border-color: color-mix(in srgb, var(--accent) 32%, var(--border));">Ask Coach Review</button>
           </div>
         </div>
 
         <!-- Controls -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 border-t ed-rule pt-4 pb-2">
-          <div>
-            <label for="rp-dist" class="block font-mono-num text-[10px] uppercase tracking-wider ed-muted mb-1">Distance</label>
-            <select id="rp-dist" class="w-full px-2.5 py-1.5 text-xs font-mono-num border ed-rule bg-transparent ed-ink focus:outline-none">
-              <option value="5K">5K (5.0 km)</option>
-              <option value="10K">10K (10.0 km)</option>
-              <option value="HM" selected>Half Marathon (21.1 km)</option>
-              <option value="FM">Marathon (42.2 km)</option>
-            </select>
+        <div class="ov-hero-surface p-4 sm:p-5 space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+            <div>
+              <label for="rp-dist" class="block font-mono-num text-[10px] uppercase tracking-wider ed-muted mb-1.5">Distance</label>
+              <select id="rp-dist" class="rp-field w-full px-3 py-2 text-xs font-mono-num ed-ink">
+                <option value="5K">5K (5.0 km)</option>
+                <option value="10K">10K (10.0 km)</option>
+                <option value="HM" selected>Half Marathon (21.1 km)</option>
+                <option value="FM">Marathon (42.2 km)</option>
+              </select>
+            </div>
+            <div>
+              <label for="rp-target" class="block font-mono-num text-[10px] uppercase tracking-wider ed-muted mb-1.5">Target Finish (h:mm:ss or mm:ss)</label>
+              <input id="rp-target" type="text" value="1:55:00" placeholder="1:55:00" class="rp-field w-full px-3 py-2 text-xs font-mono-num ed-ink">
+            </div>
+            <div>
+              <label for="rp-strategy" class="block font-mono-num text-[10px] uppercase tracking-wider ed-muted mb-1.5">Pacing Strategy</label>
+              <select id="rp-strategy" class="rp-field w-full px-3 py-2 text-xs font-mono-num ed-ink">
+                <option value="negative">Negative Split (Smart Start)</option>
+                <option value="even">Even Effort (Steady)</option>
+                <option value="conservative">Conservative First Half</option>
+              </select>
+            </div>
+            <div>
+              <label for="rp-splits" class="block font-mono-num text-[10px] uppercase tracking-wider ed-muted mb-1.5">Phase Splits (km, comma-separated)</label>
+              <input id="rp-splits" type="text" value="5, 5, 5, 4, 2.1" placeholder="e.g. 7, 7, 5, 2.1" class="rp-field w-full px-3 py-2 text-xs font-mono-num ed-ink">
+            </div>
           </div>
-          <div>
-            <label for="rp-target" class="block font-mono-num text-[10px] uppercase tracking-wider ed-muted mb-1">Target Finish (h:mm:ss or mm:ss)</label>
-            <input id="rp-target" type="text" value="1:55:00" placeholder="1:55:00" class="w-full px-2.5 py-1.5 text-xs font-mono-num border ed-rule bg-transparent ed-ink focus:outline-none focus:border-[#79BCE0]">
+          <div class="flex flex-wrap items-center justify-between gap-2.5 pt-2 border-t ed-rule">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="font-mono-num text-[10px] uppercase tracking-wider ed-muted">Presets:</span>
+              <div id="rp-presets" class="flex flex-wrap gap-1.5"></div>
+            </div>
+            <div id="rp-course-badge" class="font-mono-num text-[11px] ed-muted">Course: Flat / Default (upload .GPX, .TCX, or map photo)</div>
           </div>
-          <div>
-            <label for="rp-strategy" class="block font-mono-num text-[10px] uppercase tracking-wider ed-muted mb-1">Pacing Strategy</label>
-            <select id="rp-strategy" class="w-full px-2.5 py-1.5 text-xs font-mono-num border ed-rule bg-transparent ed-ink focus:outline-none">
-              <option value="negative">Negative Split (Smart Start)</option>
-              <option value="even">Even Effort (Steady)</option>
-              <option value="conservative">Conservative First Half</option>
-            </select>
-          </div>
-          <div>
-            <label for="rp-splits" class="block font-mono-num text-[10px] uppercase tracking-wider ed-muted mb-1">Phase Splits (km, comma-separated)</label>
-            <input id="rp-splits" type="text" value="5, 5, 5, 4, 2.1" placeholder="e.g. 7, 7, 5, 2.1" class="w-full px-2.5 py-1.5 text-xs font-mono-num border ed-rule bg-transparent ed-ink focus:outline-none focus:border-[#79BCE0]">
-          </div>
-        </div>
-        <div class="flex flex-wrap items-center justify-between gap-2 pb-1">
-          <div class="flex flex-wrap items-center gap-2">
-            <span class="font-mono-num text-[10px] uppercase tracking-wider ed-muted">Presets:</span>
-            <div id="rp-presets" class="flex flex-wrap gap-1.5"></div>
-          </div>
-          <div id="rp-course-badge" class="font-mono-num text-[11px] ed-muted">Course: Flat / Default (upload .GPX, .TCX, or map photo)</div>
         </div>
 
         <!-- Course Elevation Profile & Map Preview -->
@@ -1211,8 +1260,8 @@
   </div>
 
   <!-- DEDICATED RUN CATEGORY / ALL-RUNS SUB-PAGE -->
-  <div id="runs-subpage" class="hidden fixed inset-0 z-[45] flex flex-col will-change-transform" style="background-color: var(--bg); transform: translate3d(100%, 0, 0); transition: transform 320ms cubic-bezier(0.32, 0.72, 0, 1);">
-    <div class="px-4 sm:px-6 pb-3 border-b ed-rule shrink-0" style="padding-top: max(1rem, calc(env(safe-area-inset-top) + 1.15rem));">
+  <div id="runs-subpage" class="hidden fixed inset-0 z-[35] flex flex-col" style="background-color: var(--bg); transform: translate3d(100%, 0, 0); transition: transform 320ms cubic-bezier(0.32, 0.72, 0, 1);">
+    <div class="px-4 sm:px-6 pb-3 border-b ed-rule shrink-0 relative z-10" style="background-color: var(--bg); padding-top: max(1.25rem, calc(env(safe-area-inset-top) + 1.35rem));">
       <div class="max-w-3xl mx-auto flex items-center justify-between gap-3">
         <button type="button" id="btn-runs-back" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border ed-rule ed-surface text-xs font-semibold ed-ink ed-hover-ink transition active:scale-95">
           <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
@@ -1225,13 +1274,13 @@
       </div>
     </div>
 
-    <div id="runs-subpage-scroll" class="flex-1 min-h-0 overflow-y-auto px-4 sm:px-6 py-4" style="-webkit-overflow-scrolling: touch; padding-bottom: max(5.5rem, calc(env(safe-area-inset-bottom) + 4.5rem));">
+    <div id="runs-subpage-scroll" class="flex-1 min-h-0 overflow-y-auto px-4 sm:px-6 py-4" style="-webkit-overflow-scrolling: touch; padding-bottom: max(6.75rem, calc(env(safe-area-inset-bottom) + 5.75rem));">
       <div class="max-w-3xl mx-auto space-y-4">
         <div id="subpage-summary" class="run-glass-card rounded-2xl px-4 py-3 grid grid-cols-3 divide-x ed-rule text-center"></div>
 
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
           <div class="flex flex-wrap items-center gap-2">
-            <div class="inline-flex border ed-rule rounded-lg overflow-hidden" role="group" aria-label="Group runs by">
+            <div class="inline-flex rp-pill rp-seg" role="group" aria-label="Group runs by">
               <button type="button" data-rgroup="week" class="px-2.5 py-1 text-[10px] font-mono-num uppercase ed-seg-active transition">Week</button>
               <button type="button" data-rgroup="month" class="px-2.5 py-1 text-[10px] font-mono-num uppercase ed-muted transition">Month</button>
               <button type="button" data-rgroup="year" class="px-2.5 py-1 text-[10px] font-mono-num uppercase ed-muted transition">Year</button>
@@ -1407,6 +1456,27 @@
       return dt.toISOString().slice(0, 10);
     };
     const getAppScrollEl = () => document.getElementById('app-scroll');
+    const getOpenSubpageScrollEl = () => {
+      for (const [pageId, scrollId] of [['runs-subpage', 'runs-subpage-scroll'], ['perf-subpage', 'perf-subpage-scroll'], ['ath-subpage', 'ath-subpage-scroll']]) {
+        const p = document.getElementById(pageId);
+        if (p && !p.classList.contains('hidden')) return document.getElementById(scrollId);
+      }
+      return null;
+    };
+    const getCurrentScrollY = () => {
+      const subSc = getOpenSubpageScrollEl();
+      if (subSc) return subSc.scrollTop;
+      return getAppScrollY();
+    };
+    const scrollCurrentToY = (y, smooth = true) => {
+      const subSc = getOpenSubpageScrollEl();
+      const top = Math.max(0, Math.round(y));
+      if (subSc) {
+        try { subSc.scrollTo({ top, behavior: smooth ? 'smooth' : 'auto' }); } catch (_) { subSc.scrollTop = top; }
+      } else {
+        appScrollToY(top, smooth);
+      }
+    };
     const getAppScrollY = () => { const sc = getAppScrollEl(); return sc ? sc.scrollTop : (window.scrollY || 0); };
     const appScrollToY = (y, smooth = true) => {
       const sc = getAppScrollEl();
@@ -2578,6 +2648,7 @@
       void subEl.offsetWidth;
       requestAnimationFrame(() => {
         subEl.style.transform = 'translate3d(0, 0, 0)';
+        setTimeout(() => { if (runsViewAll && !subEl.classList.contains('hidden')) subEl.style.transform = 'none'; }, 340); if (window.__updateScrollBot) window.__updateScrollBot();
       });
       const sc = document.getElementById('runs-subpage-scroll');
       if (sc) sc.scrollTop = 0;
@@ -2587,10 +2658,11 @@
       runsViewAll = false;
       const subEl = document.getElementById('runs-subpage');
       if (!subEl || subEl.classList.contains('hidden')) return;
+      if (subEl.style.transform === 'none') { subEl.style.transform = 'translate3d(0, 0, 0)'; void subEl.offsetWidth; }
       subEl.style.transform = 'translate3d(100%, 0, 0)';
       setTimeout(() => {
         if (!runsViewAll) subEl.classList.add('hidden');
-      }, 330);
+      if (window.__updateScrollBot) window.__updateScrollBot(); }, 330);
     }
 
     function renderRunsSubpage() {
@@ -2847,10 +2919,12 @@
           const tBadge = document.getElementById('taper-badge');
           const tVerd = document.getElementById('taper-verdict');
           const tGrid = document.getElementById('taper-grid');
-          if (tBadge) tBadge.textContent = `Taper Monitor · ${daysToA}d to ${profObj.aRace || 'A-Race'} (${profObj.aGoal || 'Sub-2:00'})`;
+          if (tBadge) tBadge.textContent = `Taper Monitor · ${daysToA}d to ${profObj.aRace || 'A-Race'}`;
           if (tVerd) {
+            const ok = goNoGo.startsWith('ON TRACK');
             tVerd.textContent = goNoGo;
-            tVerd.className = `font-mono-num text-[11px] font-semibold ${goNoGo.startsWith('ON TRACK') ? 'ed-pos' : 'ed-warn'}`;
+            tVerd.className = `px-2 py-0.5 rounded-full font-mono-num text-[10px] font-semibold ${ok ? 'ed-pos' : 'ed-warn'}`;
+            tVerd.style.backgroundColor = ok ? 'color-mix(in srgb, var(--pos) 14%, transparent)' : 'color-mix(in srgb, var(--warn) 14%, transparent)';
           }
           if (tGrid) {
             const pSum = activePlan && activePlan.plannedKmSum ? activePlan.plannedKmSum : planGoalKm;
@@ -2861,7 +2935,7 @@
               ['HRV Trend', `${latestW.hrv ?? '—'} ms today`, hrvTrendTxt]
             ];
             tGrid.innerHTML = cells.map(([k, v, s]) => `
-              <div class="border-l ed-rule pl-2.5">
+              <div>
                 <div class="font-mono-num text-[10px] uppercase ed-muted">${k}</div>
                 <div class="font-mono-num text-sm font-semibold ed-ink mt-0.5">${v}</div>
                 <div class="font-mono-num text-[10px] ed-muted mt-0.5">${s}</div>
@@ -3509,7 +3583,7 @@
         const gVal = gPreds[activeDist] || '—';
         const gPace = fmtPredPace(gVal, distKmMap[activeDist]);
         const rPace = fmtPredPace(riegelVal, distKmMap[activeDist]);
-        const predSwitcher = `<div class="inline-flex border ed-rule mt-1.5">${['5K','10K','HM','FM'].map(d => `<button type="button" data-pred-dist="${d}" class="px-1.5 py-0.5 text-[9px] font-mono-num uppercase ${d === activeDist ? 'ed-seg-active' : 'ed-muted ed-hover-ink'}">${d}</button>`).join('')}</div>`;
+        const predSwitcher = `<div class="inline-flex rp-pill rp-seg mt-1.5">${['5K','10K','HM','FM'].map(d => `<button type="button" data-pred-dist="${d}" class="px-1.5 py-0.5 text-[9px] font-mono-num uppercase ${d === activeDist ? 'ed-seg-active' : 'ed-muted ed-hover-ink'}">${d}</button>`).join('')}</div>`;
         const vo2 = STATE.vo2max || a.vo2max || null;
         const stats = [
           { k: 'All-Time Runs', v: a.allRuns != null ? String(a.allRuns) : '—', s: a.allRuns != null ? `${a.outdoorRuns ?? 0} Run + ${a.virtualRuns ?? 0} VirtualRun` : 'Insufficient data' },
@@ -3726,8 +3800,8 @@
         if (document.activeElement !== targetEl) targetEl.value = plan.target;
         if (splitsEl && document.activeElement !== splitsEl) splitsEl.value = plan.customSplits || DEFAULT_SPLITS_MAP[plan.dist] || '5, 5, 5, 4, 2.1';
         stratEl.value = plan.strategy;
-        document.getElementById('rp-view-phases').className = `px-2.5 py-1 text-[10px] font-mono-num uppercase transition ${plan.mode === 'phases' ? 'ed-seg-active' : 'ed-muted'}`;
-        document.getElementById('rp-view-km').className = `px-2.5 py-1 text-[10px] font-mono-num uppercase transition ${plan.mode === 'km' ? 'ed-seg-active' : 'ed-muted'}`;
+        document.getElementById('rp-view-phases').className = `px-2.5 py-1 rounded-[8px] text-[10px] font-mono-num uppercase transition ${plan.mode === 'phases' ? 'ed-seg-active' : 'ed-muted'}`;
+        document.getElementById('rp-view-km').className = `px-2.5 py-1 rounded-[8px] text-[10px] font-mono-num uppercase transition ${plan.mode === 'km' ? 'ed-seg-active' : 'ed-muted'}`;
 
         const distMeta = {
           '5K':  { km: 5.0,     def: '24:30', presets: [{ lbl: 'Sub-25', t: '24:45' }, { lbl: 'PB Push', t: '24:00' }] },
@@ -3737,7 +3811,7 @@
         };
         const meta = distMeta[plan.dist] || distMeta['HM'];
         const presetsWrap = document.getElementById('rp-presets');
-        presetsWrap.innerHTML = meta.presets.map(pr => `<button type="button" data-rp-preset="${pr.t}" class="px-2 py-1 border ed-rule font-mono-num text-[10px] ed-muted ed-hover-ink transition">${pr.lbl} (${pr.t})</button>`).join('');
+        presetsWrap.innerHTML = meta.presets.map(pr => `<button type="button" data-rp-preset="${pr.t}" class="rp-pill px-2.5 py-1 font-mono-num text-[10px] ed-ink active:scale-[0.97]">${pr.lbl} (${pr.t})</button>`).join('');
         presetsWrap.querySelectorAll('button[data-rp-preset]').forEach(b => {
           b.addEventListener('click', () => {
             const p = getRacePlan();
@@ -3825,12 +3899,15 @@
           return kmPaces[kmPaces.length - 1];
         };
 
-        let cursorKm = 0, bCum = 0;
+        let cursorKm = 0, rawCursorKm = 0, bCum = 0;
         const phases = splitLens.map((segRaw, bi) => {
           const segLen = segRaw * scaleToRace;
           const startKm = cursorKm;
           const endKm = cursorKm + segLen;
           cursorKm = endKm;
+          const rawStart = bi === 0 ? 0 : Math.round(rawCursorKm) + 1;
+          const rawEnd = rawCursorKm + segRaw;
+          rawCursorKm = rawEnd;
           const steps = Math.max(1, Math.round(segLen * 10));
           const stepKm = segLen / steps;
           let segTime = 0;
@@ -3851,8 +3928,8 @@
             plan.dist === 'HM' && bi === 2 ? 'Gel #2 + water (~70m) · lift effort' :
             midFrac >= 0.7 ? 'Increase cadence, pass smoothly' : 'Hold steady aerobic/tempo form');
           const fmtKm = x => Number.isInteger(Number(x.toFixed(1))) ? String(Math.round(x)) : x.toFixed(1);
-          const dispStart = segRaw >= 1 ? Math.floor(startKm + 1e-6) + 1 : startKm;
-          const rngStr = Math.abs(dispStart - endKm) < 0.05 ? fmtKm(endKm) : `${fmtKm(dispStart)}–${fmtKm(endKm)}`;
+          const dispEnd = bi === splitLens.length - 1 ? endKm : rawEnd;
+          const rngStr = Math.abs(rawStart - dispEnd) < 0.05 ? fmtKm(dispEnd) : `${fmtKm(rawStart)}–${fmtKm(dispEnd)}`;
           const lbl = `Km ${rngStr} (${fmtKm(segRaw)} km)`;
           return { lbl, shortLbl: `Km ${rngStr}`, startKm, endKm, pace: fmtPace(avgP), cum: fmtHMS(bCum), hr, cue, elevDiff };
         });
@@ -4366,6 +4443,17 @@
           tEl.classList.toggle('ed-tab-active', active);
           tEl.classList.toggle('ed-muted', !active);
         });
+        if (!opts.keepSubpage) {
+          ['runs-subpage', 'perf-subpage', 'ath-subpage'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el && !el.classList.contains('hidden')) {
+              if (el.style.transform === 'none') { el.style.transform = 'translate3d(0, 0, 0)'; void el.offsetWidth; }
+              el.style.transform = 'translate3d(100%, 0, 0)';
+              if (id === 'runs-subpage') runsViewAll = false;
+              setTimeout(() => { el.classList.add('hidden'); el.style.boxShadow = ''; if (window.__updateScrollBot) window.__updateScrollBot(); }, 330);
+            }
+          });
+        }
         const mnavPill = document.getElementById('mnav-pill');
         const navSlot = idx >= 2 ? idx + 1 : idx;
         if (mnavPill) {
@@ -4400,7 +4488,61 @@
         const pill = document.getElementById('mnav-pill');
         const btns = Array.from(document.querySelectorAll('#mobile-nav button[data-mnav]'));
         const mnavCoachBtn = document.getElementById('mnav-coach-btn');
+        const mnavGlassBg = document.getElementById('mnav-glass-bg');
+        const mnavGlassSvg = document.getElementById('mnav-glass-svg');
+        const mnavGlassStroke = document.getElementById('mnav-glass-stroke');
+        const mnavGlassSheen = document.getElementById('mnav-glass-sheen');
+        const mnavGlassClipPath = document.getElementById('mnav-glass-clip-path');
         if (!mnav || !pill || !btns.length) return;
+        const updateMnavGlassPath = () => {
+          const w = mnav.offsetWidth;
+          const h = mnav.offsetHeight;
+          if (!w || !h || !mnavGlassBg) return;
+          const padTop = 18;
+          const H = h + padTop;
+          const rEnd = h / 2;
+          const cx = w / 2;
+          const btnR = mnavCoachBtn && mnavCoachBtn.offsetWidth ? mnavCoachBtn.offsetWidth / 2 : 24;
+          const R = btnR + 7;
+          const cyInNav = mnavCoachBtn && mnavCoachBtn.offsetParent
+            ? (mnavCoachBtn.offsetParent === mnav
+                ? mnavCoachBtn.offsetTop + mnavCoachBtn.offsetHeight / 2
+                : mnavCoachBtn.offsetParent.offsetTop + mnavCoachBtn.offsetTop + mnavCoachBtn.offsetHeight / 2)
+            : (h / 2 - 7);
+          const cy = padTop + cyInNav;
+          const f = 28;
+          const yf = padTop - f;
+          const dy = yf - cy;
+          const dx = Math.sqrt(Math.max(0, (R + f) * (R + f) - dy * dy));
+          const xt = dx * R / (R + f);
+          const yt = cy + dy * R / (R + f);
+          const largeArc = yt > cy ? 1 : 0;
+          const d = [
+            `M ${rEnd.toFixed(2)} ${padTop}`,
+            `L ${(cx - dx).toFixed(2)} ${padTop}`,
+            `A ${f} ${f} 0 0 0 ${(cx - xt).toFixed(2)} ${yt.toFixed(2)}`,
+            `A ${R} ${R} 0 ${largeArc} 1 ${(cx + xt).toFixed(2)} ${yt.toFixed(2)}`,
+            `A ${f} ${f} 0 0 0 ${(cx + dx).toFixed(2)} ${padTop}`,
+            `L ${(w - rEnd).toFixed(2)} ${padTop}`,
+            `A ${rEnd} ${rEnd} 0 0 1 ${(w - rEnd).toFixed(2)} ${H}`,
+            `L ${rEnd.toFixed(2)} ${H}`,
+            `A ${rEnd} ${rEnd} 0 0 1 ${rEnd.toFixed(2)} ${padTop}`,
+            'Z'
+          ].join(' ');
+          mnavGlassBg.style.clipPath = `path('${d}')`;
+          mnavGlassBg.style.webkitClipPath = `path('${d}')`;
+          if (mnavGlassSvg && mnavGlassStroke) {
+            mnavGlassSvg.setAttribute('viewBox', `0 0 ${w} ${H}`);
+            mnavGlassStroke.setAttribute('d', d);
+            if (mnavGlassSheen) mnavGlassSheen.setAttribute('d', d);
+            if (mnavGlassClipPath) mnavGlassClipPath.setAttribute('d', d);
+          }
+        };
+        updateMnavGlassPath();
+        if (typeof ResizeObserver !== 'undefined') {
+          new ResizeObserver(updateMnavGlassPath).observe(mnav);
+        }
+        window.addEventListener('resize', updateMnavGlassPath);
         const tabSlots = [0, 1, 3, 4];
         const slotToTab = slot => {
           const s = Math.round(slot);
@@ -4437,14 +4579,14 @@
 
         // Scroll-reactive condense/expand on #mobile-nav (matches iOS 26 Liquid Glass)
         const scrollTarget = getAppScrollEl() || window;
-        let lastSY = getAppScrollY(), expandTimer = null, isCondensed = false;
+        let lastSY = getCurrentScrollY(), expandTimer = null, isCondensed = false;
         const setNavScale = condensed => {
           if (isCondensed === condensed) return;
           isCondensed = condensed;
           mnav.style.transform = condensed ? 'translate3d(0, 3px, 0) scale(0.94)' : 'translate3d(0, 0, 0) scale(1)';
         };
-        scrollTarget.addEventListener('scroll', () => {
-          const sy = getAppScrollY();
+        const onNavScroll = () => {
+          const sy = getCurrentScrollY();
           if (sy > lastSY + 12 && sy > 70) {
             setNavScale(true);
             lastSY = sy;
@@ -4454,7 +4596,12 @@
           }
           if (expandTimer) clearTimeout(expandTimer);
           expandTimer = setTimeout(() => setNavScale(false), 950);
-        }, { passive: true });
+        };
+        window.__resetNavScale = () => { lastSY = getCurrentScrollY(); setNavScale(false); };
+        scrollTarget.addEventListener('scroll', onNavScroll, { passive: true });
+        ['runs-subpage-scroll', 'perf-subpage-scroll', 'ath-subpage-scroll'].forEach(id => {
+          document.getElementById(id)?.addEventListener('scroll', onNavScroll, { passive: true });
+        });
 
         const applyLensMag = pos => {
           btns.forEach((b, i) => {
@@ -4800,8 +4947,9 @@
       const perfSubEl = document.getElementById('perf-subpage');
       const closePerfSubpage = () => {
         if (!perfSubEl || perfSubEl.classList.contains('hidden')) return;
+        if (perfSubEl.style.transform === 'none') { perfSubEl.style.transform = 'translate3d(0, 0, 0)'; void perfSubEl.offsetWidth; }
         perfSubEl.style.transform = 'translate3d(100%, 0, 0)';
-        setTimeout(() => { perfSubEl.classList.add('hidden'); perfSubEl.style.boxShadow = ''; }, 330);
+        setTimeout(() => { perfSubEl.classList.add('hidden'); perfSubEl.style.boxShadow = ''; if (window.__updateScrollBot) window.__updateScrollBot(); }, 330);
       };
       const openPerfSubpage = mode => {
         if (!perfSubEl) return;
@@ -4811,7 +4959,7 @@
         if (t) t.textContent = mode === 'aerobic' ? 'Aerobic Development' : 'Personal Bests';
         perfSubEl.classList.remove('hidden');
         void perfSubEl.offsetWidth;
-        requestAnimationFrame(() => { perfSubEl.style.transform = 'translate3d(0, 0, 0)'; });
+        requestAnimationFrame(() => { perfSubEl.style.transform = 'translate3d(0, 0, 0)'; setTimeout(() => { if (!perfSubEl.classList.contains('hidden')) perfSubEl.style.transform = 'none'; }, 340); if (window.__updateScrollBot) window.__updateScrollBot(); });
         const sc = document.getElementById('perf-subpage-scroll');
         if (sc) sc.scrollTop = 0;
       };
@@ -4824,8 +4972,9 @@
       const athSubEl = document.getElementById('ath-subpage');
       const closeAthSubpage = () => {
         if (!athSubEl || athSubEl.classList.contains('hidden')) return;
+        if (athSubEl.style.transform === 'none') { athSubEl.style.transform = 'translate3d(0, 0, 0)'; void athSubEl.offsetWidth; }
         athSubEl.style.transform = 'translate3d(100%, 0, 0)';
-        setTimeout(() => { athSubEl.classList.add('hidden'); athSubEl.style.boxShadow = ''; }, 330);
+        setTimeout(() => { athSubEl.classList.add('hidden'); athSubEl.style.boxShadow = ''; if (window.__updateScrollBot) window.__updateScrollBot(); }, 330);
       };
       const openAthSubpage = mode => {
         if (!athSubEl) return;
@@ -4839,6 +4988,7 @@
         void athSubEl.offsetWidth;
         requestAnimationFrame(() => {
           athSubEl.style.transform = 'translate3d(0, 0, 0)';
+          setTimeout(() => { if (!athSubEl.classList.contains('hidden')) athSubEl.style.transform = 'none'; }, 340); if (window.__updateScrollBot) window.__updateScrollBot();
           if (mode === 'planner' && typeof renderRacePlanner === 'function') {
             setTimeout(() => renderRacePlanner(), 60);
           }
@@ -5717,6 +5867,8 @@
       });
       const btnScrollBot = document.getElementById('btn-scroll-bot');
       const getActiveBottomY = () => {
+        const subSc = getOpenSubpageScrollEl();
+        if (subSc) return Math.max(0, subSc.scrollHeight - subSc.clientHeight);
         const paneMap = { overview: viewOverview, runs: viewRuns, perf: viewPerf, athlete: viewAthlete };
         const activePane = paneMap[STATE.activeView] || viewOverview;
         const curY = getAppScrollY();
@@ -5724,11 +5876,15 @@
       };
       const updateScrollBot = () => {
         if (!btnScrollBot) return;
-        const curY = getAppScrollY();
+        const curY = getCurrentScrollY();
         const targetY = getActiveBottomY();
         btnScrollBot.classList.toggle('hidden', targetY <= 80 || curY >= targetY - 60);
       };
+      window.__updateScrollBot = updateScrollBot;
       (getAppScrollEl() || window).addEventListener('scroll', updateScrollBot, { passive: true });
+      ['runs-subpage-scroll', 'perf-subpage-scroll', 'ath-subpage-scroll'].forEach(id => {
+        document.getElementById(id)?.addEventListener('scroll', updateScrollBot, { passive: true });
+      });
       const topZone = document.getElementById('top-scroll-zone');
       if (topZone) {
         let lastTopTs = 0;
@@ -5737,9 +5893,9 @@
           if (now - lastTopTs < 350) return;
           lastTopTs = now;
           if (e && e.cancelable) e.preventDefault();
-          appScrollToY(0, true);
+          scrollCurrentToY(0, true);
         };
-        topZone.addEventListener('touchstart', e => { if (getAppScrollY() > 20) e.preventDefault(); }, { passive: false });
+        topZone.addEventListener('touchstart', e => { if (getCurrentScrollY() > 20) e.preventDefault(); }, { passive: false });
         topZone.addEventListener('touchend', goTop, { passive: false });
         topZone.addEventListener('click', goTop);
       }
@@ -5751,7 +5907,7 @@
           if (now - lastBotTs < 350) return;
           lastBotTs = now;
           if (e && e.cancelable) e.preventDefault();
-          smoothScrollToY(getActiveBottomY());
+          scrollCurrentToY(getActiveBottomY(), true);
         };
         btnScrollBot.addEventListener('touchstart', e => { e.preventDefault(); }, { passive: false });
         btnScrollBot.addEventListener('touchend', triggerScrollBot, { passive: false });
@@ -6044,8 +6200,29 @@
   </button>
 
   <!-- iOS Liquid Glass Floating Mobile Bottom Navigation with Center Ask Coach -->
-  <nav id="mobile-nav" class="md:hidden fixed inset-x-3 z-40 liquid-glass rounded-full p-1 grid grid-cols-5 items-center font-sans text-[10px] tracking-tight touch-none select-none" style="bottom: max(0.65rem, calc(env(safe-area-inset-bottom) - 0.9rem));">
-    <div id="mnav-pill" class="absolute top-1 bottom-1 left-1 rounded-full liquid-pill-active pointer-events-none" style="width: calc((100% - 0.5rem) / 5); transition: transform 320ms cubic-bezier(0.22, 1.18, 0.36, 1);"></div>
+  <nav id="mobile-nav" class="md:hidden fixed inset-x-3 z-40 p-1 grid grid-cols-5 items-center font-sans text-[10px] tracking-tight touch-none select-none" style="bottom: max(0.65rem, calc(env(safe-area-inset-bottom) - 0.9rem));">
+    <div id="mnav-glass-wrap" class="pointer-events-none absolute left-0 right-0 bottom-0 z-0" style="top: -18px;">
+      <div id="mnav-glass-bg" class="w-full h-full liquid-glass" style="border: none; box-shadow: none;"></div>
+      <svg id="mnav-glass-svg" class="absolute inset-0 w-full h-full overflow-visible" fill="none">
+        <defs>
+          <linearGradient id="mnav-rim-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" id="mnav-rim-top" />
+            <stop offset="45%" id="mnav-rim-mid" />
+            <stop offset="100%" id="mnav-rim-bot" />
+          </linearGradient>
+          <linearGradient id="mnav-sheen-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" id="mnav-sheen-top" />
+            <stop offset="55%" id="mnav-sheen-bot" />
+          </linearGradient>
+          <clipPath id="mnav-glass-clip">
+            <path id="mnav-glass-clip-path" />
+          </clipPath>
+        </defs>
+        <path id="mnav-glass-sheen" clip-path="url(#mnav-glass-clip)" stroke="url(#mnav-sheen-grad)" stroke-width="3" />
+        <path id="mnav-glass-stroke" stroke="url(#mnav-rim-grad)" stroke-width="0.75" />
+      </svg>
+    </div>
+    <div id="mnav-pill" class="absolute top-1 bottom-1 left-1 z-[5] rounded-full liquid-pill-active pointer-events-none" style="width: calc((100% - 0.5rem) / 5); transition: transform 320ms cubic-bezier(0.22, 1.18, 0.36, 1);"></div>
     <button type="button" data-mnav="overview" class="relative z-10 py-1.5 rounded-full flex flex-col items-center justify-center gap-0.5 ed-accent font-semibold transition-colors">
       <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
       <span>Overview</span>
@@ -6055,8 +6232,8 @@
       <span>Run Log</span>
     </button>
     <div class="relative z-20 flex items-center justify-center">
-      <button type="button" id="mnav-coach-btn" aria-label="Ask Coach" title="Ask Coach" class="-mt-4 w-12 h-12 rounded-full flex items-center justify-center active:scale-95">
-        <svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/><path d="M20 3v4"/><path d="M22 5h-4"/></svg>
+      <button type="button" id="mnav-coach-btn" aria-label="Ask Coach" title="Ask Coach" class="w-12 h-12 -mt-3.5 rounded-full flex items-center justify-center active:scale-95">
+        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" shape-rendering="geometricPrecision" style="display: block; filter: drop-shadow(0 1px 2px rgba(0,0,0,0.20));"><path d="M12 2.5 C12.45 7.4 16.6 11.55 21.5 12 C16.6 12.45 12.45 16.6 12 21.5 C11.55 16.6 7.4 12.45 2.5 12 C7.4 11.55 11.55 7.4 12 2.5 Z"/></svg>
       </button>
     </div>
     <button type="button" data-mnav="perf" class="relative z-10 py-1.5 rounded-full flex flex-col items-center justify-center gap-0.5 ed-muted transition-colors">
