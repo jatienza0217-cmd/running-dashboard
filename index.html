@@ -137,6 +137,43 @@
       --pos: #4D8B68; --load: #E07A5F; --warn: #DC6B6B; --neutral: #8B5CF6;
       background-image: radial-gradient(ellipse 85% 42% at 50% -8%, rgba(167, 139, 250, 0.10), rgba(244, 179, 147, 0.06) 50%, transparent 72%);
     }
+    body.palette-apple {
+      --bg: #1D1D1F; --surface: #272729; --elevated: #323236; --border: rgba(245, 245, 247, 0.10);
+      --ink: #F5F5F7; --muted: #AAAAAA; --accent: #007AFF; --indigo: #8E8E93;
+      --pos: #34C759; --load: #FF3B30; --warn: #FF9500; --neutral: #007AFF;
+      background-image: none;
+    }
+    body.light-mode.palette-apple {
+      --bg: #F5F5F7; --surface: #FFFFFF; --elevated: #E8E8ED; --border: #D2D2D7;
+      --ink: #1D1D1F; --muted: #6E6E73; --accent: #007AFF; --indigo: #8E8E93;
+      --pos: #34C759; --load: #FF3B30; --warn: #FF9500; --neutral: #007AFF;
+      background-image: none;
+    }
+    body.palette-apple #btn-open-import {
+      background: #007AFF !important;
+      color: #FFFFFF !important;
+      border-radius: 9999px;
+      box-shadow: 0 2px 8px rgba(0, 122, 255, 0.25);
+    }
+    body.palette-apple #kpi-mileage-bar {
+      background: #007AFF !important;
+    }
+    body.palette-apple #mnav-coach-btn {
+      background: linear-gradient(180deg, #1A88FF 0%, #007AFF 100%) !important;
+      color: #FFFFFF !important;
+      box-shadow: 0 6px 16px -4px rgba(0, 122, 255, 0.38), 0 3px 8px rgba(0, 0, 0, 0.18), inset 0 1px 1px rgba(255, 255, 255, 0.35) !important;
+    }
+    body.palette-apple .ed-seg-active {
+      background-color: #007AFF !important;
+      color: #FFFFFF !important;
+    }
+    body.palette-apple .ed-grad-card {
+      background: var(--surface) !important;
+      border: 1px solid var(--border);
+    }
+    body.light-mode.palette-apple .ed-surface {
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
+    }
     body[class*="palette-"]:not(.palette-magic) #btn-open-import {
       background: linear-gradient(135deg, var(--accent) 0%, var(--indigo) 100%) !important;
       color: var(--bg) !important;
@@ -590,7 +627,7 @@
     (function () {
       var el = document.getElementById('stride-splash');
       try {
-        var pal = localStorage.getItem('stride_palette_v1');
+        var pal = localStorage.getItem('stride_palette_v1') || 'apple';
         if (pal && pal !== 'magic') document.body.classList.add('palette-' + pal);
         var pref = localStorage.getItem('stride_theme_pref_v1');
         var sysDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
@@ -958,7 +995,7 @@
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          <article class="border-l-2 border-[#79BCE0] pl-4 py-0.5">
+          <article class="border-l-2 border-[var(--accent)] pl-4 py-0.5">
             <div id="journal-summary-title" class="font-mono-num text-[10px] uppercase tracking-[0.10em] ed-accent mb-2">This Week's Execution</div>
             <p id="journal-summary" class="text-sm leading-relaxed ed-muted"></p>
           </article>
@@ -1546,7 +1583,7 @@
             <select id="runs-period-select" aria-label="Filter by month or year" class="compact-select hidden h-[26px] px-2 py-0.5 text-[11px] leading-none font-mono-num rounded-lg border ed-rule bg-transparent ed-accent focus:outline-none"></select>
           </div>
           <div class="relative w-full sm:w-64">
-            <input id="run-search" type="text" placeholder="Filter by location or session..." class="pl-3 pr-8 py-1.5 text-xs rounded-lg border ed-rule bg-transparent focus:outline-none focus:border-[#79BCE0] w-full ed-ink placeholder:opacity-60">
+            <input id="run-search" type="text" placeholder="Filter by location or session..." class="pl-3 pr-8 py-1.5 text-xs rounded-lg border ed-rule bg-transparent focus:outline-none focus:border-[var(--accent)] w-full ed-ink placeholder:opacity-60">
             <button type="button" id="btn-clear-search" aria-label="Clear search" class="hidden absolute right-2 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full flex items-center justify-center theme-muted hover:text-white transition" style="background: rgba(255,255,255,0.08);">
               <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
             </button>
@@ -1662,6 +1699,7 @@
               <option value="terracotta">2 · Warm Charcoal + Terracotta</option>
               <option value="mint">3 · Cool Slate + Mint / Teal</option>
               <option value="pastel">4 · Quiet Neutral + Soft Pastel</option>
+              <option value="apple">5 · Apple Modern (#F5F5F7 / #1D1D1F / #007AFF)</option>
             </select>
           </div>
           <div>
@@ -2386,7 +2424,10 @@
       hOpts.scales.y.suggestedMin = 75;
       hOpts.scales.y.suggestedMax = 112;
       hOpts.plugins.tooltip.callbacks = {
-        label: ctx => ` HRV: ${ctx.parsed.y} ms (Sleep ${slice[ctx.dataIndex].sleep.toFixed(1)}h)`
+        label: ctx => {
+          const sl = slice[ctx.dataIndex] && slice[ctx.dataIndex].sleep;
+          return ` HRV: ${ctx.parsed.y} ms${sl != null ? ` (Sleep ${sl.toFixed(1)}h)` : ''}`;
+        }
       };
       const hrvRoll = slice.map((_, idx) => {
         const win = slice.slice(Math.max(0, idx - 6), idx + 1).map(x => x.hrv).filter(v => v != null && v > 0);
@@ -2532,9 +2573,10 @@
         label: ctx => {
           if (ctx.datasetIndex === 1) return ' Target: 7.5h';
           const d = slice[ctx.dataIndex];
+          if (!d || d.sleep == null) return ' Sleep: Not synced';
           const h = Math.floor(d.sleep);
           const m = Math.round((d.sleep - h) * 60);
-          return ` Sleep: ${h}h ${String(m).padStart(2, '0')}m (Score ${d.score})`;
+          return ` Sleep: ${h}h ${String(m).padStart(2, '0')}m${d.score != null ? ` (Score ${d.score})` : ''}`;
         }
       };
       charts.sleep = new Chart(document.getElementById('chart-sleep'), {
@@ -2543,8 +2585,8 @@
           datasets: [
             {
               type: 'bar',
-              data: slice.map(d => Number(d.sleep.toFixed(2))),
-              backgroundColor: slice.map(d => d.sleep >= 7.0 ? p.accent : p.warn),
+              data: slice.map(d => d.sleep != null ? Number(d.sleep.toFixed(2)) : null),
+              backgroundColor: slice.map(d => (d.sleep != null && d.sleep >= 7.0) ? p.accent : p.warn),
               borderRadius: 6,
               maxBarThickness: 26
             },
@@ -3474,9 +3516,12 @@
       } else if (hrvDelta <= -8 || rhrDelta >= 3) {
         if (warnTitleEl) warnTitleEl.textContent = 'Recovery Watch · Nervous System Strain';
         if (warnEl) warnEl.innerHTML = `Sleep was solid (${slStr}), but HRV dipped <span class="font-mono-num ed-ink">${hrvDelta.toFixed(0)} ms</span> (${latestW.hrv} vs ${avgHrv7.toFixed(1)} ms avg). <span class="ed-ink font-medium">Action:</span> Keep easy paces relaxed by 10–15s/km tomorrow and prioritize post-run carbs + hydration until HRV bounces back.`;
+      } else if (sl <= 0 || latestW.hrv == null || latestW.rhr == null) {
+        if (warnTitleEl) warnTitleEl.textContent = 'Recovery Watch · Syncing Morning Data';
+        if (warnEl) warnEl.innerHTML = `Today's watch sleep and morning telemetry are still syncing. <span class="ed-ink font-medium">Action:</span> Check how your legs feel on wake-up and keep effort easy if sleep ran short.`;
       } else {
         if (warnTitleEl) warnTitleEl.textContent = 'Recovery Watch · Primed for Load';
-        if (warnEl) warnEl.innerHTML = `Sleep (<span class="font-mono-num ed-ink">${slStr}</span>, Score ${latestW.score}), HRV (<span class="font-mono-num ed-ink">${latestW.hrv} ms</span>), and RHR (<span class="font-mono-num ed-ink">${latestW.rhr} bpm</span>) are all aligned. <span class="ed-ink font-medium">Action:</span> Keep the same bedtime routine tonight—you're absorbing training cleanly.`;
+        if (warnEl) warnEl.innerHTML = `Sleep (<span class="font-mono-num ed-ink">${slStr}</span>, Score ${latestW.score ?? '—'}), HRV (<span class="font-mono-num ed-ink">${latestW.hrv} ms</span>), and RHR (<span class="font-mono-num ed-ink">${latestW.rhr} bpm</span>) are all aligned. <span class="ed-ink font-medium">Action:</span> Keep the same bedtime routine tonight—you're absorbing training cleanly.`;
       }
     }
 
@@ -3486,22 +3531,29 @@
         const latest = STATE.wellness[STATE.wellness.length - 1];
         const w7 = STATE.wellness.slice(-7);
         const wPrev7 = STATE.wellness.slice(-14, -7);
-        const hrv7 = w7.reduce((s, d) => s + (d.hrv || 0), 0) / Math.max(1, w7.length);
-        const rhr7 = w7.reduce((s, d) => s + (d.rhr || 0), 0) / Math.max(1, w7.length);
-        const hrvPrev = wPrev7.length ? wPrev7.reduce((s, d) => s + (d.hrv || 0), 0) / wPrev7.length : hrv7;
+        const hrvVals = w7.map(d => d.hrv).filter(v => v != null && v > 0);
+        const rhrVals = w7.map(d => d.rhr).filter(v => v != null && v > 0);
+        const hrv7 = hrvVals.length ? hrvVals.reduce((s, v) => s + v, 0) / hrvVals.length : 0;
+        const rhr7 = rhrVals.length ? rhrVals.reduce((s, v) => s + v, 0) / rhrVals.length : 0;
+        const hrvPrevVals = wPrev7.map(d => d.hrv).filter(v => v != null && v > 0);
+        const hrvPrev = hrvPrevVals.length ? hrvPrevVals.reduce((s, v) => s + v, 0) / hrvPrevVals.length : hrv7;
         const hrvDiff = hrv7 - hrvPrev;
+        const latestHrvObj = [...STATE.wellness].reverse().find(d => d.hrv != null && d.hrv > 0) || latest;
+        const latestRhrObj = [...STATE.wellness].reverse().find(d => d.rhr != null && d.rhr > 0) || latest;
+        const dispHrv = latest.hrv != null ? latest.hrv : latestHrvObj.hrv;
+        const dispRhr = latest.rhr != null ? latest.rhr : latestRhrObj.rhr;
         animateCountUp(document.getElementById('kpi-hrv'), hrv7, 1, '<span class="text-xs sm:text-sm font-normal ed-muted ml-1">ms</span>');
         const hrvSubEl = document.getElementById('kpi-hrv-sub');
-        hrvSubEl.textContent = `${hrvDiff >= 0 ? '+' : ''}${hrvDiff.toFixed(1)} ms · Today ${latest.hrv}`;
+        hrvSubEl.textContent = `${hrvDiff >= 0 ? '+' : ''}${hrvDiff.toFixed(1)} ms · ${latest.hrv != null ? 'Today ' + latest.hrv : (dispHrv != null ? 'Latest ' + dispHrv : 'Syncing')}`;
         hrvSubEl.className = `font-mono-num text-[11px] ${hrvDiff >= 0 ? 'ed-pos' : 'ed-warn'} mt-1`;
-        animateCountUp(document.getElementById('kpi-rhr'), latest.rhr, 0, '<span class="text-xs sm:text-sm font-normal ed-muted ml-1">bpm</span>');
+        animateCountUp(document.getElementById('kpi-rhr'), dispRhr || 0, 0, '<span class="text-xs sm:text-sm font-normal ed-muted ml-1">bpm</span>');
         document.getElementById('kpi-rhr-sub').textContent = `Wk avg ${rhr7.toFixed(1)} bpm`;
-        animateCountUp(document.getElementById('kpi-tsb'), latest.tsb, 1, '', latest.tsb >= 0 ? '+' : '');
+        animateCountUp(document.getElementById('kpi-tsb'), latest.tsb || 0, 1, '', (latest.tsb || 0) >= 0 ? '+' : '');
         const prevStr = latest.formPrev != null ? ` · Prev ${latest.formPrev >= 0 ? '+' : ''}${latest.formPrev}` : '';
         document.getElementById('kpi-tsb-sub').textContent = `CTL ${latest.ctl} · ATL ${latest.atl}${prevStr}${latest.ramp != null ? ' · Ramp ' + (latest.ramp >= 0 ? '+' : '') + latest.ramp + '/wk' : ''}`;
-        updateGlanceRings(latest, hrv7, rhr7);
-        document.getElementById('badge-hrv-today').textContent = `Today: ${latest.hrv} ms`;
-        document.getElementById('badge-rhr-today').textContent = `Today: ${latest.rhr} bpm`;
+        updateGlanceRings({ ...latest, hrv: dispHrv ?? hrv7, rhr: dispRhr ?? rhr7 }, hrv7, rhr7);
+        document.getElementById('badge-hrv-today').textContent = latest.hrv != null ? `Today: ${latest.hrv} ms` : (dispHrv != null ? `Latest: ${dispHrv} ms` : 'Syncing...');
+        document.getElementById('badge-rhr-today').textContent = latest.rhr != null ? `Today: ${latest.rhr} bpm` : (dispRhr != null ? `Latest: ${dispRhr} bpm` : 'Syncing...');
       }
       if (Array.isArray(payload.runs) && payload.runs.length) {
         STATE.runs = payload.runs;
@@ -3823,10 +3875,12 @@
         })();
       } catch (_) {}
 
-      updateGoalUI();
-      renderCharts();
-      renderRunsTable();
-      renderCoachJournal();
+      try {
+        updateGoalUI();
+        renderCharts();
+        renderRunsTable();
+        renderCoachJournal();
+      } catch (e) { console.error('Boot render error:', e); }
 
       document.getElementById('weekly-goal-input').addEventListener('input', e => {
         const val = parseFloat(e.target.value);
@@ -3849,7 +3903,7 @@
         filterWrap.innerHTML = chips.map(lbl => {
           const active = lbl === 'All' ? allActive : STATE.pbFilter.includes(lbl);
           const cls = active
-            ? 'ed-seg-active border-[#79BCE0]'
+            ? 'ed-seg-active border-[var(--accent)]'
             : 'ed-muted ed-hover-ink';
           return `<button type="button" data-pb-filter="${lbl}" class="px-2.5 py-1 text-xs font-mono-num uppercase px-2.5 py-1 border ed-rule transition ${cls}">${lbl}</button>`;
         }).join('');
@@ -6030,7 +6084,7 @@
         const wrap = document.createElement('div');
         wrap.className = role === 'user'
           ? 'ml-8 p-3 border ed-rule ed-surface text-xs ed-ink'
-          : 'mr-4 border-l-2 border-[#79BCE0] pl-3 py-0.5 text-sm leading-relaxed ed-muted';
+          : 'mr-4 border-l-2 border-[var(--accent)] pl-3 py-0.5 text-sm leading-relaxed ed-muted';
         const esc = s => String(s).replace(/</g, '&lt;').replace(/>/g, '&gt;');
         let attHtml = '';
         if (atts && atts.length) {
@@ -6326,7 +6380,14 @@
                 STATE.coachNotes = [data.savedNote, ...(STATE.coachNotes || [])].slice(0, 20);
                 if (window.renderAthlete) window.renderAthlete();
               }
-              const cleanReply = extractAndApplyAll(data.reply);
+              let cleanReply = extractAndApplyAll(data.reply);
+              if (data.pushedWorkout) {
+                if (data.pushedWorkout.ok) {
+                  cleanReply += `\n\n**Watch Sync:** Pushed **${data.pushedWorkout.name}** (${data.pushedWorkout.date}) to Intervals.icu — it will appear on your Garmin watch on the next sync.`;
+                } else {
+                  cleanReply += `\n\n**Watch Sync Failed:** ${data.pushedWorkout.error || 'Could not push workout to Intervals.icu.'}`;
+                }
+              }
               saveTurn(cleanReply);
               placeholder.innerHTML = renderCoachMarkdown(cleanReply);
               return;
@@ -6828,7 +6889,7 @@
       }
 
       const palSel = document.getElementById('palette-select');
-      const PALETTES = ['magic', 'electric', 'terracotta', 'mint', 'pastel'];
+      const PALETTES = ['magic', 'electric', 'terracotta', 'mint', 'pastel', 'apple'];
       const applyPalette = (name, rerender = false) => {
         const chosen = PALETTES.includes(name) ? name : 'magic';
         PALETTES.forEach(p => document.body.classList.remove('palette-' + p));
@@ -6837,7 +6898,7 @@
         if (palSel) palSel.value = chosen;
         if (rerender && typeof renderCharts === 'function') renderCharts();
       };
-      try { applyPalette(localStorage.getItem('stride_palette_v1') || 'magic', false); } catch (_) {}
+      try { applyPalette(localStorage.getItem('stride_palette_v1') || 'apple', false); } catch (_) {}
       if (palSel) {
         palSel.addEventListener('change', () => {
           try { localStorage.setItem('stride_palette_v1', palSel.value); } catch (_) {}
@@ -7096,7 +7157,7 @@
           <button type="button" id="coach-attach-btn" title="Attach photo or file" aria-label="Attach photo or file" class="p-2.5 border ed-rule ed-muted ed-hover-ink shrink-0">
             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
           </button>
-          <input id="coach-input" type="text" placeholder="Ask or attach a photo / file..." class="flex-1 min-w-0 px-3 py-2 text-sm border ed-rule bg-transparent ed-ink focus:outline-none focus:border-[#79BCE0]">
+          <input id="coach-input" type="text" placeholder="Ask or attach a photo / file..." class="flex-1 min-w-0 px-3 py-2 text-sm border ed-rule bg-transparent ed-ink focus:outline-none focus:border-[var(--accent)]">
           <button type="submit" id="coach-send-btn" class="px-4 py-2 ed-seg-active font-mono-num text-xs uppercase tracking-wider shrink-0">Send</button>
         </form>
       </div>
