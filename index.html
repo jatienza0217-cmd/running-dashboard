@@ -296,6 +296,50 @@
     #kpi-mileage-bar {
       transition: width 280ms cubic-bezier(0.22, 1, 0.36, 1);
     }
+    /* === Tactile Press Feedback & Sliding Segmented Toggles === */
+    button, [role="button"], .rp-seg > button, #mobile-bottom-nav button {
+      -webkit-tap-highlight-color: transparent;
+      transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 160ms ease, background-color 200ms ease, color 200ms ease, border-color 200ms ease;
+    }
+    button:not(:disabled):active,
+    [role="button"]:active,
+    #mobile-bottom-nav button:active {
+      transform: scale(0.95) !important;
+      opacity: 0.88;
+      transition-duration: 70ms;
+      transition-timing-function: ease-out;
+    }
+    .rp-seg > button:not(:disabled):active {
+      transform: scale(0.93) !important;
+      transition-duration: 65ms;
+    }
+    .rp-seg[data-has-thumb="1"] {
+      position: relative;
+      isolation: isolate;
+    }
+    .rp-seg[data-has-thumb="1"] > .seg-thumb {
+      position: absolute;
+      top: 0;
+      left: 0;
+      border-radius: 8px;
+      background-color: var(--accent);
+      box-shadow: 0 2px 8px -2px rgba(0, 0, 0, 0.28);
+      pointer-events: none;
+      z-index: 0;
+      transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), width 280ms cubic-bezier(0.22, 1, 0.36, 1), height 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease;
+      will-change: transform, width;
+    }
+    body.palette-apple .rp-seg[data-has-thumb="1"] > .seg-thumb {
+      background-color: #007AFF;
+    }
+    .rp-seg[data-has-thumb="1"] > button {
+      position: relative;
+      z-index: 1;
+    }
+    .rp-seg[data-has-thumb="1"] > button.ed-seg-active {
+      background-color: transparent !important;
+      background: transparent !important;
+    }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
         animation-duration: 0.01ms !important;
@@ -7428,5 +7472,80 @@
       <span>Athlete</span>
     </button>
   </nav>
+  <script>
+    (function initStrideMotion() {
+      const updateGroupThumb = (group, instant = false) => {
+        const thumb = group.querySelector(':scope > .seg-thumb');
+        const active = group.querySelector(':scope > button.ed-seg-active');
+        if (!thumb || !active || active.offsetWidth === 0) {
+          if (thumb) thumb.style.opacity = '0';
+          return;
+        }
+        const prevTrans = thumb.style.transition;
+        if (instant) thumb.style.transition = 'none';
+        thumb.style.opacity = '1';
+        thumb.style.width = active.offsetWidth + 'px';
+        thumb.style.height = active.offsetHeight + 'px';
+        thumb.style.transform = `translate3d(${active.offsetLeft}px, ${active.offsetTop}px, 0)`;
+        if (instant) {
+          void thumb.offsetWidth;
+          thumb.style.transition = prevTrans;
+        }
+      };
+
+      const setupAllGroups = () => {
+        const groups = document.querySelectorAll('.rp-seg[role="group"]');
+        groups.forEach(group => {
+          if (group.dataset.hasThumb === '1') {
+            updateGroupThumb(group, true);
+            return;
+          }
+          const btns = group.querySelectorAll(':scope > button');
+          if (btns.length < 2) return;
+          group.dataset.hasThumb = '1';
+          const thumb = document.createElement('span');
+          thumb.className = 'seg-thumb';
+          thumb.setAttribute('aria-hidden', 'true');
+          group.insertBefore(thumb, group.firstChild);
+
+          // Observe class changes on buttons so the thumb automatically slides on every toggle
+          const mo = new MutationObserver(() => updateGroupThumb(group, false));
+          btns.forEach(btn => {
+            mo.observe(btn, { attributes: true, attributeFilter: ['class'] });
+            btn.addEventListener('click', () => {
+              requestAnimationFrame(() => updateGroupThumb(group, false));
+            });
+          });
+
+          // Initial placement without jumping animation
+          requestAnimationFrame(() => updateGroupThumb(group, true));
+        });
+      };
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', setupAllGroups);
+      } else {
+        setupAllGroups();
+      }
+      window.addEventListener('load', () => {
+        document.querySelectorAll('.rp-seg[data-has-thumb="1"]').forEach(g => updateGroupThumb(g, true));
+      });
+      window.addEventListener('resize', () => {
+        document.querySelectorAll('.rp-seg[data-has-thumb="1"]').forEach(g => updateGroupThumb(g, true));
+      });
+      // Re-sync thumbs after tab switches reveal previously hidden toggles
+      document.addEventListener('click', e => {
+        const btn = e.target.closest('button');
+        if (!btn) return;
+        // Subtle haptic feedback on supported Android/mobile browsers
+        try { if (navigator.vibrate) navigator.vibrate(6); } catch (_) {}
+        if (btn.id && (btn.id.startsWith('tab-') || btn.id.startsWith('mnav-'))) {
+          setTimeout(() => {
+            document.querySelectorAll('.rp-seg[data-has-thumb="1"]').forEach(g => updateGroupThumb(g, true));
+          }, 60);
+        }
+      });
+    })();
+  </script>
 </body>
 </html>
