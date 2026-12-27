@@ -353,6 +353,160 @@
       background-color: var(--accent);
       color: #FFFFFF;
     }
+    /* === Compact Overview Charts (Smooth Inline Accordion) === */
+    .ov-chart-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      width: 100%;
+      text-align: left;
+      padding: 0.9rem 1.05rem;
+      border-radius: 18px;
+      border: 1px solid var(--border);
+      background: color-mix(in srgb, var(--surface) 78%, transparent);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      transition: transform 110ms ease-out, border-color 220ms cubic-bezier(0.22, 1, 0.36, 1), background-color 220ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms ease;
+      cursor: pointer;
+    }
+    .ov-chart-row:hover {
+      border-color: color-mix(in srgb, var(--ink) 22%, var(--border));
+      background: color-mix(in srgb, var(--elevated) 84%, transparent);
+    }
+    .ov-chart-row:active {
+      transform: scale(0.985);
+      transition-duration: 65ms;
+    }
+    .ov-chart-row[aria-expanded="true"] {
+      border-color: color-mix(in srgb, var(--accent) 44%, var(--border));
+      background: color-mix(in srgb, var(--elevated) 82%, transparent);
+      box-shadow: 0 8px 24px -14px rgba(0, 0, 0, 0.45);
+    }
+    .ov-chart-chevron {
+      width: 16px;
+      height: 16px;
+      color: var(--muted);
+      flex-shrink: 0;
+      transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), color 200ms ease;
+    }
+    .ov-chart-row[aria-expanded="true"] .ov-chart-chevron {
+      transform: rotate(90deg);
+      color: var(--accent);
+    }
+    .ov-chart-collapse {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 320ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .ov-chart-collapse.is-open {
+      grid-template-rows: 1fr;
+    }
+    .ov-chart-collapse-inner {
+      overflow: hidden;
+      opacity: 0;
+      transform: translateY(-6px);
+      transition: opacity 220ms ease, transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+    .ov-chart-collapse.is-open > .ov-chart-collapse-inner {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+      transition-delay: 40ms;
+    }
+    .ov-chart-panel-card {
+      margin-top: 0.35rem;
+      padding: 0.75rem 0 0.9rem;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      border-bottom: 1px solid color-mix(in srgb, var(--border) 75%, transparent);
+    }
+    /* === Overview Prominent Underline Tab Bar (Night Track Blend) === */
+    #ov-section-tabs {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      width: 100%;
+      border-bottom: 1px solid var(--border);
+    }
+    #ov-section-tabs > button[data-ov-tab] {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.8rem 0.25rem 0.85rem;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      letter-spacing: 0.01em;
+      color: var(--muted);
+      background: transparent;
+      border: 0;
+      cursor: pointer;
+      transition: color 200ms ease, transform 100ms ease-out;
+      -webkit-tap-highlight-color: transparent;
+      white-space: nowrap;
+    }
+    #ov-section-tabs > button[data-ov-tab]:hover {
+      color: var(--ink);
+    }
+    #ov-section-tabs > button[data-ov-tab]:active {
+      transform: scale(0.95);
+      transition-duration: 65ms;
+    }
+    #ov-section-tabs > button[data-ov-tab].is-active-tab {
+      color: var(--ink);
+      font-weight: 700;
+    }
+    #ov-section-tabs .ov-tab-ink {
+      position: absolute;
+      bottom: -1px;
+      left: 0;
+      height: 2px;
+      border-radius: 999px;
+      background: var(--accent);
+      box-shadow: 0 0 4px color-mix(in srgb, var(--accent) 18%, transparent);
+      pointer-events: none;
+      transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), width 280ms cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform, width;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #ov-section-tabs .ov-tab-ink {
+        transition: none !important;
+      }
+    }
+
+    /* === Overview Section Tabs (Mileage / Recovery / Load / Journal) === */
+    .ov-tab-panel {
+      display: none;
+    }
+    .ov-tab-panel.is-active {
+      display: block;
+      animation: ovTabReveal 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    @keyframes ovTabReveal {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .ov-tab-panel.is-active {
+        animation: none !important;
+      }
+      .ov-chart-row,
+      .ov-chart-chevron,
+      .ov-chart-collapse,
+      .ov-chart-collapse-inner {
+        transition: none !important;
+      }
+    }
+
     /* === Blended Glass Status Heroes (Overview / Run Log / Performance / Athlete) === */
     .stride-status-hero {
       border-radius: 22px;
@@ -818,20 +972,24 @@
       <div id="tab-track" class="flex items-start w-full will-change-transform" style="transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);">
     <!-- OVERVIEW VIEW -->
     <main id="view-overview" class="min-w-full max-w-full shrink-0 px-4 sm:px-6 lg:px-8 mt-0 space-y-7">
-      <!-- Overview Section Jump Bar -->
-      <div id="ov-sticky-nav" class="py-2.5 border-b ed-rule flex flex-wrap items-center justify-between gap-2">
-        <div class="flex flex-wrap items-center gap-1.5 font-mono-num text-[11px] uppercase tracking-wider">
-          <button type="button" data-ov-jump="ov-sec-mileage" class="px-2 py-1 border ed-rule ed-muted ed-hover-ink transition">Mileage</button>
-          <button type="button" data-ov-jump="ov-sec-recovery" class="px-2 py-1 border ed-rule ed-muted ed-hover-ink transition">Recovery</button>
-          <button type="button" data-ov-jump="ov-sec-load" class="px-2 py-1 border ed-rule ed-muted ed-hover-ink transition">Load</button>
-          <button type="button" data-ov-jump="ov-sec-journal" class="px-2 py-1 border ed-rule ed-muted ed-hover-ink transition">Journal</button>
+      <!-- Overview Section Tabs -->
+      <div id="ov-sticky-nav" class="pt-1">
+        <div class="flex items-center justify-between gap-2 mb-1">
+          <span class="font-mono-num text-[10px] uppercase tracking-[0.12em] ed-muted">Overview</span>
+          <select id="week-type-select" aria-label="Week Type" class="compact-select h-[26px] px-2.5 py-0.5 rounded-lg border ed-rule bg-transparent font-mono-num text-[10px] leading-none uppercase ed-accent focus:outline-none shrink-0">
+            <option value="normal">Week: Normal</option>
+            <option value="build">Week: Build</option>
+            <option value="taper">Week: Taper / Travel</option>
+            <option value="recovery">Week: Recovery</option>
+          </select>
         </div>
-        <select id="week-type-select" aria-label="Week Type" class="compact-select h-[26px] px-2 py-0.5 rounded-lg border ed-rule bg-transparent font-mono-num text-[10px] leading-none uppercase ed-accent focus:outline-none shrink-0">
-          <option value="normal">Week: Normal</option>
-          <option value="build">Week: Build</option>
-          <option value="taper">Week: Taper / Travel</option>
-          <option value="recovery">Week: Recovery</option>
-        </select>
+        <div id="ov-section-tabs" role="tablist" aria-label="Overview sections">
+          <button type="button" role="tab" data-ov-tab="ov-sec-mileage" aria-selected="true" aria-controls="ov-sec-mileage" class="is-active-tab">Mileage</button>
+          <button type="button" role="tab" data-ov-tab="ov-sec-recovery" aria-selected="false" aria-controls="ov-sec-recovery">Recovery</button>
+          <button type="button" role="tab" data-ov-tab="ov-sec-load" aria-selected="false" aria-controls="ov-sec-load">Load</button>
+          <button type="button" role="tab" data-ov-tab="ov-sec-journal" aria-selected="false" aria-controls="ov-sec-journal">Journal</button>
+          <span class="ov-tab-ink" aria-hidden="true"></span>
+        </div>
       </div>
 
       <!-- Status Hero: Overview -->
@@ -943,7 +1101,7 @@
       </section>
 
       <!-- SECTION 01 — TRAINING VOLUME & LOAD -->
-      <section id="ov-sec-mileage" class="pb-6 scroll-mt-4">
+      <section id="ov-sec-mileage" role="tabpanel" class="ov-tab-panel is-active pb-6 scroll-mt-4">
         <div class="flex flex-wrap items-end justify-between gap-3 mb-5">
           <div>
             <span id="eyebrow-mileage" class="font-mono-num text-[11px] uppercase tracking-[0.08em] ed-accent">Training Volume</span>
@@ -983,124 +1141,200 @@
       </section>
 
       <!-- SECTION 02 — RECOVERY -->
-      <section id="ov-sec-recovery" class="pb-6 scroll-mt-4">
-        <div class="mb-6">
+      <section id="ov-sec-recovery" role="tabpanel" class="ov-tab-panel pb-6 scroll-mt-4">
+        <div class="mb-4">
           <span class="font-mono-num text-[11px] uppercase tracking-[0.08em] ed-pos">Recovery</span>
           <h2 class="text-lg font-bold tracking-tight mt-0.5">Autonomic &amp; Sleep Telemetry</h2>
         </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
-          <div class="lg:col-span-4 lg:pr-6 lg:border-r ed-rule">
-            <div class="flex items-baseline justify-between mb-3">
-              <div>
-                <h3 class="text-sm font-semibold">HRV Trend</h3>
-                <p id="sub-hrv" class="font-mono-num text-[11px] ed-muted">Last 14 days (ms)</p>
+        <div class="flex flex-col gap-2.5">
+          <!-- HRV Trend -->
+          <div>
+            <button type="button" class="ov-chart-row" data-chart-trigger="hrv" aria-expanded="false" aria-controls="ov-collapse-hrv">
+              <div class="min-w-0">
+                <div class="text-sm font-semibold">HRV Trend</div>
+                <div class="font-mono-num text-[11px] ed-muted">Last 14 days (ms)</div>
               </div>
-              <span id="badge-hrv-today" class="font-mono-num text-xs ed-pos">Today: 98 ms</span>
-            </div>
-            <div class="relative h-52">
-              <canvas id="chart-hrv"></canvas>
+              <div class="flex items-center gap-2 shrink-0">
+                <span id="ov-row-val-hrv" class="font-mono-num text-xs font-semibold ed-pos">—</span>
+                <svg class="ov-chart-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+              </div>
+            </button>
+            <div id="ov-collapse-hrv" class="ov-chart-collapse" data-chart-collapse="hrv" data-chart-id="hrv">
+              <div class="ov-chart-collapse-inner">
+                <div class="ov-chart-panel-card">
+                  <div class="flex items-baseline justify-between mb-2">
+                    <p id="sub-hrv" class="font-mono-num text-[11px] ed-muted">Last 14 days (ms)</p>
+                    <span id="badge-hrv-today" class="font-mono-num text-xs ed-pos">Today: 98 ms</span>
+                  </div>
+                  <div class="relative h-56">
+                    <canvas id="chart-hrv"></canvas>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
 
-          <div class="lg:col-span-4 lg:pr-6 lg:border-r ed-rule">
-            <div class="flex items-baseline justify-between mb-3">
-              <div>
-                <h3 class="text-sm font-semibold">Resting Heart Rate</h3>
-                <p id="sub-rhr" class="font-mono-num text-[11px] ed-muted">Last 14 days (bpm)</p>
+          <!-- Resting Heart Rate -->
+          <div>
+            <button type="button" class="ov-chart-row" data-chart-trigger="rhr" aria-expanded="false" aria-controls="ov-collapse-rhr">
+              <div class="min-w-0">
+                <div class="text-sm font-semibold">Resting Heart Rate</div>
+                <div class="font-mono-num text-[11px] ed-muted">Last 14 days (bpm)</div>
               </div>
-              <span id="badge-rhr-today" class="font-mono-num text-xs ed-muted">Today: 42 bpm</span>
-            </div>
-            <div class="relative h-52">
-              <canvas id="chart-rhr"></canvas>
+              <div class="flex items-center gap-2 shrink-0">
+                <span id="ov-row-val-rhr" class="font-mono-num text-xs font-semibold ed-muted">—</span>
+                <svg class="ov-chart-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+              </div>
+            </button>
+            <div id="ov-collapse-rhr" class="ov-chart-collapse" data-chart-collapse="rhr" data-chart-id="rhr">
+              <div class="ov-chart-collapse-inner">
+                <div class="ov-chart-panel-card">
+                  <div class="flex items-baseline justify-between mb-2">
+                    <p id="sub-rhr" class="font-mono-num text-[11px] ed-muted">Last 14 days (bpm)</p>
+                    <span id="badge-rhr-today" class="font-mono-num text-xs ed-muted">Today: 42 bpm</span>
+                  </div>
+                  <div class="relative h-56">
+                    <canvas id="chart-rhr"></canvas>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
 
-          <div class="lg:col-span-4">
-            <div class="flex items-baseline justify-between mb-3">
-              <div>
-                <h3 class="text-sm font-semibold">Sleep Duration &amp; Score</h3>
-                <p id="sub-sleep" class="font-mono-num text-[11px] ed-muted">Last 14 days · 7.5h target</p>
+          <!-- Sleep Duration & Score -->
+          <div>
+            <button type="button" class="ov-chart-row" data-chart-trigger="sleep" aria-expanded="false" aria-controls="ov-collapse-sleep">
+              <div class="min-w-0">
+                <div class="text-sm font-semibold">Sleep Duration &amp; Score</div>
+                <div class="font-mono-num text-[11px] ed-muted">Last 14 days · 7.5h target</div>
               </div>
-              <span id="badge-sleep-avg" class="font-mono-num text-xs ed-muted">Wk avg: 6h 40m</span>
-            </div>
-            <div class="relative h-52">
-              <canvas id="chart-sleep"></canvas>
+              <div class="flex items-center gap-2 shrink-0">
+                <span id="ov-row-val-sleep" class="font-mono-num text-xs font-semibold ed-muted">—</span>
+                <svg class="ov-chart-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+              </div>
+            </button>
+            <div id="ov-collapse-sleep" class="ov-chart-collapse" data-chart-collapse="sleep" data-chart-id="sleep">
+              <div class="ov-chart-collapse-inner">
+                <div class="ov-chart-panel-card">
+                  <div class="flex items-baseline justify-between mb-2">
+                    <p id="sub-sleep" class="font-mono-num text-[11px] ed-muted">Last 14 days · 7.5h target</p>
+                    <span id="badge-sleep-avg" class="font-mono-num text-xs ed-muted">Wk avg: 6h 40m</span>
+                  </div>
+                  <div class="relative h-56">
+                    <canvas id="chart-sleep"></canvas>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
       <!-- SECTION 03 — TRAINING LOAD -->
-      <section id="ov-sec-load" class="pb-6 scroll-mt-4">
-        <div class="mb-6">
+      <section id="ov-sec-load" role="tabpanel" class="ov-tab-panel pb-6 scroll-mt-4">
+        <div class="mb-4">
           <span class="font-mono-num text-[11px] uppercase tracking-[0.08em] ed-load">Training Load</span>
           <h2 class="text-lg font-bold tracking-tight mt-0.5">Fitness, Fatigue &amp; Intensity Distribution</h2>
         </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
-          <div class="lg:col-span-5 lg:pr-8 lg:border-r ed-rule">
-            <div class="flex items-start justify-between gap-2 mb-3">
-              <div>
-                <h3 id="title-form" class="text-sm font-semibold">Form (TSB)</h3>
-                <p id="sub-form" class="font-mono-num text-[11px] ed-muted">Fitness − Fatigue</p>
+        <div class="flex flex-col gap-2.5">
+          <!-- Form (TSB) -->
+          <div>
+            <button type="button" class="ov-chart-row" data-chart-trigger="form" aria-expanded="false" aria-controls="ov-collapse-form">
+              <div class="min-w-0">
+                <div class="text-sm font-semibold">Form (TSB)</div>
+                <div class="font-mono-num text-[11px] ed-muted">Fitness − Fatigue · CTL/ATL · Ramp</div>
               </div>
-              <div class="inline-flex rp-pill rp-seg shrink-0">
-                <button type="button" id="form-mode-tsb" class="px-2 py-0.5 text-[11px] font-mono-num uppercase ed-seg-active">TSB</button>
-                <button type="button" id="form-mode-ctl" class="px-2 py-0.5 text-[11px] font-mono-num uppercase ed-muted">CTL/ATL</button>
-                <button type="button" id="form-mode-ramp" class="px-2 py-0.5 text-[11px] font-mono-num uppercase ed-muted">RAMP</button>
+              <div class="flex items-center gap-2 shrink-0">
+                <span id="ov-row-val-form" class="font-mono-num text-xs font-semibold ed-neutral">—</span>
+                <svg class="ov-chart-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
               </div>
-            </div>
-            <div class="relative h-56">
-              <canvas id="chart-form"></canvas>
+            </button>
+            <div id="ov-collapse-form" class="ov-chart-collapse" data-chart-collapse="form" data-chart-id="form">
+              <div class="ov-chart-collapse-inner">
+                <div class="ov-chart-panel-card">
+                  <div class="flex items-start justify-between gap-2 mb-3">
+                    <div>
+                      <h3 id="title-form" class="text-sm font-semibold">Form (TSB)</h3>
+                      <p id="sub-form" class="font-mono-num text-[11px] ed-muted">Fitness − Fatigue</p>
+                    </div>
+                    <div class="inline-flex rp-pill rp-seg shrink-0">
+                      <button type="button" id="form-mode-tsb" class="px-2 py-0.5 text-[11px] font-mono-num uppercase ed-seg-active">TSB</button>
+                      <button type="button" id="form-mode-ctl" class="px-2 py-0.5 text-[11px] font-mono-num uppercase ed-muted">CTL/ATL</button>
+                      <button type="button" id="form-mode-ramp" class="px-2 py-0.5 text-[11px] font-mono-num uppercase ed-muted">RAMP</button>
+                    </div>
+                  </div>
+                  <div class="relative h-60">
+                    <canvas id="chart-form"></canvas>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
 
-          <div class="lg:col-span-7">
-            <div class="flex items-start justify-between gap-2 mb-3">
-              <div>
-                <h3 class="text-sm font-semibold">Heart Rate Zone Split</h3>
-                <p id="sub-zones" class="font-mono-num text-[11px] ed-muted">Time &amp; % in S1–S3 and Z1–Z5</p>
+          <!-- Heart Rate Zone Split -->
+          <div>
+            <button type="button" class="ov-chart-row" data-chart-trigger="zones" aria-expanded="false" aria-controls="ov-collapse-zones">
+              <div class="min-w-0">
+                <div class="text-sm font-semibold">Heart Rate Zone Split</div>
+                <div class="font-mono-num text-[11px] ed-muted">Time &amp; % in S1–S3 and Z1–Z5</div>
               </div>
-              <div class="inline-flex rp-pill rp-seg shrink-0">
-                <button type="button" id="zone-mode-summary" class="px-2 py-0.5 text-[11px] font-mono-num uppercase ed-seg-active">This Week</button>
-                <button type="button" id="zone-mode-runs" class="px-2 py-0.5 text-[11px] font-mono-num uppercase ed-muted">By Run</button>
+              <div class="flex items-center gap-2 shrink-0">
+                <span id="ov-row-val-zones" class="font-mono-num text-xs font-semibold ed-accent">—</span>
+                <svg class="ov-chart-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
               </div>
-            </div>
+            </button>
+            <div id="ov-collapse-zones" class="ov-chart-collapse" data-chart-collapse="zones" data-chart-id="eff">
+              <div class="ov-chart-collapse-inner">
+                <div class="ov-chart-panel-card">
+                  <div class="flex items-start justify-between gap-2 mb-3">
+                    <div>
+                      <h3 class="text-sm font-semibold">Heart Rate Zone Split</h3>
+                      <p id="sub-zones" class="font-mono-num text-[11px] ed-muted">Time &amp; % in S1–S3 and Z1–Z5</p>
+                    </div>
+                    <div class="inline-flex rp-pill rp-seg shrink-0">
+                      <button type="button" id="zone-mode-summary" class="px-2 py-0.5 text-[11px] font-mono-num uppercase ed-seg-active">This Week</button>
+                      <button type="button" id="zone-mode-runs" class="px-2 py-0.5 text-[11px] font-mono-num uppercase ed-muted">By Run</button>
+                    </div>
+                  </div>
 
-            <div id="seiler-strip" class="grid grid-cols-3 border-y ed-rule py-3 mb-4 tabular-nums">
-              <div class="pr-3 border-r ed-rule">
-                <div class="font-mono-num text-[10px] uppercase tracking-wider ed-muted">S1 · Z1–Z2 Easy</div>
-                <div class="flex items-baseline gap-2 mt-1">
-                  <span id="s1-time" class="font-mono-num text-base font-semibold">1:54:11</span>
-                  <span id="s1-pct" class="font-mono-num text-xs ed-accent">82.9%</span>
-                </div>
-              </div>
-              <div class="px-3 border-r ed-rule">
-                <div class="font-mono-num text-[10px] uppercase tracking-wider ed-muted">S2 · Z3 Tempo</div>
-                <div class="flex items-baseline gap-2 mt-1">
-                  <span id="s2-time" class="font-mono-num text-base font-semibold">23:37</span>
-                  <span id="s2-pct" class="font-mono-num text-xs ed-load">17.1%</span>
-                </div>
-              </div>
-              <div class="pl-3">
-                <div class="font-mono-num text-[10px] uppercase tracking-wider ed-muted">S3 · Z4–Z5 Hard</div>
-                <div class="flex items-baseline gap-2 mt-1">
-                  <span id="s3-time" class="font-mono-num text-base font-semibold">0:00</span>
-                  <span id="s3-pct" class="font-mono-num text-xs ed-muted">0.0%</span>
-                </div>
-              </div>
-            </div>
+                  <div id="seiler-strip" class="grid grid-cols-3 border-y ed-rule py-3 mb-4 tabular-nums">
+                    <div class="pr-3 border-r ed-rule">
+                      <div class="font-mono-num text-[10px] uppercase tracking-wider ed-muted">S1 · Z1–Z2 Easy</div>
+                      <div class="flex items-baseline gap-2 mt-1">
+                        <span id="s1-time" class="font-mono-num text-base font-semibold">1:54:11</span>
+                        <span id="s1-pct" class="font-mono-num text-xs ed-accent">82.9%</span>
+                      </div>
+                    </div>
+                    <div class="px-3 border-r ed-rule">
+                      <div class="font-mono-num text-[10px] uppercase tracking-wider ed-muted">S2 · Z3 Tempo</div>
+                      <div class="flex items-baseline gap-2 mt-1">
+                        <span id="s2-time" class="font-mono-num text-base font-semibold">23:37</span>
+                        <span id="s2-pct" class="font-mono-num text-xs ed-load">17.1%</span>
+                      </div>
+                    </div>
+                    <div class="pl-3">
+                      <div class="font-mono-num text-[10px] uppercase tracking-wider ed-muted">S3 · Z4–Z5 Hard</div>
+                      <div class="flex items-baseline gap-2 mt-1">
+                        <span id="s3-time" class="font-mono-num text-base font-semibold">0:00</span>
+                        <span id="s3-pct" class="font-mono-num text-xs ed-muted">0.0%</span>
+                      </div>
+                    </div>
+                  </div>
 
-            <div class="relative h-44">
-              <canvas id="chart-eff"></canvas>
+                  <div class="relative h-52">
+                    <canvas id="chart-eff"></canvas>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
       <!-- SECTION 04 — COACH'S JOURNAL -->
-      <section id="ov-sec-journal" class="run-glass-card rounded-2xl p-4 sm:p-5 scroll-mt-4" style="background-image: radial-gradient(circle at 90% 8%, color-mix(in srgb, var(--accent) 16%, transparent) 0%, transparent 62%);">
+      <section id="ov-sec-journal" role="tabpanel" class="ov-tab-panel run-glass-card rounded-2xl p-4 sm:p-5 scroll-mt-4" style="background-image: radial-gradient(circle at 90% 8%, color-mix(in srgb, var(--accent) 16%, transparent) 0%, transparent 62%);">
         <div class="flex items-baseline justify-between mb-5">
           <div>
             <span class="font-mono-num text-[11px] uppercase tracking-[0.08em] ed-neutral">Coach's Journal</span>
@@ -7130,15 +7364,7 @@
       })();
 
       const smoothScrollToY = y => appScrollToY(y, true);
-      document.querySelectorAll('button[data-ov-jump]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const target = document.getElementById(btn.dataset.ovJump);
-          if (!target) return;
-          const curY = getAppScrollY();
-          const y = target.getBoundingClientRect().top + curY - 12;
-          smoothScrollToY(y);
-        });
-      });
+      // Overview pills now switch section tabs (handled in initOverviewSectionTabs).
       const btnScrollBot = document.getElementById('btn-scroll-bot');
       const getActiveBottomY = () => {
         const subSc = getOpenSubpageScrollEl();
@@ -7833,6 +8059,252 @@
         setTimeout(renderStatusHeroes, 100);
       }
     });
+  </script>
+  <script>
+    (function initInlineOverviewCharts() {
+      // Remove legacy Sheet/Inline toggle preference
+      try { localStorage.removeItem('stride_chart_reveal_v1'); } catch (e) {}
+
+      function resizePanelChart(collapseEl) {
+        if (!collapseEl) return;
+        const chartId = collapseEl.getAttribute('data-chart-id');
+        const sync = () => {
+          try {
+            if (typeof charts !== 'undefined' && chartId && charts[chartId]) {
+              charts[chartId].resize();
+              charts[chartId].update('none');
+            }
+          } catch (e) {}
+          // Sync sliding seg-thumb pills inside revealed panels (TSB / CTL/ATL / RAMP, This Week / By Run)
+          if (collapseEl.querySelector('.rp-seg')) {
+            try { window.dispatchEvent(new Event('resize')); } catch (e) {}
+          }
+        };
+        requestAnimationFrame(sync);
+        setTimeout(sync, 160);
+        setTimeout(sync, 350);
+      }
+
+      function toggleInline(key) {
+        const collapseEl = document.querySelector(`[data-chart-collapse="${key}"]`);
+        const trigger = document.querySelector(`[data-chart-trigger="${key}"]`);
+        if (!collapseEl) return;
+        const willOpen = !collapseEl.classList.contains('is-open');
+        collapseEl.classList.toggle('is-open', willOpen);
+        if (trigger) trigger.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+        if (willOpen) resizePanelChart(collapseEl);
+      }
+
+      function updateCompactChartRowValues() {
+        const stripPrefix = (el, prefixes) => {
+          if (!el) return '';
+          let t = (el.textContent || '').trim();
+          for (const p of prefixes) {
+            if (t.toLowerCase().startsWith(p)) t = t.slice(p.length).trim();
+          }
+          return t;
+        };
+
+        const hrvEl = document.getElementById('ov-row-val-hrv');
+        if (hrvEl) {
+          const val = stripPrefix(document.getElementById('badge-hrv-today'), ['today:', 'latest:']);
+          if (val && val !== 'Syncing...') hrvEl.textContent = val;
+        }
+
+        const rhrEl = document.getElementById('ov-row-val-rhr');
+        if (rhrEl) {
+          const val = stripPrefix(document.getElementById('badge-rhr-today'), ['today:', 'latest:']);
+          if (val && val !== 'Syncing...') rhrEl.textContent = val;
+        }
+
+        const sleepEl = document.getElementById('ov-row-val-sleep');
+        if (sleepEl) {
+          const val = stripPrefix(document.getElementById('badge-sleep-avg'), ['wk avg:', 'avg:']);
+          if (val) sleepEl.textContent = `${val} avg`;
+        }
+
+        const formEl = document.getElementById('ov-row-val-form');
+        if (formEl) {
+          try {
+            const w = (typeof STATE !== 'undefined' && Array.isArray(STATE.wellness)) ? STATE.wellness : [];
+            const latest = [...w].reverse().find(d => d && d.tsb != null);
+            if (latest) {
+              const tsb = Number(latest.tsb);
+              const tag = tsb >= 5 ? 'Fresh' : (tsb >= -10 ? 'Balanced' : 'Loaded');
+              formEl.textContent = `${tsb >= 0 ? '+' : ''}${tsb.toFixed(1)} · ${tag}`;
+              formEl.classList.remove('ed-pos', 'ed-neutral', 'ed-warn');
+              formEl.classList.add(tsb >= 5 ? 'ed-pos' : (tsb >= -10 ? 'ed-neutral' : 'ed-warn'));
+            }
+          } catch (e) {}
+        }
+
+        const zonesEl = document.getElementById('ov-row-val-zones');
+        if (zonesEl) {
+          const s1 = (document.getElementById('s1-pct')?.textContent || '').trim();
+          if (s1) zonesEl.textContent = `${s1} easy`;
+        }
+      }
+
+      document.addEventListener('click', e => {
+        const trigger = e.target.closest('button[data-chart-trigger]');
+        if (trigger) {
+          toggleInline(trigger.getAttribute('data-chart-trigger'));
+          return;
+        }
+        // Keep zone/form row values fresh when mode toggles change
+        if (e.target.closest('#form-mode-tsb, #form-mode-ctl, #form-mode-ramp, #zone-mode-summary, #zone-mode-runs')) {
+          setTimeout(updateCompactChartRowValues, 80);
+        }
+      });
+
+      // Hook into renderStatusHeroes so compact row values stay live after sync/filter/timeframe changes
+      const prevRenderHeroes = window.renderStatusHeroes;
+      window.renderStatusHeroes = function() {
+        if (typeof prevRenderHeroes === 'function') prevRenderHeroes.apply(this, arguments);
+        updateCompactChartRowValues();
+      };
+
+      // Initial sync
+      setTimeout(updateCompactChartRowValues, 350);
+      window.addEventListener('load', () => setTimeout(updateCompactChartRowValues, 600));
+    })();
+  </script>
+  <script>
+    (function initOverviewSectionTabs() {
+      const STORAGE_KEY = 'stride_ov_tab_v1';
+      const VALID_TABS = ['ov-sec-mileage', 'ov-sec-recovery', 'ov-sec-load', 'ov-sec-journal'];
+      let activeTab = 'ov-sec-mileage';
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (VALID_TABS.includes(saved)) activeTab = saved;
+      } catch (e) {}
+
+      function positionInk(tabId, immediate = false) {
+        const bar = document.getElementById('ov-section-tabs');
+        const ink = bar ? bar.querySelector('.ov-tab-ink') : null;
+        const activeBtn = bar ? bar.querySelector(`button[data-ov-tab="${tabId}"]`) : null;
+        if (!bar || !ink || !activeBtn) return;
+        const barRect = bar.getBoundingClientRect();
+        const btnRect = activeBtn.getBoundingClientRect();
+        if (!barRect.width || !btnRect.width) return;
+        const left = btnRect.left - barRect.left;
+        const width = btnRect.width;
+        if (immediate) {
+          const prev = ink.style.transition;
+          ink.style.transition = 'none';
+          ink.style.width = `${width}px`;
+          ink.style.transform = `translateX(${left}px)`;
+          ink.offsetHeight; // force reflow
+          ink.style.transition = prev;
+        } else {
+          ink.style.width = `${width}px`;
+          ink.style.transform = `translateX(${left}px)`;
+        }
+      }
+
+      function scrollToSection(panel) {
+        if (!panel) return;
+        requestAnimationFrame(() => {
+          setTimeout(() => {
+            try {
+              const curY = typeof getAppScrollY === 'function' ? getAppScrollY() : window.scrollY;
+              const y = Math.max(0, panel.getBoundingClientRect().top + curY - 14);
+              if (typeof appScrollToY === 'function') {
+                appScrollToY(y, true);
+              } else {
+                panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              }
+            } catch (e) {
+              panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+          }, 55);
+        });
+      }
+
+      let ignoreNextResizeSnap = false;
+      function resizeVisibleChartsIn(panel) {
+        if (!panel) return;
+        const run = () => {
+          try {
+            if (typeof charts !== 'undefined' && charts) {
+              panel.querySelectorAll('canvas').forEach(canvas => {
+                const key = canvas.id.replace('chart-', '');
+                if (charts[key]) {
+                  charts[key].resize();
+                  charts[key].update('none');
+                }
+              });
+            }
+          } catch (e) {}
+          if (panel.querySelector('.rp-seg')) {
+            ignoreNextResizeSnap = true;
+            try { window.dispatchEvent(new Event('resize')); } catch (e) {}
+            ignoreNextResizeSnap = false;
+          }
+        };
+        requestAnimationFrame(run);
+        setTimeout(run, 180);
+      }
+
+      function setOverviewTab(tabId, opts = {}) {
+        const { persist = true, scroll = false, immediateInk = false } = opts;
+        if (!VALID_TABS.includes(tabId)) return;
+        activeTab = tabId;
+        if (persist) {
+          try { localStorage.setItem(STORAGE_KEY, tabId); } catch (e) {}
+        }
+
+        document.querySelectorAll('#ov-section-tabs button[data-ov-tab]').forEach(btn => {
+          const isSelected = btn.getAttribute('data-ov-tab') === tabId;
+          btn.classList.toggle('is-active-tab', isSelected);
+          btn.setAttribute('aria-selected', isSelected ? 'true' : 'false');
+        });
+
+        let activePanel = null;
+        VALID_TABS.forEach(id => {
+          const sec = document.getElementById(id);
+          if (!sec) return;
+          const isMatch = id === tabId;
+          sec.classList.toggle('is-active', isMatch);
+          if (isMatch) activePanel = sec;
+        });
+
+        positionInk(tabId, immediateInk);
+
+        if (activePanel) {
+          resizeVisibleChartsIn(activePanel);
+          if (scroll) scrollToSection(activePanel);
+        }
+        if (typeof window.renderStatusHeroes === 'function') {
+          try { window.renderStatusHeroes(); } catch (e) {}
+        }
+      }
+
+      document.addEventListener('click', e => {
+        const btn = e.target.closest('#ov-section-tabs button[data-ov-tab]');
+        if (!btn) return;
+        const targetId = btn.getAttribute('data-ov-tab');
+        setOverviewTab(targetId, { persist: true, scroll: true, immediateInk: false });
+      });
+
+      // Keep underline ink aligned on resize and main tab switches
+      window.addEventListener('resize', () => { if (!ignoreNextResizeSnap) positionInk(activeTab, true); });
+      document.addEventListener('click', e => {
+        const btn = e.target.closest('#tab-overview, #mnav-overview');
+        if (btn) setTimeout(() => positionInk(activeTab, true), 120);
+      });
+
+      // Initial state (no auto-scroll on page load)
+      setOverviewTab(activeTab, { persist: false, scroll: false, immediateInk: true });
+      window.addEventListener('load', () => {
+        setTimeout(() => {
+          positionInk(activeTab, true);
+          resizeVisibleChartsIn(document.getElementById(activeTab));
+        }, 250);
+      });
+
+      window.setOverviewTab = (tabId, scroll = true) => setOverviewTab(tabId, { persist: true, scroll, immediateInk: false });
+    })();
   </script>
 </body>
 </html>
