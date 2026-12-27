@@ -3651,8 +3651,22 @@
         const distKey = prof.aDist || 'HM';
         if (cCur && gp[distKey]) cCur.textContent = `Garmin ${gp[distKey]}`;
         if (cCurSub) cCurSub.textContent = `Threshold ${aStats.threshPace || '5:10/km'} · VO2 Max ${STATE.vo2max || 48} · eFTP ${aStats.eftp ?? 294} W`;
-        if (cGoal) cGoal.textContent = prof.aGoal || 'Sub-2:00 · 5:41/km';
-        if (cGoalSub) cGoalSub.textContent = `${prof.aRace || 'Taipei HM'} · ${prof.aDate || '2026-12-20'}`;
+        const aRaceRun = prof.aDate ? (STATE.runs || []).filter(r => r.date === prof.aDate).sort((a, b) => (b.dist || 0) - (a.dist || 0))[0] : null;
+        const fmtDurHms = sec => {
+          const s = Math.max(0, Math.round(Number(sec || 0)));
+          const hh = Math.floor(s / 3600), mm = Math.floor((s % 3600) / 60), ss = s % 60;
+          return hh > 0 ? `${hh}:${String(mm).padStart(2, '0')}:${String(ss).padStart(2, '0')}` : `${mm}:${String(ss).padStart(2, '0')}`;
+        };
+        if (dA !== null && dA < 0 && aRaceRun) {
+          if (cGoal) cGoal.textContent = `${fmtDurHms(aRaceRun.durSec)} · ${aRaceRun.pace}`;
+          if (cGoalSub) cGoalSub.textContent = `${prof.aRace || 'Taipei HM'} · ${Number(aRaceRun.dist || 0).toFixed(2)} km · ${prof.aDate}`;
+        } else if (dA !== null && dA < 0 && prof.aDate === '2026-12-20') {
+          if (cGoal) cGoal.textContent = '1:54:43 · 5:24/km';
+          if (cGoalSub) cGoalSub.textContent = `${prof.aRace || 'Taipei HM'} · 21.22 km · 2026-12-20`;
+        } else {
+          if (cGoal) cGoal.textContent = prof.aGoal || 'Sub-2:00 · 5:41/km';
+          if (cGoalSub) cGoalSub.textContent = `${prof.aRace || 'Taipei HM'} · ${prof.aDate || '2026-12-20'}`;
+        }
       } catch (_) {}
 
       const warnEl = document.getElementById('journal-warn');
@@ -4392,7 +4406,12 @@
           return match ? `Done · ${match.dist.toFixed(1)}k` : 'Done';
         };
         document.getElementById('ath-arace-title').textContent = p.aRace;
-        document.getElementById('ath-arace-sub').textContent = `${p.aDate} · ${p.aGoal}`;
+        const aRun = p.aDate ? (STATE.runs || []).filter(r => r.date === p.aDate).sort((a, b) => (b.dist || 0) - (a.dist || 0))[0] : null;
+        const aDone = p.aDate && Math.round((new Date(p.aDate + 'T00:00:00') - new Date().setHours(0,0,0,0)) / 86400000) < 0;
+        const fmtHms = sec => { const s = Math.max(0, Math.round(Number(sec || 0))); const hh = Math.floor(s / 3600), mm = Math.floor((s % 3600) / 60), ss = s % 60; return hh > 0 ? `${hh}:${String(mm).padStart(2, '0')}:${String(ss).padStart(2, '0')}` : `${mm}:${String(ss).padStart(2, '0')}`; };
+        document.getElementById('ath-arace-sub').textContent = aDone
+          ? (aRun ? `Completed ${p.aDate} · ${fmtHms(aRun.durSec)} (${aRun.pace}) · ${Number(aRun.dist || 0).toFixed(2)} km` : (p.aDate === '2026-12-20' ? 'Completed 2026-12-20 · 1:54:43 (5:24/km) · 21.22 km' : `Completed ${p.aDate}`))
+          : `${p.aDate} · ${p.aGoal}`;
         document.getElementById('ath-days-a').textContent = daysTo(p.aDate);
         document.getElementById('ath-days-b').textContent = daysTo(p.bDate);
         document.getElementById('ath-notes-display').textContent = p.notes;
