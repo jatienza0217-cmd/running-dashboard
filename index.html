@@ -340,6 +340,63 @@
       background-color: transparent !important;
       background: transparent !important;
     }
+    /* === Dynamic Next A-Race Card (Blended Night Track Glass) === */
+    #ath-next-race-card {
+      background-image: radial-gradient(circle at 92% 8%, color-mix(in srgb, var(--indigo) 24%, transparent) 0%, transparent 62%);
+      border-color: color-mix(in srgb, var(--indigo) 32%, var(--border));
+    }
+    #ath-next-race-card .ath-next-cta {
+      background-color: var(--accent);
+      color: #0B1020;
+    }
+    body.light-mode #ath-next-race-card .ath-next-cta {
+      background-color: var(--accent);
+      color: #FFFFFF;
+    }
+    /* === Blended Glass Status Heroes (Overview / Run Log / Performance / Athlete) === */
+    .stride-status-hero {
+      border-radius: 22px;
+      padding: 1.25rem 1.35rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .stride-status-hero--cyan {
+      background-image: radial-gradient(circle at 88% 12%, color-mix(in srgb, var(--neutral) 26%, transparent) 0%, transparent 66%);
+      border-color: color-mix(in srgb, var(--neutral) 34%, var(--border));
+    }
+    .stride-status-hero--violet {
+      background-image: radial-gradient(circle at 88% 12%, color-mix(in srgb, var(--indigo) 26%, transparent) 0%, transparent 66%);
+      border-color: color-mix(in srgb, var(--indigo) 34%, var(--border));
+    }
+    .stride-status-hero--coral {
+      background-image: radial-gradient(circle at 88% 12%, color-mix(in srgb, var(--accent) 26%, transparent) 0%, transparent 66%);
+      border-color: color-mix(in srgb, var(--accent) 36%, var(--border));
+    }
+    .stride-status-hero .ssh-eye {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+    }
+    .stride-status-hero--cyan .ssh-eye { color: var(--neutral); }
+    .stride-status-hero--violet .ssh-eye { color: var(--indigo); }
+    .stride-status-hero--coral .ssh-eye { color: var(--accent); }
+    .stride-status-hero .ssh-head {
+      font-size: clamp(1.75rem, 6vw, 2.15rem);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.08;
+      color: var(--ink);
+      margin-top: 0.3rem;
+    }
+    .stride-status-hero .ssh-sub {
+      font-size: 13px;
+      line-height: 1.45;
+      color: var(--muted);
+      margin-top: 0.4rem;
+      max-width: 44ch;
+    }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
         animation-duration: 0.01ms !important;
@@ -777,6 +834,13 @@
         </select>
       </div>
 
+      <!-- Status Hero: Overview -->
+      <div id="ov-status-hero" class="run-glass-card stride-status-hero stride-status-hero--cyan">
+        <div class="ssh-eye">Today</div>
+        <div id="ov-ssh-head" class="ssh-head">Rest.</div>
+        <p id="ov-ssh-sub" class="ssh-sub">Loading today’s plan…</p>
+      </div>
+
       <!-- INTRODUCTION & HERO SECTION -->
       <section id="ov-hero-card" data-phase="normal" class="ov-hero-surface p-5 sm:p-6">
         <div class="flex flex-wrap items-baseline justify-between gap-2 mb-4">
@@ -1087,6 +1151,13 @@
 
     <!-- RUN LOG VIEW -->
     <section id="view-runs" class="min-w-full max-w-full shrink-0 px-4 sm:px-6 lg:px-8 tab-pane-inactive mt-6 space-y-6">
+      <!-- Status Hero: Run Log -->
+      <div id="runs-status-hero" class="run-glass-card stride-status-hero stride-status-hero--cyan">
+        <div class="ssh-eye">This week</div>
+        <div id="runs-ssh-head" class="ssh-head">—</div>
+        <p id="runs-ssh-sub" class="ssh-sub">Loading weekly summary…</p>
+      </div>
+
       <!-- Top 3-Metric Summary Pill -->
       <div id="runs-summary-card" class="py-2 grid grid-cols-3 divide-x ed-rule text-center">
         <div class="px-1 flex flex-col items-center justify-end">
@@ -1124,6 +1195,12 @@
 
     <!-- PERFORMANCE VIEW -->
     <section id="view-perf" class="min-w-full max-w-full shrink-0 px-4 sm:px-6 lg:px-8 tab-pane-inactive mt-6 space-y-6">
+      <!-- Status Hero: Performance -->
+      <div id="perf-status-hero" class="run-glass-card stride-status-hero stride-status-hero--violet">
+        <div class="ssh-eye">Fitness</div>
+        <div id="perf-ssh-head" class="ssh-head">—</div>
+        <p id="perf-ssh-sub" class="ssh-sub">Loading fitness trend…</p>
+      </div>
       <div class="py-2 grid grid-cols-3 divide-x ed-rule text-center">
         <div class="px-1">
           <div id="perf-stat-vo2" class="font-mono-num text-xl sm:text-2xl font-bold ed-pos">48</div>
@@ -1250,8 +1327,20 @@
 
     <!-- ATHLETE PROFILE VIEW -->
     <section id="view-athlete" class="min-w-full max-w-full shrink-0 px-4 sm:px-6 lg:px-8 tab-pane-inactive mt-8 space-y-10">
+      <!-- Dynamic Post-Race Card (shown automatically when A-race is completed) -->
+      <div id="ath-next-race-card" class="hidden run-glass-card stride-status-hero stride-status-hero--coral">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div>
+            <div class="ssh-eye">Next up</div>
+            <h3 class="ssh-head">Pick a race.</h3>
+            <p id="ath-next-last-result" class="ssh-sub"></p>
+          </div>
+          <button type="button" id="btn-ath-new-goal" class="ath-next-cta inline-flex items-center justify-center self-start sm:self-center px-5 py-2.5 rounded-full text-xs font-bold tracking-tight hover:opacity-90 active:scale-95 transition whitespace-nowrap shrink-0">Set a new goal</button>
+        </div>
+      </div>
+
       <!-- Race Countdown & Profile Hero -->
-      <div class="pb-7 border-b ed-rule flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+      <div id="ath-race-hero-row" class="pb-7 border-b ed-rule flex flex-col lg:flex-row lg:items-end justify-between gap-6">
         <div>
           <div class="font-mono-num text-[11px] uppercase tracking-[0.10em] ed-accent">Athlete Profile // Base Building &amp; Recovery</div>
           <h2 id="ath-arace-title" class="text-2xl sm:text-3xl font-bold tracking-tight mt-1">Taipei Half Marathon</h2>
@@ -1273,62 +1362,6 @@
         </div>
       </div>
 
-      <!-- Inline Profile Editor (hidden by default) -->
-      <div id="ath-editor" class="hidden pb-6 border-b ed-rule space-y-3">
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-          <div>
-            <label class="block font-mono-num text-[10px] uppercase tracking-wider ed-muted mb-1">A-Race Name</label>
-            <input id="inp-ath-arace" type="text" class="w-full px-2.5 py-1.5 text-xs border ed-rule bg-transparent ed-ink focus:outline-none">
-          </div>
-          <div>
-            <label class="block font-mono-num text-[10px] uppercase tracking-wider ed-muted mb-1">A-Race Distance</label>
-            <select id="inp-ath-adist" class="w-full px-2.5 py-1.5 text-xs border ed-rule bg-transparent ed-ink focus:outline-none">
-              <option value="5K">5K</option>
-              <option value="10K">10K</option>
-              <option value="HM">Half Marathon</option>
-              <option value="FM">Marathon</option>
-            </select>
-          </div>
-          <div>
-            <label class="block font-mono-num text-[10px] uppercase tracking-wider ed-muted mb-1">A-Race Date</label>
-            <input id="inp-ath-adate" type="date" class="w-full px-2.5 py-1.5 text-xs border ed-rule bg-transparent ed-ink focus:outline-none">
-          </div>
-          <div>
-            <label class="block font-mono-num text-[10px] uppercase tracking-wider ed-muted mb-1">A-Race Goal</label>
-            <input id="inp-ath-agoal" type="text" class="w-full px-2.5 py-1.5 text-xs border ed-rule bg-transparent ed-ink focus:outline-none">
-          </div>
-          <div>
-            <label class="block font-mono-num text-[10px] uppercase tracking-wider ed-muted mb-1">B-Race / Tune-Up</label>
-            <input id="inp-ath-brace" type="text" class="w-full px-2.5 py-1.5 text-xs border ed-rule bg-transparent ed-ink focus:outline-none">
-          </div>
-        </div>
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <div>
-            <label class="block font-mono-num text-[10px] uppercase tracking-wider ed-muted mb-1">Garmin 5K Pred</label>
-            <input id="inp-pred-5k" type="text" placeholder="e.g. 24:15" class="w-full px-2.5 py-1.5 text-xs border ed-rule bg-transparent ed-ink focus:outline-none">
-          </div>
-          <div>
-            <label class="block font-mono-num text-[10px] uppercase tracking-wider ed-muted mb-1">Garmin 10K Pred</label>
-            <input id="inp-pred-10k" type="text" placeholder="e.g. 50:30" class="w-full px-2.5 py-1.5 text-xs border ed-rule bg-transparent ed-ink focus:outline-none">
-          </div>
-          <div>
-            <label class="block font-mono-num text-[10px] uppercase tracking-wider ed-muted mb-1">Garmin HM Pred</label>
-            <input id="inp-pred-hm" type="text" placeholder="e.g. 1:52:47" class="w-full px-2.5 py-1.5 text-xs border ed-rule bg-transparent ed-ink focus:outline-none">
-          </div>
-          <div>
-            <label class="block font-mono-num text-[10px] uppercase tracking-wider ed-muted mb-1">Garmin FM Pred</label>
-            <input id="inp-pred-fm" type="text" placeholder="e.g. 3:55:00" class="w-full px-2.5 py-1.5 text-xs border ed-rule bg-transparent ed-ink focus:outline-none">
-          </div>
-        </div>
-        <div>
-          <label class="block font-mono-num text-[10px] uppercase tracking-wider ed-muted mb-1">Coaching Notes &amp; Guardrails</label>
-          <textarea id="inp-ath-notes" rows="2" class="w-full px-2.5 py-1.5 text-xs border ed-rule bg-transparent ed-ink focus:outline-none"></textarea>
-        </div>
-        <div class="flex justify-end gap-2">
-          <button type="button" id="btn-ath-cancel" class="px-3 py-1 border ed-rule font-mono-num text-[11px] uppercase ed-muted ed-hover-ink">Cancel</button>
-          <button type="button" id="btn-ath-save" class="px-3 py-1 ed-seg-active font-mono-num text-[11px] uppercase">Save Profile</button>
-        </div>
-      </div>
 
       <div class="py-2 grid grid-cols-3 divide-x ed-rule text-center">
         <div class="px-1">
@@ -1725,6 +1758,74 @@
       </div>
     </div>
   </div>
+
+  <!-- Race Goal & Profile Editor Modal (hidden by default) -->
+      <div id="ath-editor" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-start sm:items-center justify-center px-4 overflow-y-auto" style="padding-top: calc(env(safe-area-inset-top, 0px) + 1rem); padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 1.25rem);">
+        <div class="theme-card rounded-2xl max-w-xl w-full p-5 sm:p-6 my-auto shadow-2xl border ed-rule space-y-4 overflow-y-auto" style="max-height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 2.5rem);">
+          <div class="flex items-center justify-between gap-3 pb-2 border-b ed-rule">
+            <div>
+              <div class="font-mono-num text-[10px] uppercase tracking-[0.10em] ed-indigo">Next Goal</div>
+              <h3 class="text-base sm:text-lg font-bold tracking-tight ed-ink">Set Race Goal &amp; Profile</h3>
+            </div>
+            <button type="button" id="btn-ath-close-modal" aria-label="Close goal editor" class="p-1.5 rounded-lg ed-muted hover:ed-ink active:scale-95 transition">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+            </button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-mono-num text-[10px] uppercase tracking-wider ed-muted mb-1">A-Race Name</label>
+            <input id="inp-ath-arace" type="text" class="w-full px-2.5 py-1.5 text-xs border ed-rule bg-transparent ed-ink focus:outline-none">
+          </div>
+          <div>
+            <label class="block font-mono-num text-[10px] uppercase tracking-wider ed-muted mb-1">A-Race Distance</label>
+            <select id="inp-ath-adist" class="w-full px-2.5 py-1.5 text-xs border ed-rule bg-transparent ed-ink focus:outline-none">
+              <option value="5K">5K</option>
+              <option value="10K">10K</option>
+              <option value="HM">Half Marathon</option>
+              <option value="FM">Marathon</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-mono-num text-[10px] uppercase tracking-wider ed-muted mb-1">A-Race Date</label>
+            <input id="inp-ath-adate" type="date" class="w-full px-2.5 py-1.5 text-xs border ed-rule bg-transparent ed-ink focus:outline-none">
+          </div>
+          <div>
+            <label class="block font-mono-num text-[10px] uppercase tracking-wider ed-muted mb-1">A-Race Goal</label>
+            <input id="inp-ath-agoal" type="text" class="w-full px-2.5 py-1.5 text-xs border ed-rule bg-transparent ed-ink focus:outline-none">
+          </div>
+          <div>
+            <label class="block font-mono-num text-[10px] uppercase tracking-wider ed-muted mb-1">B-Race / Tune-Up</label>
+            <input id="inp-ath-brace" type="text" class="w-full px-2.5 py-1.5 text-xs border ed-rule bg-transparent ed-ink focus:outline-none">
+          </div>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div>
+            <label class="block font-mono-num text-[10px] uppercase tracking-wider ed-muted mb-1">Garmin 5K Pred</label>
+            <input id="inp-pred-5k" type="text" placeholder="e.g. 24:15" class="w-full px-2.5 py-1.5 text-xs border ed-rule bg-transparent ed-ink focus:outline-none">
+          </div>
+          <div>
+            <label class="block font-mono-num text-[10px] uppercase tracking-wider ed-muted mb-1">Garmin 10K Pred</label>
+            <input id="inp-pred-10k" type="text" placeholder="e.g. 50:30" class="w-full px-2.5 py-1.5 text-xs border ed-rule bg-transparent ed-ink focus:outline-none">
+          </div>
+          <div>
+            <label class="block font-mono-num text-[10px] uppercase tracking-wider ed-muted mb-1">Garmin HM Pred</label>
+            <input id="inp-pred-hm" type="text" placeholder="e.g. 1:52:47" class="w-full px-2.5 py-1.5 text-xs border ed-rule bg-transparent ed-ink focus:outline-none">
+          </div>
+          <div>
+            <label class="block font-mono-num text-[10px] uppercase tracking-wider ed-muted mb-1">Garmin FM Pred</label>
+            <input id="inp-pred-fm" type="text" placeholder="e.g. 3:55:00" class="w-full px-2.5 py-1.5 text-xs border ed-rule bg-transparent ed-ink focus:outline-none">
+          </div>
+        </div>
+        <div>
+          <label class="block font-mono-num text-[10px] uppercase tracking-wider ed-muted mb-1">Coaching Notes &amp; Guardrails</label>
+          <textarea id="inp-ath-notes" rows="2" class="w-full px-2.5 py-1.5 text-xs border ed-rule bg-transparent ed-ink focus:outline-none"></textarea>
+        </div>
+        <div class="flex justify-end gap-2">
+          <button type="button" id="btn-ath-cancel" class="px-3 py-1 border ed-rule font-mono-num text-[11px] uppercase ed-muted ed-hover-ink">Cancel</button>
+          <button type="button" id="btn-ath-save" class="px-3 py-1 ed-seg-active font-mono-num text-[11px] uppercase">Save Profile</button>
+        </div>
+              </div>
+      </div>
 
   <!-- SYNC / IMPORT MODAL -->
   <div id="import-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-start sm:items-center justify-center px-4 overflow-y-auto" style="padding-top: calc(env(safe-area-inset-top, 0px) + 1rem); padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 1.25rem);">
@@ -3853,6 +3954,7 @@
       } catch (e) { console.error('Initial render error:', e); }
       if (window.renderPerformance) window.renderPerformance();
       if (window.renderAthlete) window.renderAthlete();
+      if (window.renderStatusHeroes) window.renderStatusHeroes();
     }
 
     let __syncSeq = 0;
@@ -4459,6 +4561,18 @@
         document.getElementById('ath-days-a').textContent = daysTo(p.aDate);
         document.getElementById('ath-days-b').textContent = daysTo(p.bDate);
         document.getElementById('ath-notes-display').textContent = p.notes;
+        const nextCard = document.getElementById('ath-next-race-card');
+        const nextLast = document.getElementById('ath-next-last-result');
+        const heroRow = document.getElementById('ath-race-hero-row');
+        if (nextCard) {
+          nextCard.classList.toggle('hidden', !aDone);
+          if (heroRow) heroRow.classList.toggle('hidden', !!aDone);
+          if (nextLast) {
+            nextLast.textContent = aRun
+              ? `Last: ${p.aRace} · ${fmtHms(aRun.durSec)} (${aRun.pace})`
+              : (p.aDate === '2026-12-20' ? `Last: ${p.aRace} · 1:54:43 (5:24/km)` : '');
+          }
+        }
 
         const w = STATE.wellness || [];
         const latest = w[w.length - 1] || {};
@@ -4571,6 +4685,7 @@
         }
       }
       window.renderAthlete = renderAthlete;
+      if (typeof renderStatusHeroes === 'function') renderStatusHeroes();
 
       const athEditor = document.getElementById('ath-editor');
       document.getElementById('btn-ath-edit').addEventListener('click', () => {
@@ -4586,7 +4701,7 @@
         document.getElementById('inp-pred-10k').value = gp['10K'] || '';
         document.getElementById('inp-pred-hm').value = gp['HM'] || '';
         document.getElementById('inp-pred-fm').value = gp['FM'] || '';
-        athEditor.classList.toggle('hidden');
+        athEditor.classList.remove('hidden');
       });
       document.getElementById('btn-ath-cancel').addEventListener('click', () => athEditor.classList.add('hidden'));
       document.getElementById('btn-ath-save').addEventListener('click', () => {
@@ -7546,6 +7661,178 @@
         }
       });
     })();
+    document.addEventListener('click', e => {
+      if (e.target.closest('#btn-ath-new-goal')) {
+        const editBtn = document.getElementById('btn-ath-edit');
+        if (editBtn) editBtn.click();
+      }
+      if (e.target.closest('#btn-ath-close-modal') || e.target.id === 'ath-editor') {
+        const ed = document.getElementById('ath-editor');
+        if (ed) ed.classList.add('hidden');
+      }
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        const ed = document.getElementById('ath-editor');
+        if (ed && !ed.classList.contains('hidden')) ed.classList.add('hidden');
+      }
+    });
+    function renderStatusHeroes() {
+      if (typeof STATE === 'undefined') return;
+      const pad2 = n => String(n).padStart(2, '0');
+      const toIsoUtc = d => `${d.getUTCFullYear()}-${pad2(d.getUTCMonth() + 1)}-${pad2(d.getUTCDate())}`;
+      const todayIso = (typeof getTodayIso === 'function')
+        ? getTodayIso()
+        : (() => { const d = new Date(); return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`; })();
+      const [ty, tm, td] = todayIso.split('-').map(Number);
+      const todayUtc = new Date(Date.UTC(ty, tm - 1, td, 12, 0, 0));
+      const dow = (todayUtc.getUTCDay() + 6) % 7; // 0 = Mon ... 6 = Sun
+      const dayFull = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+      const plans = Array.isArray(STATE.trainingPlans) ? STATE.trainingPlans : [];
+      const runs = Array.isArray(STATE.runs) ? STATE.runs : [];
+      const well = Array.isArray(STATE.wellness) ? STATE.wellness : [];
+      const latestW = well[well.length - 1] || {};
+
+      // Helper: look up plan for any date offset from today (Mon-Sun UTC-safe)
+      const getPlanForOffset = off => {
+        const dt = new Date(todayUtc.getTime() + off * 86400000);
+        const iso = toIsoUtc(dt);
+        const wk = plans.find(w => iso >= w.start && iso <= w.end);
+        const idx = (dt.getUTCDay() + 6) % 7;
+        return { iso, dayName: dayFull[idx], plan: wk && Array.isArray(wk.days) ? wk.days[idx] : null };
+      };
+
+      // Detect post-race window (within 14 days after A-race date)
+      let daysSinceA = null;
+      try {
+        const prof = (typeof getAthleteProfile === 'function') ? getAthleteProfile() : null;
+        if (prof && prof.aDate) {
+          const [ay, am, ad] = prof.aDate.split('-').map(Number);
+          const aUtc = Date.UTC(ay, am - 1, ad, 12, 0, 0);
+          daysSinceA = Math.round((todayUtc.getTime() - aUtc) / 86400000);
+        }
+      } catch (_) {}
+      const isPostRace = daysSinceA !== null && daysSinceA >= 0 && daysSinceA <= 14;
+      const raceWord = isPostRace ? (daysSinceA <= 7 ? 'after race week' : 'after your race') : '';
+
+      // 1. Overview: Today
+      const todayRuns = runs.filter(r => r.date === todayIso);
+      const tInfo = getPlanForOffset(0);
+      const ovHead = document.getElementById('ov-ssh-head');
+      const ovSub = document.getElementById('ov-ssh-sub');
+      if (ovHead && ovSub) {
+        if (todayRuns.length) {
+          const kmDone = todayRuns.reduce((s, r) => s + Number(r.dist || 0), 0);
+          ovHead.textContent = `${kmDone.toFixed(1)} km, done.`;
+          ovSub.textContent = isPostRace
+            ? `Nice easy bounce-back ${raceWord}. Hydrate well and keep the rest of the day light.`
+            : 'Session banked. Hydrate, eat well, and skip bonus miles today.';
+        } else if (tInfo.plan && Number(tInfo.plan.km) > 0) {
+          const tp = tInfo.plan;
+          const kind = tp.type === 'quality' ? 'quality' : (tp.type === 'long' ? 'long' : 'easy');
+          ovHead.textContent = `${Number(tp.km).toFixed(0)} km, ${kind}.`;
+          if (kind === 'quality') {
+            ovSub.textContent = 'Warm up easy and chase smooth, controlled efforts instead of forcing splits.';
+          } else if (kind === 'long') {
+            ovSub.textContent = 'Start relaxed and let time on feet do the work today.';
+          } else {
+            ovSub.textContent = isPostRace
+              ? `Keep it light and conversational ${raceWord} so your legs rebound cleanly.`
+              : 'Keep it conversational so you stay fresh for the week ahead.';
+          }
+        } else {
+          let nextTxt = 'Nothing is planned for the next few days—let your legs absorb recent work.';
+          for (let off = 1; off <= 7; off++) {
+            const ni = getPlanForOffset(off);
+            if (ni.plan && Number(ni.plan.km) > 0) {
+              const kind = ni.plan.type === 'quality' ? 'quality' : (ni.plan.type === 'long' ? 'long run' : 'easy');
+              nextTxt = isPostRace
+                ? `You raced last week. Nothing is planned until ${off === 1 ? 'tomorrow’s' : ni.dayName + '’s'} ${kind} ${Number(ni.plan.km).toFixed(0)} km.`
+                : `Recovery day to absorb recent miles. Next up is ${off === 1 ? 'tomorrow’s' : ni.dayName + '’s'} ${kind} ${Number(ni.plan.km).toFixed(0)} km.`;
+              break;
+            }
+          }
+          ovHead.textContent = 'Rest.';
+          ovSub.textContent = nextTxt;
+        }
+      }
+
+      // 2. Run log: This week (strictly Monday–Sunday in dashboard timezone)
+      const mon = new Date(todayUtc.getTime() - dow * 86400000);
+      const sun = new Date(mon.getTime() + 6 * 86400000);
+      const monIso = toIsoUtc(mon);
+      const sunIso = toIsoUtc(sun);
+      const wkRuns = runs.filter(r => r.date >= monIso && r.date <= sunIso);
+      const wkKm = wkRuns.reduce((s, r) => s + Number(r.dist || 0), 0);
+      const runsHead = document.getElementById('runs-ssh-head');
+      const runsSub = document.getElementById('runs-ssh-sub');
+      if (runsHead && runsSub) {
+        if (!wkRuns.length) {
+          runsHead.textContent = 'Fresh week.';
+          runsSub.textContent = isPostRace
+            ? 'No pressure yet—ease back in with your first light run when ready.'
+            : 'Clean slate. Ready whenever you lace up for your first run.';
+        } else {
+          const avgHr = Math.round(wkRuns.reduce((s, r) => s + Number(r.hr || 0), 0) / wkRuns.length);
+          const feel = avgHr && avgHr <= 156 ? 'easy' : (avgHr >= 166 ? 'solid' : 'steady');
+          runsHead.textContent = `${wkKm.toFixed(1)} km, ${feel}.`;
+          if (isPostRace && wkRuns.length <= 2) {
+            runsSub.textContent = `${wkRuns.length === 1 ? 'One relaxed run' : wkRuns.length + ' relaxed runs'} ${raceWord}—exactly how you want to ease back in.`;
+          } else if (wkKm >= 35) {
+            runsSub.textContent = 'Consistent volume this week. Keep recovery days genuinely light.';
+          } else if (feel === 'easy') {
+            runsSub.textContent = `${wkRuns.length === 1 ? 'One relaxed run' : wkRuns.length + ' relaxed runs'} so far—solid aerobic base work.`;
+          } else {
+            runsSub.textContent = `${wkRuns.length === 1 ? 'One focused run' : wkRuns.length + ' steady runs'} logged so far this week.`;
+          }
+        }
+      }
+
+      // 3. Performance: Fitness
+      const tsb = Number(latestW.tsb || 0);
+      const ramp = latestW.ramp != null ? Number(latestW.ramp) : null;
+      const perfHead = document.getElementById('perf-ssh-head');
+      const perfSub = document.getElementById('perf-ssh-sub');
+      if (perfHead && perfSub) {
+        if (ramp !== null && ramp < -1.5 && tsb > 5) {
+          perfHead.textContent = 'Easing off.';
+          perfSub.textContent = isPostRace
+            ? 'Expected after a race. Freshness is up, so build again gradually.'
+            : 'Recent load stepped down. Freshness is up—ease back into volume when ready.';
+        } else if (ramp !== null && ramp >= 3) {
+          perfHead.textContent = 'Building fast.';
+          perfSub.textContent = 'Strong jump in load. Guard your sleep and keep easy days truly easy.';
+        } else if (ramp !== null && ramp > 0) {
+          perfHead.textContent = 'Trending up.';
+          perfSub.textContent = 'Steady fitness gain with room to keep building without rushing.';
+        } else if (tsb < -15) {
+          perfHead.textContent = 'Loaded up.';
+          perfSub.textContent = 'Heavy recent work. A couple easy days will let the fitness settle in.';
+        } else {
+          perfHead.textContent = 'Holding steady.';
+          perfSub.textContent = 'Balanced load and freshness—a solid platform for your next build.';
+        }
+      }
+
+      // 4. Athlete: Next up message
+      const athLast = document.getElementById('ath-next-last-result');
+      if (athLast) {
+        athLast.textContent = 'Taipei is done. A new goal gives the next block a purpose.';
+      }
+    }
+    window.renderStatusHeroes = renderStatusHeroes;
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', () => setTimeout(renderStatusHeroes, 250));
+    } else {
+      setTimeout(renderStatusHeroes, 250);
+    }
+    window.addEventListener('load', () => setTimeout(renderStatusHeroes, 450));
+    document.addEventListener('click', e => {
+      const btn = e.target.closest('button');
+      if (btn && btn.id && (btn.id.startsWith('tab-') || btn.id.startsWith('mnav-'))) {
+        setTimeout(renderStatusHeroes, 100);
+      }
+    });
   </script>
 </body>
 </html>
