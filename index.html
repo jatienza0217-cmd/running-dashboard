@@ -835,6 +835,14 @@
             </div>
           </div>
         </div>
+        <div id="week-nav-bar" class="flex items-center justify-between gap-2 mb-3">
+          <div class="inline-flex items-center gap-1.5 rp-pill rp-seg px-1 py-0.5">
+            <button type="button" id="week-prev" aria-label="Previous week" class="w-7 h-7 rounded-md inline-flex items-center justify-center ed-muted hover:ed-ink active:scale-95 transition">‹</button>
+            <span id="week-nav-label" class="font-mono-num text-[11px] uppercase tracking-[0.06em] ed-ink px-1.5 whitespace-nowrap">This Week</span>
+            <button type="button" id="week-next" aria-label="Next week" class="w-7 h-7 rounded-md inline-flex items-center justify-center ed-muted hover:ed-ink active:scale-95 transition">›</button>
+          </div>
+          <button type="button" id="week-today" class="hidden px-2.5 py-1 rounded-md font-mono-num text-[10px] uppercase tracking-[0.08em] ed-accent border ed-rule active:scale-95 transition">Today</button>
+        </div>
         <div id="mileage-legend" class="flex flex-wrap items-center gap-4 mb-3 font-mono-num text-[11px] ed-muted">
           <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm inline-block" style="background-color: var(--accent);"></span>Easy</span>
           <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm inline-block" style="background-color: var(--load);"></span>Quality</span>
@@ -1655,8 +1663,8 @@
   </div>
 
   <!-- SYNC / IMPORT MODAL -->
-  <div id="import-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl border border-slate-200 theme-card">
+  <div id="import-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-start sm:items-center justify-center px-4 overflow-y-auto" style="padding-top: calc(env(safe-area-inset-top, 0px) + 1rem); padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 1.25rem);">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 my-auto shadow-xl border border-slate-200 theme-card overflow-y-auto" style="max-height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 2.5rem);">
       <div class="flex items-center justify-between mb-3">
         <h3 class="text-lg font-semibold">Live Google Sheets Sync &amp; CSV</h3>
         <button type="button" id="btn-close-import" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700">
@@ -1929,6 +1937,7 @@
       ],
       mileageMode: 'daily',
       mileageMetric: 'km',
+      weekOffset: 0,
       monthlyMileage: [
         { label: 'Dec 25', km: 53.30, runs: 5, load: 506 },
         { label: 'Jan 26', km: 31.35, runs: 5, load: 306 },
@@ -2226,24 +2235,75 @@
       if (projEl) projEl.classList.toggle('hidden', isLoadMetric || mMode !== 'daily');
 
       let mBorders = null, mPlannedFlags = null;
+      const weekNavBar = document.getElementById('week-nav-bar');
+      if (weekNavBar) weekNavBar.classList.toggle('hidden', mMode !== 'daily');
+      const getViewedWeek = () => {
+        const wOff = Number(STATE.weekOffset || 0);
+        const todayIsoStr = getTodayIso();
+        const [ty, tm, td] = todayIsoStr.split('-').map(Number);
+        const curDow = (new Date(Date.UTC(ty, tm - 1, td, 12, 0, 0)).getUTCDay() + 6) % 7;
+        const monD = new Date(Date.UTC(ty, tm - 1, td - curDow + wOff * 7, 12, 0, 0));
+        const dayNames = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+        const pad2 = n => String(n).padStart(2, '0');
+        const toIso = dt => `${dt.getUTCFullYear()}-${pad2(dt.getUTCMonth() + 1)}-${pad2(dt.getUTCDate())}`;
+        const viewDays = [];
+        for (let i = 0; i < 7; i++) {
+          const dt = new Date(monD.getTime() + i * 86400000);
+          const iso = toIso(dt);
+          const runs = (STATE.runs || []).filter(r => r.date === iso);
+          const km = Number(runs.reduce((s, r) => s + Number(r.dist || 0), 0).toFixed(2));
+          const load = Math.round(runs.reduce((s, r) => s + Number(r.load || 0), 0));
+          const note = runs.length
+            ? (runs.length === 1 ? `${runs[0].pace} · ${runs[0].hr} bpm · Load ${runs[0].load || 0}` : `${runs.length} runs · Load ${load}`)
+            : (iso < todayIsoStr ? 'Rest day' : 'Planned / Upcoming');
+          viewDays.push({ iso, label: `${dayNames[i]} ${dt.getUTCDate()}`, km, load, note, runs });
+        }
+        const startIso = viewDays[0].iso;
+        const endIso = viewDays[6].iso;
+        const activePlan = (STATE.trainingPlans || []).find(w => startIso >= w.start && startIso <= w.end)
+          || (STATE.trainingPlans || []).find(w => endIso >= w.start && endIso <= w.end)
+          || null;
+        const fmtShort = iso => {
+          const [y, m, d] = iso.split('-').map(Number);
+          return new Date(Date.UTC(y, m - 1, d, 12, 0, 0)).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+        };
+        const navLbl = document.getElementById('week-nav-label');
+        const todayBtn = document.getElementById('week-today');
+        const tag = wOff === 0 ? 'This Week' : (wOff === 1 ? 'Next Week' : (wOff === -1 ? 'Last Week' : (activePlan ? activePlan.name.split('·')[0].trim() : '')));
+        if (navLbl) navLbl.textContent = tag ? `${tag} · ${fmtShort(startIso)}–${fmtShort(endIso)}` : `${fmtShort(startIso)} – ${fmtShort(endIso)}`;
+        if (todayBtn) todayBtn.classList.toggle('hidden', wOff === 0);
+        return { wOff, todayIsoStr, viewDays, startIso, endIso, activePlan, dayNames };
+      };
+      const vw = getViewedWeek();
+
       if (isLoadMetric) {
         const stCss = getComputedStyle(document.body);
         const cAccent = stCss.getPropertyValue('--accent').trim() || '#22D3EE';
+        const cQual = stCss.getPropertyValue('--load').trim() || '#EA580C';
+        const cLong = stCss.getPropertyValue('--indigo').trim() || '#4F46E5';
         const cMuted = 'rgba(148,163,184,0.16)';
-        const todayIsoStr = getTodayIso();
-        const activePlan = (STATE.trainingPlans || []).find(w => todayIsoStr >= w.start && todayIsoStr <= w.end);
+        const activePlan = vw.activePlan;
 
         if (mMode === 'daily') {
-          const dayRuns = STATE.dailyWeek || [];
-          const dayNames = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-          mLabels = dayRuns.length === 7 ? dayRuns.map(d => d.label) : dayNames;
-          const wlIsoList = dayRuns.length === 7 ? dayRuns.map(d => d.iso) : [];
-          const wlDayRuns = wlIsoList.map(iso => (STATE.runs || []).filter(r => r.date === iso));
-          mData = wlDayRuns.map(arr => Math.round(arr.reduce((s, r) => s + (r.load || 0), 0)));
-          mColors = mData.map(v => v > 0 ? cAccent : cMuted);
-          const weeklyTlSum = mData.reduce((a, b) => a + b, 0);
+          const dayNames = vw.dayNames;
+          const wlIsoList = vw.viewDays.map(d => d.iso);
+          const wlDayRuns = vw.viewDays.map(d => d.runs);
+          const planned = activePlan ? (activePlan.days || []) : [];
+          mLabels = vw.viewDays.map(d => d.label);
+          const estLoad = pl => (!pl || !pl.km) ? 0 : Math.round(pl.km * (pl.type === 'quality' ? 8.2 : (pl.type === 'long' ? 6.8 : 6.4)));
+          mPlannedFlags = vw.viewDays.map((d, i) => d.load <= 0 && d.iso >= vw.todayIsoStr && planned[i] && planned[i].km > 0);
+          mData = vw.viewDays.map((d, i) => mPlannedFlags[i] ? estLoad(planned[i]) : d.load);
+          const plColor = i => {
+            const pl = planned[i];
+            if (!pl) return cAccent;
+            return pl.type === 'long' ? cLong : (pl.type === 'quality' ? cQual : cAccent);
+          };
+          mColors = mData.map((v, i) => mPlannedFlags[i] ? 'transparent' : (v > 0 ? cAccent : cMuted));
+          mBorders = mData.map((_, i) => mPlannedFlags[i] ? plColor(i) : 'transparent');
+          const weeklyTlSum = vw.viewDays.reduce((a, d) => a + d.load, 0);
+          const estRemTl = vw.viewDays.reduce((a, _, i) => a + (mPlannedFlags[i] ? mData[i] : 0), 0);
 
-          const curStart = (STATE.meta && STATE.meta.weekStartIso) || (wlIsoList[0] || '');
+          const curStart = vw.startIso;
           const priorWks = (STATE.weeklyMileage || []).filter(w => w.start && (!curStart || w.start < curStart) && (w.load || 0) > 0);
           const last4 = priorWks.slice(-4);
           const latestCtl = (STATE.wellness && STATE.wellness.length) ? Number(STATE.wellness[STATE.wellness.length - 1].ctl || 45) : 45;
@@ -2254,10 +2314,13 @@
           let loMult = 0.90, hiMult = 1.18, wlBadge = '3:1 Build';
           if (/race/i.test(planTitle)) { loMult = 0.45; hiMult = 0.70; wlBadge = 'Race Week'; }
           else if (/taper/i.test(planTitle)) { loMult = 0.65; hiMult = 0.85; wlBadge = 'Taper'; }
+          else if (/vietnam/i.test(planTitle)) { loMult = 0.45; hiMult = 0.70; wlBadge = 'Travel Week'; }
           else if (threeRising) { loMult = 0.70; hiMult = 0.85; wlBadge = '3:1 Deload'; }
           const sugLo = Math.round((avgLoad * loMult) / 5) * 5;
           const sugHi = Math.round((avgLoad * hiMult) / 5) * 5;
-          subEl.textContent = `Weekly TL: ${weeklyTlSum} · Suggested: ${sugLo}–${sugHi} (${wlBadge})`;
+          subEl.textContent = estRemTl > 0
+            ? `TL: ${weeklyTlSum} · Planned ~+${estRemTl} · ${planTitle || wlBadge}`
+            : `Weekly TL: ${weeklyTlSum} · Suggested: ${sugLo}–${sugHi} (${wlBadge})`;
           mOpts.scales.y.suggestedMax = Math.max(120, ...mData) * 1.2;
           mOpts.plugins.tooltip.callbacks = {
             title: items => {
@@ -2265,7 +2328,13 @@
               return wlIsoList[i] ? `${dayNames[i]} · ${fmtFullDate(wlIsoList[i])}` : dayNames[i];
             },
             label: ctx => {
-              const runsOnDay = wlDayRuns[ctx.dataIndex] || [];
+              const i = ctx.dataIndex;
+              if (mPlannedFlags[i]) {
+                const pl = planned[i] || {};
+                const det = pl.detail || pl.note || pl.type || 'Run';
+                return ` Planned: ${pl.km.toFixed(1)} km (~${mData[i]} TL) · ${det}`;
+              }
+              const runsOnDay = wlDayRuns[i] || [];
               if (!runsOnDay.length) return ' Rest / No load logged';
               return runsOnDay.map(r => ` ${r.name}: Load ${r.load || 0} (${r.dist.toFixed(1)} km)`);
             }
@@ -2305,20 +2374,17 @@
         const cEasy = st.getPropertyValue('--accent').trim() || '#2563EB';
         const cQual = st.getPropertyValue('--load').trim() || '#EA580C';
         const cLong = st.getPropertyValue('--indigo').trim() || '#4F46E5';
-        const todayIsoStr = getTodayIso();
-        const [ty, tm, td] = todayIsoStr.split('-').map(Number);
-        const nowDow = (new Date(Date.UTC(ty, tm - 1, td, 12, 0, 0)).getUTCDay() + 6) % 7;
-        const activePlan = (STATE.trainingPlans || []).find(w => todayIsoStr >= w.start && todayIsoStr <= w.end);
+        const activePlan = vw.activePlan;
         const planned = activePlan ? activePlan.days : [];
-        const dayRuns = STATE.dailyWeek || [];
+        const dayRuns = vw.viewDays;
 
         mLabels = dayRuns.map(d => d.label);
         mData = dayRuns.map((d, i) => {
           if (d.km > 0) return d.km;
           const pl = planned[i];
-          return (i >= nowDow && pl && pl.km > 0) ? pl.km : 0;
+          return (d.iso >= vw.todayIsoStr && pl && pl.km > 0) ? pl.km : 0;
         });
-        mPlannedFlags = dayRuns.map((d, i) => d.km <= 0 && i >= nowDow && planned[i] && planned[i].km > 0);
+        mPlannedFlags = dayRuns.map((d, i) => d.km <= 0 && d.iso >= vw.todayIsoStr && planned[i] && planned[i].km > 0);
         const typeColor = (d, i) => {
           const pl = planned[i];
           const isQual = /vo2|tempo|interval|speed|threshold/i.test(d.note || '') || (pl && pl.type === 'quality');
@@ -5644,6 +5710,28 @@
           renderCharts();
         });
       });
+
+      const weekPrevBtn = document.getElementById('week-prev');
+      const weekNextBtn = document.getElementById('week-next');
+      const weekTodayBtn = document.getElementById('week-today');
+      if (weekPrevBtn) {
+        weekPrevBtn.addEventListener('click', () => {
+          STATE.weekOffset = Math.max(-24, Number(STATE.weekOffset || 0) - 1);
+          renderCharts();
+        });
+      }
+      if (weekNextBtn) {
+        weekNextBtn.addEventListener('click', () => {
+          STATE.weekOffset = Math.min(8, Number(STATE.weekOffset || 0) + 1);
+          renderCharts();
+        });
+      }
+      if (weekTodayBtn) {
+        weekTodayBtn.addEventListener('click', () => {
+          STATE.weekOffset = 0;
+          renderCharts();
+        });
+      }
 
       const formBtns = {
         tsb: document.getElementById('form-mode-tsb'),
