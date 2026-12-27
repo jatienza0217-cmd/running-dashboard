@@ -149,6 +149,26 @@
       --pos: #34C759; --load: #FF3B30; --warn: #FF9500; --neutral: #007AFF;
       background-image: none;
     }
+    body.palette-night {
+      --bg: #0B1020; --surface: #151C33; --elevated: #1E2744; --border: rgba(242, 244, 250, 0.10);
+      --ink: #F2F4FA; --muted: #9AA3BC; --accent: #FF6B5E; --indigo: #9B7BFF;
+      --pos: #4ADE80; --load: #FBBF24; --warn: #FF6B5E; --neutral: #35D0E8;
+      background-image: radial-gradient(ellipse 85% 42% at 50% -8%, rgba(155, 123, 255, 0.10), rgba(53, 208, 232, 0.05) 45%, transparent 72%);
+    }
+    body.light-mode.palette-night {
+      --bg: #F5F6FB; --surface: #FFFFFF; --elevated: #EBEDF7; --border: #DCE0EF;
+      --ink: #0B1020; --muted: #525C7A; --accent: #C93A30; --indigo: #6A45D6;
+      --pos: #1B7A42; --load: #8F5B00; --warn: #C93A30; --neutral: #0A7489;
+      background-image: radial-gradient(ellipse 85% 42% at 50% -8%, rgba(106, 69, 214, 0.06), rgba(10, 116, 137, 0.04) 45%, transparent 72%);
+    }
+    body.palette-night #btn-open-import {
+      background: #FF6B5E !important;
+      color: #0B1020 !important;
+    }
+    body.light-mode.palette-night #btn-open-import {
+      background: #C93A30 !important;
+      color: #FFFFFF !important;
+    }
     body.palette-apple #btn-open-import {
       background: #007AFF !important;
       color: #FFFFFF !important;
@@ -627,7 +647,7 @@
     (function () {
       var el = document.getElementById('stride-splash');
       try {
-        var pal = localStorage.getItem('stride_palette_v1') || 'apple';
+        var pal = localStorage.getItem('stride_palette_v2') || 'night';
         if (pal && pal !== 'magic') document.body.classList.add('palette-' + pal);
         var pref = localStorage.getItem('stride_theme_pref_v1');
         var sysDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
@@ -1708,6 +1728,7 @@
               <option value="mint">3 · Cool Slate + Mint / Teal</option>
               <option value="pastel">4 · Quiet Neutral + Soft Pastel</option>
               <option value="apple">5 · Apple Modern (#F5F5F7 / #1D1D1F / #007AFF)</option>
+              <option value="night">6 · Night Track (Coral / Cyan / Violet)</option>
             </select>
           </div>
           <div>
@@ -2704,14 +2725,19 @@
             {
               type: 'bar',
               data: slice.map(d => d.sleep != null ? Number(d.sleep.toFixed(2)) : null),
-              backgroundColor: slice.map(d => (d.sleep != null && d.sleep >= 7.0) ? p.accent : p.warn),
+              backgroundColor: slice.map(d => {
+                if (d.sleep == null) return p.barIdle;
+                if (d.sleep >= 7.5) return p.pos;
+                if (d.sleep >= 6.5) return p.load;
+                return p.warn;
+              }),
               borderRadius: 6,
               maxBarThickness: 26
             },
             {
               type: 'line',
               data: slice.map(() => 7.5),
-              borderColor: p.accent,
+              borderColor: p.muted,
               borderDash: [5, 5],
               borderWidth: 1.5,
               pointRadius: 0
@@ -7042,7 +7068,7 @@
       }
 
       const palSel = document.getElementById('palette-select');
-      const PALETTES = ['magic', 'electric', 'terracotta', 'mint', 'pastel', 'apple'];
+      const PALETTES = ['magic', 'electric', 'terracotta', 'mint', 'pastel', 'apple', 'night'];
       const applyPalette = (name, rerender = false) => {
         const chosen = PALETTES.includes(name) ? name : 'magic';
         PALETTES.forEach(p => document.body.classList.remove('palette-' + p));
@@ -7051,10 +7077,10 @@
         if (palSel) palSel.value = chosen;
         if (rerender && typeof renderCharts === 'function') renderCharts();
       };
-      try { applyPalette(localStorage.getItem('stride_palette_v1') || 'apple', false); } catch (_) {}
+      try { applyPalette(localStorage.getItem('stride_palette_v2') || 'night', false); } catch (_) {}
       if (palSel) {
         palSel.addEventListener('change', () => {
-          try { localStorage.setItem('stride_palette_v1', palSel.value); } catch (_) {}
+          try { localStorage.setItem('stride_palette_v2', palSel.value); } catch (_) {}
           applyPalette(palSel.value, true);
         });
       }
