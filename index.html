@@ -477,6 +477,42 @@
       }
     }
 
+    /* === Subtle Scroll Polish: Shrinking Header === */
+    #app-header {
+      transition: padding-bottom 240ms cubic-bezier(0.22, 1, 0.36, 1), row-gap 240ms cubic-bezier(0.22, 1, 0.36, 1), border-color 240ms ease;
+    }
+    #app-header .stride-wordmark {
+      display: inline-block;
+      transform-origin: left center;
+      transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+    #app-header #sync-subtitle {
+      max-height: 24px;
+      opacity: 1;
+      overflow: hidden;
+      transition: max-height 240ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease, margin-top 240ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #app-header.is-shrunk {
+      padding-bottom: 0.45rem !important;
+      row-gap: 0.35rem !important;
+    }
+    #app-header.is-shrunk .stride-wordmark {
+      transform: scale(0.84);
+    }
+    #app-header.is-shrunk #sync-subtitle {
+      max-height: 0;
+      opacity: 0;
+      margin-top: 0 !important;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #app-header,
+      #app-header .stride-wordmark,
+      #app-header #sync-subtitle {
+        transition: none !important;
+      }
+    }
+
     /* === Overview Section Tabs (Mileage / Recovery / Load / Journal) === */
     .ov-tab-panel {
       display: none;
@@ -931,10 +967,10 @@
       <span id="ptr-text">Pull to sync</span>
     </div>
     <!-- HEADER -->
-    <header class="pb-3 md:pb-5 border-b ed-rule grid grid-cols-[1fr_auto] md:flex md:flex-row md:items-end md:justify-between gap-y-2.5 gap-x-3 md:gap-4">
+    <header id="app-header" class="pb-3 md:pb-5 border-b ed-rule grid grid-cols-[1fr_auto] md:flex md:flex-row md:items-end md:justify-between gap-y-2.5 gap-x-3 md:gap-4">
       <div class="min-w-0">
         <div class="flex items-center gap-3">
-          <span class="text-[22px] sm:text-[26px] font-black tracking-[0.05em] uppercase leading-none" style="font-family: 'CubaoFree', 'Montserrat', 'Manrope', sans-serif; font-weight: 400;">STRIDE</span>
+          <span class="stride-wordmark text-[22px] sm:text-[26px] font-black tracking-[0.05em] uppercase leading-none" style="font-family: 'CubaoFree', 'Montserrat', 'Manrope', sans-serif; font-weight: 400;">STRIDE</span>
           <span class="font-mono-num text-[11px] uppercase tracking-[0.08em] ed-muted hidden sm:inline">Training &amp; Recovery</span>
         </div>
         <p id="sync-subtitle" class="font-mono-num text-xs ed-muted mt-1 truncate">Synced from Intervals.icu · Updated Thu, Dec 3, 2026</p>
@@ -2504,15 +2540,26 @@
 
     function animateCountUp(el, targetVal, decimals, suffixHtml, prefix = '') {
       if (!el) return;
+      if (el._countRaf) {
+        cancelAnimationFrame(el._countRaf);
+        el._countRaf = 0;
+      }
       if (targetVal === null || targetVal === undefined || !Number.isFinite(Number(targetVal))) {
         el.innerHTML = `—${suffixHtml || ''}`;
         return;
       }
       targetVal = Number(targetVal);
       const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      const fmt = v => `${prefix}${decimals > 0 ? v.toFixed(decimals) : Math.round(v)}${suffixHtml}`;
+      const fmt = v => {
+        const clean = Math.abs(v) < 0.0005 ? 0 : v;
+        const num = decimals > 0 ? clean.toFixed(decimals) : String(Math.round(clean));
+        // Avoid double sign like "+-1.2"
+        const effPrefix = prefix === '+' && num.startsWith('-') ? '' : prefix;
+        return `${effPrefix}${num}${suffixHtml}`;
+      };
       if (reduced) {
         el.innerHTML = fmt(targetVal);
+        el.dataset.lastVal = String(targetVal);
         return;
       }
       const startVal = Number(el.dataset.lastVal || 0);
@@ -2522,16 +2569,20 @@
         return;
       }
       const t0 = performance.now();
-      const dur = 260;
+      const dur = 380;
       const step = now => {
         const t = Math.min(1, (now - t0) / dur);
         const eased = 1 - Math.pow(1 - t, 3);
         const cur = startVal + (targetVal - startVal) * eased;
         el.innerHTML = fmt(cur);
-        if (t < 1) requestAnimationFrame(step);
-        else el.innerHTML = fmt(targetVal);
+        if (t < 1) {
+          el._countRaf = requestAnimationFrame(step);
+        } else {
+          el.innerHTML = fmt(targetVal);
+          el._countRaf = 0;
+        }
       };
-      requestAnimationFrame(step);
+      el._countRaf = requestAnimationFrame(step);
     }
 
     function updateGlanceRings(latest, hrv7, rhr7) {
@@ -8304,6 +8355,39 @@
       });
 
       window.setOverviewTab = (tabId, scroll = true) => setOverviewTab(tabId, { persist: true, scroll, immediateInk: false });
+    })();
+  </script>
+  <script>
+    (function initShrinkingHeader() {
+      const header = document.getElementById('app-header');
+      const scroller = document.getElementById('app-scroll') || window;
+      if (!header) return;
+
+      let ticking = false;
+      let isShrunk = false;
+      const SHRINK_AT = 48;
+      const EXPAND_AT = 14;
+
+      const updateHeader = () => {
+        ticking = false;
+        const y = scroller === window ? (window.scrollY || 0) : (scroller.scrollTop || 0);
+        // Hysteresis prevents flicker/bounce near the threshold on iOS rubber-band scroll
+        if (!isShrunk && y > SHRINK_AT) {
+          isShrunk = true;
+          header.classList.add('is-shrunk');
+        } else if (isShrunk && y < EXPAND_AT) {
+          isShrunk = false;
+          header.classList.remove('is-shrunk');
+        }
+      };
+
+      scroller.addEventListener('scroll', () => {
+        if (!ticking) {
+          ticking = true;
+          requestAnimationFrame(updateHeader);
+        }
+      }, { passive: true });
+      updateHeader();
     })();
   </script>
 </body>
