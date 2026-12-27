@@ -151,7 +151,7 @@
     }
     body.palette-night {
       --bg: #0B1020; --surface: #151C33; --elevated: #1E2744; --border: rgba(242, 244, 250, 0.10);
-      --ink: #F2F4FA; --muted: #9AA3BC; --accent: #FF6B5E; --indigo: #9B7BFF;
+      --ink: #F2F4FA; --muted: #AAB4CE; --accent: #FF6B5E; --indigo: #9B7BFF;
       --pos: #4ADE80; --load: #FBBF24; --warn: #FF6B5E; --neutral: #35D0E8;
       background-image: radial-gradient(ellipse 85% 42% at 50% -8%, rgba(155, 123, 255, 0.10), rgba(53, 208, 232, 0.05) 45%, transparent 72%);
     }
@@ -719,7 +719,7 @@
     <main id="view-overview" class="min-w-full max-w-full shrink-0 px-4 sm:px-6 lg:px-8 mt-0 space-y-7">
       <!-- Overview Section Jump Bar -->
       <div id="ov-sticky-nav" class="py-2.5 border-b ed-rule flex flex-wrap items-center justify-between gap-2">
-        <div class="flex flex-wrap items-center gap-1.5 font-mono-num text-[10px] uppercase tracking-wider">
+        <div class="flex flex-wrap items-center gap-1.5 font-mono-num text-[11px] uppercase tracking-wider">
           <button type="button" data-ov-jump="ov-sec-mileage" class="px-2 py-1 border ed-rule ed-muted ed-hover-ink transition">Mileage</button>
           <button type="button" data-ov-jump="ov-sec-recovery" class="px-2 py-1 border ed-rule ed-muted ed-hover-ink transition">Recovery</button>
           <button type="button" data-ov-jump="ov-sec-load" class="px-2 py-1 border ed-rule ed-muted ed-hover-ink transition">Load</button>
@@ -1016,9 +1016,9 @@
             <div id="contrast-current-sub" class="font-mono-num text-[11px] ed-muted mt-1">Threshold 5:10/km · VO2 Max 48 · eFTP 294 W</div>
           </div>
           <div class="p-4">
-            <div class="font-mono-num text-[10px] uppercase tracking-[0.08em] ed-pos">A-Race Target</div>
-            <div id="contrast-goal-val" class="text-lg font-bold tracking-tight mt-1 ed-ink">Sub-2:00 · 5:41/km</div>
-            <div id="contrast-goal-sub" class="font-mono-num text-[11px] ed-pos mt-1">+21s/km pace cushion · Taipei HM Dec 20</div>
+            <div class="font-mono-num text-[10px] uppercase tracking-[0.08em] ed-pos">A-Race Result</div>
+            <div id="contrast-goal-val" class="text-lg font-bold tracking-tight mt-1 ed-ink">Taipei HM · 1:54:43</div>
+            <div id="contrast-goal-sub" class="font-mono-num text-[11px] ed-pos mt-1">5:24/km · 21.22 km · Beat Sub-2:00 goal</div>
           </div>
         </div>
 
@@ -1209,9 +1209,9 @@
       <!-- Race Countdown & Profile Hero -->
       <div class="pb-7 border-b ed-rule flex flex-col lg:flex-row lg:items-end justify-between gap-6">
         <div>
-          <div class="font-mono-num text-[11px] uppercase tracking-[0.10em] ed-accent">Athlete Profile // Peak Phase</div>
+          <div class="font-mono-num text-[11px] uppercase tracking-[0.10em] ed-accent">Athlete Profile // Base Building &amp; Recovery</div>
           <h2 id="ath-arace-title" class="text-2xl sm:text-3xl font-bold tracking-tight mt-1">Taipei Half Marathon</h2>
-          <p id="ath-arace-sub" class="font-mono-num text-xs ed-muted mt-1.5">Dec 20, 2026 (Solo HM Dec 19 fallback) · Conservative goal: Sub-2:00 (5:41/km)</p>
+          <p id="ath-arace-sub" class="font-mono-num text-xs ed-muted mt-1.5">Completed Dec 20, 2026 · 1:54:43 (5:24/km) · Next block: Jan 2027 Base Building</p>
         </div>
         <div class="flex flex-wrap items-center gap-6">
           <div class="border-l ed-rule pl-4">
@@ -2564,6 +2564,7 @@
       hOpts.scales.y.suggestedMax = 112;
       hOpts.plugins.tooltip.callbacks = {
         label: ctx => {
+          if (ctx.datasetIndex === 1) return ` 7d Avg: ${ctx.parsed.y} ms`;
           const sl = slice[ctx.dataIndex] && slice[ctx.dataIndex].sleep;
           return ` HRV: ${ctx.parsed.y} ms${sl != null ? ` (Sleep ${sl.toFixed(1)}h)` : ''}`;
         }
@@ -3478,7 +3479,11 @@
       const activePlan = (STATE.trainingPlans || []).find(w => todayIso >= w.start && todayIso <= w.end) || null;
       const dow = (now.getDay() + 6) % 7;
       const todayPlan = activePlan && Array.isArray(activePlan.days) ? activePlan.days[dow] : null;
-      const tmrPlan = activePlan && Array.isArray(activePlan.days) ? activePlan.days[(dow + 1) % 7] : null;
+      const tmrDate = new Date(now.getTime() + 86400000);
+      const tmrIso = `${tmrDate.getFullYear()}-${String(tmrDate.getMonth() + 1).padStart(2, '0')}-${String(tmrDate.getDate()).padStart(2, '0')}`;
+      const tmrWeekPlan = (STATE.trainingPlans || []).find(w => tmrIso >= w.start && tmrIso <= w.end) || null;
+      const tmrDow = (dow + 1) % 7;
+      const tmrPlan = tmrWeekPlan && Array.isArray(tmrWeekPlan.days) ? tmrWeekPlan.days[tmrDow] : null;
       const dayNames = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
       const tmrName = dayNames[(dow + 1) % 7];
       const planGoalKm = (activePlan && activePlan.goalKm) || STATE.weeklyGoal || 40;
@@ -3518,7 +3523,7 @@
         sumHtml += `Done for today: <span class="font-mono-num ed-ink">${tr.dist.toFixed(2)} km</span> at ${tr.pace} (${tr.hr} bpm, Load ${tr.load})—aerobic efficiency <span class="font-mono-num ed-ink">${tr.eff.toFixed(2)}</span> (${effTag}). `;
         sumHtml += `Week sits at <span class="font-mono-num ed-ink">${wkKm.toFixed(1)} / ${planGoalKm} km</span> (${Math.round((wkKm / Math.max(1, planGoalKm)) * 100)}%).`;
       } else {
-        const planStr = todayPlan ? `<span class="font-mono-num ed-ink">${todayPlan.km.toFixed(1)} km</span> (${todayPlan.note || todayPlan.type})` : 'scheduled session';
+        const planStr = todayPlan ? (todayPlan.km > 0 ? `<span class="font-mono-num ed-ink">${todayPlan.km.toFixed(1)} km</span> (${todayPlan.note || todayPlan.type})` : 'rest / recovery day') : 'rest / recovery day';
         sumHtml += `Today's target is ${planStr}; week sits at <span class="font-mono-num ed-ink">${wkKm.toFixed(1)} / ${planGoalKm} km</span> with <span class="font-mono-num ed-ink">${remPlanKm.toFixed(1)} km</span> left on the plan. `;
         if (r0) {
           const effDiff = medEffBase ? (r0.eff - medEffBase) : 0;
@@ -3547,7 +3552,7 @@
         if (todayRuns.length) {
           recHtml = `Session banked (Form <span class="font-mono-num ed-ink">${tsb >= 0 ? '+' : ''}${tsb}</span>, ATL <span class="font-mono-num ed-ink">${latestW.atl}</span>). Hydrate with electrolytes, hit 25–30g protein + carbs within 45 min, and skip bonus miles${tmrPlan ? ` before ${tmrName}'s ${tmrPlan.km > 0 ? tmrPlan.km.toFixed(1) + ' km' : 'rest'}` : ''}.`;
         } else if (todayPlan && todayPlan.km === 0) {
-          recHtml = `Scheduled Rest Day—recovery signals are ${hrvLow ? 'slightly below baseline' : 'near baseline'} (7d HRV <span class="font-mono-num ed-ink">${avgHrv7.toFixed(1)} ms</span> vs ${hrvBase.toFixed(1)} ms base). <span class="ed-ink font-medium">Action:</span> Stay off your feet today—10 min light hip/calf mobility only before ${tmrName}'s <span class="font-mono-num ed-ink">${tmrPlan && tmrPlan.km ? tmrPlan.km.toFixed(1) : '7.2'} km</span> easy run.`;
+          recHtml = `Scheduled Rest Day—recovery signals are ${hrvLow ? 'slightly below baseline' : 'near baseline'} (7d HRV <span class="font-mono-num ed-ink">${avgHrv7.toFixed(1)} ms</span> vs ${hrvBase.toFixed(1)} ms base). <span class="ed-ink font-medium">Action:</span> Stay off your feet today—10 min light hip/calf mobility only before ${tmrName}'s ${tmrPlan && tmrPlan.km > 0 ? `<span class="font-mono-num ed-ink">${tmrPlan.km.toFixed(1)} km</span> easy run` : 'next session'}.`;
         } else if (todayPlan && todayPlan.type === 'quality') {
           recHtml = dialBack
             ? `7d HRV (<span class="font-mono-num ed-ink">${avgHrv7.toFixed(1)} ms</span>) is below your personal baseline with secondary strain (RHR/sleep). <span class="ed-ink font-medium">Action:</span> Trim 1–2 reps or extend float recoveries by 30s—protect freshness over forcing splits.`
@@ -3558,7 +3563,7 @@
             : `Recovery signals are near baseline and training load is manageable—go by how your legs feel. <span class="ed-ink font-medium">Action:</span> Hold <span class="font-mono-num ed-ink">148–158 bpm</span> (≤160 bpm cap) for easy aerobic miles.`;
         }
       } else {
-        recHtml = `Evening wind-down: Training Form is <span class="font-mono-num ed-ink">${tsb >= 0 ? '+' : ''}${tsb}</span>${latestW.formPrev != null ? ` (prev ${latestW.formPrev >= 0 ? '+' : ''}${latestW.formPrev})` : ''}. ${tmrPlan && tmrPlan.km === 0 ? `Tomorrow is Rest—stay hydrated and sleep 7.5h+ to lock in adaptation.` : `Prep tomorrow's ${tmrName} <span class="font-mono-num ed-ink">${tmrPlan && tmrPlan.km ? tmrPlan.km.toFixed(1) + ' km' : 'run'}</span> (${dialBack ? 'favor easy Z1/Z2 effort' : 'ready for planned effort'}).`}`;
+        recHtml = `Evening wind-down: Training Form is <span class="font-mono-num ed-ink">${tsb >= 0 ? '+' : ''}${tsb}</span>${latestW.formPrev != null ? ` (prev ${latestW.formPrev >= 0 ? '+' : ''}${latestW.formPrev})` : ''}. ${(!tmrPlan || tmrPlan.km === 0) ? `Tomorrow (${tmrName}) is Rest—stay hydrated and sleep 7.5h+ to lock in adaptation.` : `Prep tomorrow's ${tmrName} <span class="font-mono-num ed-ink">${tmrPlan.km.toFixed(1)} km</span> (${dialBack ? 'favor easy Z1/Z2 effort' : 'ready for planned effort'}).`}`;
       }
       const formMeaning = tsb < -25
         ? 'heavy overload (<-25); prioritize recovery'
