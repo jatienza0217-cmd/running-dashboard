@@ -543,24 +543,107 @@
       }
     }
 
-    /* === Blended Glass Status Heroes (Overview / Run Log / Performance / Athlete) === */
+    /* === Graphic Blended Glass Status Heroes (Overview / Run Log / Performance / Athlete) === */
     .stride-status-hero {
       border-radius: 22px;
-      padding: 1.25rem 1.35rem;
+      padding: 1.25rem clamp(5.75rem, 27vw, 9rem) 1.25rem 1.35rem;
       position: relative;
       overflow: hidden;
+      isolation: isolate;
+    }
+    .stride-status-hero > * {
+      position: relative;
+      z-index: 1;
+    }
+    .stride-status-hero::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: clamp(5.25rem, 25vw, 8.5rem);
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.22;
+      -webkit-mask-repeat: no-repeat;
+      mask-repeat: no-repeat;
+      -webkit-mask-position: right center;
+      mask-position: right center;
+      -webkit-mask-size: 92% auto;
+      mask-size: 92% auto;
+    }
+    body.light-mode .stride-status-hero::after {
+      opacity: 0.28;
     }
     .stride-status-hero--cyan {
-      background-image: radial-gradient(circle at 88% 12%, color-mix(in srgb, var(--neutral) 26%, transparent) 0%, transparent 66%);
-      border-color: color-mix(in srgb, var(--neutral) 34%, var(--border));
+      background-color: color-mix(in srgb, var(--surface) 78%, var(--neutral) 22%);
+      background-image: linear-gradient(135deg, color-mix(in srgb, var(--neutral) 14%, transparent) 0%, transparent 62%);
+      border-color: color-mix(in srgb, var(--neutral) 48%, var(--border));
+    }
+    body.light-mode .stride-status-hero--cyan {
+      background-color: color-mix(in srgb, #FFFFFF 80%, var(--neutral) 20%);
+      background-image: linear-gradient(135deg, color-mix(in srgb, var(--neutral) 12%, transparent) 0%, transparent 65%);
+      border-color: color-mix(in srgb, var(--neutral) 42%, var(--border));
+      box-shadow: 0 10px 26px -18px color-mix(in srgb, var(--neutral) 45%, transparent);
     }
     .stride-status-hero--violet {
-      background-image: radial-gradient(circle at 88% 12%, color-mix(in srgb, var(--indigo) 26%, transparent) 0%, transparent 66%);
-      border-color: color-mix(in srgb, var(--indigo) 34%, var(--border));
+      background-color: color-mix(in srgb, var(--surface) 78%, var(--indigo) 22%);
+      background-image: linear-gradient(135deg, color-mix(in srgb, var(--indigo) 14%, transparent) 0%, transparent 62%);
+      border-color: color-mix(in srgb, var(--indigo) 48%, var(--border));
+    }
+    body.light-mode .stride-status-hero--violet {
+      background-color: color-mix(in srgb, #FFFFFF 80%, var(--indigo) 20%);
+      background-image: linear-gradient(135deg, color-mix(in srgb, var(--indigo) 12%, transparent) 0%, transparent 65%);
+      border-color: color-mix(in srgb, var(--indigo) 42%, var(--border));
+      box-shadow: 0 10px 26px -18px color-mix(in srgb, var(--indigo) 45%, transparent);
     }
     .stride-status-hero--coral {
-      background-image: radial-gradient(circle at 88% 12%, color-mix(in srgb, var(--accent) 26%, transparent) 0%, transparent 66%);
-      border-color: color-mix(in srgb, var(--accent) 36%, var(--border));
+      background-color: color-mix(in srgb, var(--surface) 78%, var(--accent) 22%);
+      background-image: linear-gradient(135deg, color-mix(in srgb, var(--accent) 14%, transparent) 0%, transparent 62%);
+      border-color: color-mix(in srgb, var(--accent) 48%, var(--border));
+    }
+    body.light-mode .stride-status-hero--coral {
+      background-color: color-mix(in srgb, #FFFFFF 80%, var(--accent) 20%);
+      background-image: linear-gradient(135deg, color-mix(in srgb, var(--accent) 12%, transparent) 0%, transparent 65%);
+      border-color: color-mix(in srgb, var(--accent) 42%, var(--border));
+      box-shadow: 0 10px 26px -18px color-mix(in srgb, var(--accent) 45%, transparent);
+    }
+    /* Tab-specific vector watermarks confined strictly to the right-side gutter (zero text overlap) */
+    #ov-status-hero::after {
+      background-color: var(--neutral);
+      -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120' fill='none'%3E%3Cg stroke='%23000' stroke-width='3' stroke-linecap='round'%3E%3Crect x='14' y='12' width='150' height='96' rx='48'/%3E%3Crect x='28' y='26' width='122' height='68' rx='34'/%3E%3Crect x='42' y='40' width='94' height='40' rx='20'/%3E%3Cline x1='88' y1='12' x2='88' y2='40' stroke-width='3.6'/%3E%3Cline x1='88' y1='80' x2='88' y2='108' stroke-width='3.6'/%3E%3C/g%3E%3C/svg%3E");
+      mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120' fill='none'%3E%3Cg stroke='%23000' stroke-width='3' stroke-linecap='round'%3E%3Crect x='14' y='12' width='150' height='96' rx='48'/%3E%3Crect x='28' y='26' width='122' height='68' rx='34'/%3E%3Crect x='42' y='40' width='94' height='40' rx='20'/%3E%3Cline x1='88' y1='12' x2='88' y2='40' stroke-width='3.6'/%3E%3Cline x1='88' y1='80' x2='88' y2='108' stroke-width='3.6'/%3E%3C/g%3E%3C/svg%3E");
+      -webkit-mask-position: right center;
+      mask-position: right center;
+      -webkit-mask-size: contain;
+      mask-size: contain;
+    }
+    #runs-status-hero::after {
+      background-color: var(--neutral);
+      -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 110 110' fill='none'%3E%3Cg%3E%3Crect x='10' y='10' width='18' height='18' rx='5' stroke='%23000' stroke-width='2.4'/%3E%3Crect x='34' y='10' width='18' height='18' rx='5' fill='%23000'/%3E%3Crect x='58' y='10' width='18' height='18' rx='5' fill='%23000' fill-opacity='0.55'/%3E%3Crect x='82' y='10' width='18' height='18' rx='5' fill='%23000'/%3E%3Crect x='10' y='34' width='18' height='18' rx='5' fill='%23000' fill-opacity='0.45'/%3E%3Crect x='34' y='34' width='18' height='18' rx='5' stroke='%23000' stroke-width='2.4'/%3E%3Crect x='58' y='34' width='18' height='18' rx='5' fill='%23000'/%3E%3Crect x='82' y='34' width='18' height='18' rx='5' fill='%23000' fill-opacity='0.75'/%3E%3Crect x='10' y='58' width='18' height='18' rx='5' fill='%23000'/%3E%3Crect x='34' y='58' width='18' height='18' rx='5' fill='%23000' fill-opacity='0.5'/%3E%3Crect x='58' y='58' width='18' height='18' rx='5' stroke='%23000' stroke-width='2.4'/%3E%3Crect x='82' y='58' width='18' height='18' rx='5' fill='%23000'/%3E%3Crect x='10' y='82' width='18' height='18' rx='5' stroke='%23000' stroke-width='2.4'/%3E%3Crect x='34' y='82' width='18' height='18' rx='5' fill='%23000' fill-opacity='0.8'/%3E%3Crect x='58' y='82' width='18' height='18' rx='5' fill='%23000'/%3E%3Crect x='82' y='82' width='18' height='18' rx='5' stroke='%23000' stroke-width='2.4'/%3E%3C/g%3E%3C/svg%3E");
+      mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 110 110' fill='none'%3E%3Cg%3E%3Crect x='10' y='10' width='18' height='18' rx='5' stroke='%23000' stroke-width='2.4'/%3E%3Crect x='34' y='10' width='18' height='18' rx='5' fill='%23000'/%3E%3Crect x='58' y='10' width='18' height='18' rx='5' fill='%23000' fill-opacity='0.55'/%3E%3Crect x='82' y='10' width='18' height='18' rx='5' fill='%23000'/%3E%3Crect x='10' y='34' width='18' height='18' rx='5' fill='%23000' fill-opacity='0.45'/%3E%3Crect x='34' y='34' width='18' height='18' rx='5' stroke='%23000' stroke-width='2.4'/%3E%3Crect x='58' y='34' width='18' height='18' rx='5' fill='%23000'/%3E%3Crect x='82' y='34' width='18' height='18' rx='5' fill='%23000' fill-opacity='0.75'/%3E%3Crect x='10' y='58' width='18' height='18' rx='5' fill='%23000'/%3E%3Crect x='34' y='58' width='18' height='18' rx='5' fill='%23000' fill-opacity='0.5'/%3E%3Crect x='58' y='58' width='18' height='18' rx='5' stroke='%23000' stroke-width='2.4'/%3E%3Crect x='82' y='58' width='18' height='18' rx='5' fill='%23000'/%3E%3Crect x='10' y='82' width='18' height='18' rx='5' stroke='%23000' stroke-width='2.4'/%3E%3Crect x='34' y='82' width='18' height='18' rx='5' fill='%23000' fill-opacity='0.8'/%3E%3Crect x='58' y='82' width='18' height='18' rx='5' fill='%23000'/%3E%3Crect x='82' y='82' width='18' height='18' rx='5' stroke='%23000' stroke-width='2.4'/%3E%3C/g%3E%3C/svg%3E");
+      -webkit-mask-position: right center;
+      mask-position: right center;
+      -webkit-mask-size: 88% auto;
+      mask-size: 88% auto;
+    }
+    #perf-status-hero::after {
+      background-color: var(--indigo);
+      -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 110' fill='none'%3E%3Cpath d='M8 86 C28 80 38 56 58 60 C78 64 88 30 112 24' stroke='%23000' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M8 100 C30 94 44 72 64 76 C82 78 94 48 112 44' stroke='%23000' stroke-width='2.4' stroke-dasharray='5 6' stroke-linecap='round'/%3E%3Ccircle cx='58' cy='60' r='5.5' fill='%23000'/%3E%3Ccircle cx='112' cy='24' r='5.5' fill='%23000'/%3E%3C/svg%3E");
+      mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 110' fill='none'%3E%3Cpath d='M8 86 C28 80 38 56 58 60 C78 64 88 30 112 24' stroke='%23000' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M8 100 C30 94 44 72 64 76 C82 78 94 48 112 44' stroke='%23000' stroke-width='2.4' stroke-dasharray='5 6' stroke-linecap='round'/%3E%3Ccircle cx='58' cy='60' r='5.5' fill='%23000'/%3E%3Ccircle cx='112' cy='24' r='5.5' fill='%23000'/%3E%3C/svg%3E");
+      -webkit-mask-position: right center;
+      mask-position: right center;
+      -webkit-mask-size: 92% auto;
+      mask-size: 92% auto;
+    }
+    #ath-next-race-card::after {
+      background-color: var(--accent);
+      -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120' fill='none'%3E%3Cg stroke='%23000' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='18,20 48,60 18,100'/%3E%3Cpolyline points='48,20 78,60 48,100'/%3E%3Cpolyline points='78,20 108,60 78,100'/%3E%3C/g%3E%3C/svg%3E");
+      mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120' fill='none'%3E%3Cg stroke='%23000' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='18,20 48,60 18,100'/%3E%3Cpolyline points='48,20 78,60 48,100'/%3E%3Cpolyline points='78,20 108,60 78,100'/%3E%3C/g%3E%3C/svg%3E");
+      -webkit-mask-position: right center;
+      mask-position: right center;
+      -webkit-mask-size: 86% auto;
+      mask-size: 86% auto;
     }
     .stride-status-hero .ssh-eye {
       font-family: var(--font-mono);
@@ -777,6 +860,34 @@
       background: linear-gradient(155deg, rgba(255, 255, 255, 0.94) 0%, rgba(255, 255, 255, 0.72) 100%), var(--surface);
       border: 1px solid rgba(15, 23, 42, 0.08);
       box-shadow: 0 10px 26px rgba(14, 16, 38, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    }
+    /* === Status Hero Gradients (placed AFTER .run-glass-card so they are NEVER overridden!) === */
+    .run-glass-card.stride-status-hero--cyan {
+      background: linear-gradient(135deg, color-mix(in srgb, var(--neutral) 28%, var(--surface)) 0%, color-mix(in srgb, var(--neutral) 12%, var(--surface)) 58%, var(--surface) 100%);
+      border-color: color-mix(in srgb, var(--neutral) 46%, var(--border));
+    }
+    body.light-mode .run-glass-card.stride-status-hero--cyan {
+      background: linear-gradient(135deg, color-mix(in srgb, var(--neutral) 22%, #FFFFFF) 0%, color-mix(in srgb, var(--neutral) 8%, #FFFFFF) 62%, #FFFFFF 100%);
+      border-color: color-mix(in srgb, var(--neutral) 38%, rgba(15, 23, 42, 0.10));
+      box-shadow: 0 12px 28px -16px color-mix(in srgb, var(--neutral) 42%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    }
+    .run-glass-card.stride-status-hero--violet {
+      background: linear-gradient(135deg, color-mix(in srgb, var(--indigo) 28%, var(--surface)) 0%, color-mix(in srgb, var(--indigo) 12%, var(--surface)) 58%, var(--surface) 100%);
+      border-color: color-mix(in srgb, var(--indigo) 46%, var(--border));
+    }
+    body.light-mode .run-glass-card.stride-status-hero--violet {
+      background: linear-gradient(135deg, color-mix(in srgb, var(--indigo) 22%, #FFFFFF) 0%, color-mix(in srgb, var(--indigo) 8%, #FFFFFF) 62%, #FFFFFF 100%);
+      border-color: color-mix(in srgb, var(--indigo) 38%, rgba(15, 23, 42, 0.10));
+      box-shadow: 0 12px 28px -16px color-mix(in srgb, var(--indigo) 42%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    }
+    .run-glass-card.stride-status-hero--coral {
+      background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 28%, var(--surface)) 0%, color-mix(in srgb, var(--accent) 12%, var(--surface)) 58%, var(--surface) 100%);
+      border-color: color-mix(in srgb, var(--accent) 46%, var(--border));
+    }
+    body.light-mode .run-glass-card.stride-status-hero--coral {
+      background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 20%, #FFFFFF) 0%, color-mix(in srgb, var(--accent) 7%, #FFFFFF) 62%, #FFFFFF 100%);
+      border-color: color-mix(in srgb, var(--accent) 36%, rgba(15, 23, 42, 0.10));
+      box-shadow: 0 12px 28px -16px color-mix(in srgb, var(--accent) 40%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.9);
     }
     #coach-drawer.coach-expanded #coach-drag-handle {
       padding-top: max(1rem, calc(env(safe-area-inset-top) + 0.4rem));
@@ -1040,7 +1151,7 @@
         <div class="flex flex-wrap items-baseline justify-between gap-2 mb-4">
           <div>
             <span id="hero-week-range" class="font-mono-num text-[11px] uppercase tracking-[0.10em] ed-accent">Week 49 · Nov 30 – Dec 06, 2026</span>
-            <h1 id="hero-week-title" class="text-xl sm:text-2xl font-bold tracking-tight mt-1">Steady aerobic build with strong autonomic rebound.</h1>
+            <h1 id="hero-week-title" class="text-xl sm:text-2xl font-bold tracking-tight mt-1">Loading this week’s focus…</h1>
           </div>
           <span id="hero-week-sub" class="font-mono-num text-xs ed-muted">2 SESSIONS LOGGED · LOAD 161</span>
         </div>
@@ -1065,18 +1176,18 @@
             <div id="kpi-mileage-sub" class="mt-2.5 text-xs ed-muted">56% of 40 km target · 17.8 km remaining</div>
           </div>
 
-          <div class="lg:col-span-5 grid grid-cols-3 gap-2.5 sm:gap-3 pt-1 lg:pt-0">
-            <div class="ov-raised-tile p-3">
+          <div class="lg:col-span-5 grid grid-cols-3 divide-x ed-rule border-t lg:border-t-0 lg:border-l pt-4 lg:pt-0">
+            <div class="pr-2.5 sm:px-4 lg:py-1">
               <div class="font-mono-num text-[10px] uppercase tracking-[0.08em] ed-muted">Avg HRV</div>
               <div id="kpi-hrv" class="font-mono-num text-2xl sm:text-3xl font-semibold mt-1 whitespace-nowrap">99.8<span class="text-xs sm:text-sm font-normal ed-muted ml-1">ms</span></div>
               <div id="kpi-hrv-sub" class="text-[11px] ed-pos mt-1">+6.4 ms · Today 98</div>
             </div>
-            <div class="ov-raised-tile p-3">
+            <div class="px-2.5 sm:px-4 lg:py-1">
               <div class="font-mono-num text-[10px] uppercase tracking-[0.08em] ed-muted">Resting HR</div>
               <div id="kpi-rhr" class="font-mono-num text-2xl sm:text-3xl font-semibold mt-1 whitespace-nowrap">42<span class="text-xs sm:text-sm font-normal ed-muted ml-1">bpm</span></div>
               <div id="kpi-rhr-sub" class="text-[11px] ed-muted mt-1">Wk avg 42.2 bpm</div>
             </div>
-            <div class="ov-raised-tile p-3">
+            <div class="pl-2.5 sm:px-4 lg:py-1">
               <div class="font-mono-num text-[10px] uppercase tracking-[0.08em] ed-muted" title="Same-day CTL minus ATL">Form (TSB)</div>
               <div id="kpi-tsb" class="font-mono-num text-2xl sm:text-3xl font-semibold mt-1 whitespace-nowrap">+1.1</div>
               <div id="kpi-tsb-sub" class="text-[11px] ed-neutral mt-1">CTL 43.1 · ATL 42.1</div>
@@ -1085,8 +1196,8 @@
         </div>
 
         <!-- Glanceable Recovery & Load Score Rings -->
-        <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div class="ov-raised-tile p-3.5 flex items-center gap-3.5">
+        <div class="mt-5 pt-4 border-t ed-rule grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-0 sm:divide-x ed-rule">
+          <div class="sm:pr-5 flex items-center gap-3.5">
             <div class="relative w-12 h-12 shrink-0">
               <svg viewBox="0 0 44 44" class="w-12 h-12 -rotate-90">
                 <defs>
@@ -1105,7 +1216,7 @@
               <div id="ring-recovery-read" class="text-[13px] ed-ink mt-0.5 truncate">Autonomic balance steady</div>
             </div>
           </div>
-          <div class="ov-raised-tile p-3.5 flex items-center gap-3.5">
+          <div class="sm:pl-5 flex items-center gap-3.5">
             <div class="relative w-12 h-12 shrink-0">
               <svg viewBox="0 0 44 44" class="w-12 h-12 -rotate-90">
                 <defs>
@@ -1370,7 +1481,7 @@
       </section>
 
       <!-- SECTION 04 — COACH'S JOURNAL -->
-      <section id="ov-sec-journal" role="tabpanel" class="ov-tab-panel run-glass-card rounded-2xl p-4 sm:p-5 scroll-mt-4" style="background-image: radial-gradient(circle at 90% 8%, color-mix(in srgb, var(--accent) 16%, transparent) 0%, transparent 62%);">
+      <section id="ov-sec-journal" role="tabpanel" class="ov-tab-panel pb-6 scroll-mt-4">
         <div class="flex items-baseline justify-between mb-5">
           <div>
             <span class="font-mono-num text-[11px] uppercase tracking-[0.08em] ed-neutral">Coach's Journal</span>
@@ -1378,7 +1489,7 @@
           </div>
           <span id="journal-date" class="font-mono-num text-[11px] ed-muted hidden sm:inline">LIVE EDITION</span>
         </div>
-        <div id="taper-monitor-card" class="hidden mb-4 ov-raised-tile p-4">
+        <div id="taper-monitor-card" class="hidden mb-5 py-4 border-y ed-rule">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
             <span id="taper-badge" class="font-mono-num text-[10px] uppercase tracking-[0.10em] ed-accent">Race Taper Monitor</span>
             <span id="taper-verdict" class="px-2 py-0.5 rounded-full font-mono-num text-[10px] font-semibold ed-pos">—</span>
@@ -1387,13 +1498,13 @@
         </div>
 
         <!-- Side-by-Side Contrast: Current Shape vs A-Race Goal -->
-        <div class="mb-6 ov-raised-tile grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x ed-rule overflow-hidden">
-          <div class="p-4">
+        <div class="mb-6 border-y ed-rule grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x ed-rule">
+          <div class="py-3.5 sm:pr-5">
             <div class="font-mono-num text-[10px] uppercase tracking-[0.08em] ed-accent">Current Shape</div>
             <div id="contrast-current-val" class="text-lg font-bold tracking-tight mt-1 ed-ink">Garmin 1:52:47 · 5:20/km</div>
             <div id="contrast-current-sub" class="font-mono-num text-[11px] ed-muted mt-1">Threshold 5:10/km · VO2 Max 48 · eFTP 294 W</div>
           </div>
-          <div class="p-4">
+          <div class="py-3.5 sm:pl-5">
             <div class="font-mono-num text-[10px] uppercase tracking-[0.08em] ed-pos">A-Race Result</div>
             <div id="contrast-goal-val" class="text-lg font-bold tracking-tight mt-1 ed-ink">Taipei HM · 1:54:43</div>
             <div id="contrast-goal-sub" class="font-mono-num text-[11px] ed-pos mt-1">5:24/km · 21.22 km · Beat Sub-2:00 goal</div>
@@ -1487,7 +1598,7 @@
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <button type="button" data-perf-card="pbs" class="relative overflow-hidden text-left run-glass-card rounded-2xl p-4 transition duration-200 active:scale-[0.97] ed-hover-ink" style="background-image: radial-gradient(circle at 88% 12%, color-mix(in srgb, var(--accent) 22%, transparent) 0%, transparent 66%);">
+        <button type="button" data-perf-card="pbs" class="relative overflow-hidden text-left run-glass-card rounded-2xl p-4 transition duration-200 active:scale-[0.97] ed-hover-ink">
           <div class="flex items-center justify-between">
             <span class="w-9 h-9 rounded-full flex items-center justify-center" style="background: color-mix(in srgb, var(--accent) 16%, var(--elevated)); border: 1px solid color-mix(in srgb, var(--accent) 38%, transparent); color: var(--accent); box-shadow: 0 0 16px color-mix(in srgb, var(--accent) 24%, transparent);">
               <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
@@ -1498,7 +1609,7 @@
           <div id="perf-card-pbs-sub" class="text-[11px] ed-muted mt-0.5 truncate">5K · 10K · Half Marathon</div>
         </button>
 
-        <button type="button" data-perf-card="aerobic" class="relative overflow-hidden text-left run-glass-card rounded-2xl p-4 transition duration-200 active:scale-[0.97] ed-hover-ink" style="background-image: radial-gradient(circle at 88% 12%, color-mix(in srgb, var(--pos) 22%, transparent) 0%, transparent 66%);">
+        <button type="button" data-perf-card="aerobic" class="relative overflow-hidden text-left run-glass-card rounded-2xl p-4 transition duration-200 active:scale-[0.97] ed-hover-ink">
           <div class="flex items-center justify-between">
             <span class="w-9 h-9 rounded-full flex items-center justify-center" style="background: color-mix(in srgb, var(--pos) 16%, var(--elevated)); border: 1px solid color-mix(in srgb, var(--pos) 38%, transparent); color: var(--pos); box-shadow: 0 0 16px color-mix(in srgb, var(--pos) 24%, transparent);">
               <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
@@ -1649,7 +1760,7 @@
       </div>
 
       <div class="grid grid-cols-2 gap-3">
-        <button type="button" data-ath-card="planner" class="relative overflow-hidden text-left run-glass-card rounded-2xl p-3.5 transition duration-200 active:scale-[0.97] ed-hover-ink" style="background-image: radial-gradient(circle at 88% 12%, color-mix(in srgb, var(--accent) 22%, transparent) 0%, transparent 66%);">
+        <button type="button" data-ath-card="planner" class="relative overflow-hidden text-left run-glass-card rounded-2xl p-3.5 transition duration-200 active:scale-[0.97] ed-hover-ink">
           <div class="flex items-center justify-between">
             <span class="w-9 h-9 rounded-full flex items-center justify-center" style="background: color-mix(in srgb, var(--accent) 16%, var(--elevated)); border: 1px solid color-mix(in srgb, var(--accent) 38%, transparent); color: var(--accent); box-shadow: 0 0 16px color-mix(in srgb, var(--accent) 24%, transparent);">
               <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" x2="9" y1="3" y2="18"/><line x1="15" x2="15" y1="6" y2="21"/></svg>
@@ -1660,7 +1771,7 @@
           <div id="ath-card-planner-sub" class="text-[11px] ed-muted mt-0.5 truncate">Course, splits &amp; fueling</div>
         </button>
 
-        <button type="button" data-ath-card="zones" class="relative overflow-hidden text-left run-glass-card rounded-2xl p-3.5 transition duration-200 active:scale-[0.97] ed-hover-ink" style="background-image: radial-gradient(circle at 88% 12%, color-mix(in srgb, var(--pos) 22%, transparent) 0%, transparent 66%);">
+        <button type="button" data-ath-card="zones" class="relative overflow-hidden text-left run-glass-card rounded-2xl p-3.5 transition duration-200 active:scale-[0.97] ed-hover-ink">
           <div class="flex items-center justify-between">
             <span class="w-9 h-9 rounded-full flex items-center justify-center" style="background: color-mix(in srgb, var(--pos) 16%, var(--elevated)); border: 1px solid color-mix(in srgb, var(--pos) 38%, transparent); color: var(--pos); box-shadow: 0 0 16px color-mix(in srgb, var(--pos) 24%, transparent);">
               <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
@@ -1671,7 +1782,7 @@
           <div class="text-[11px] ed-muted mt-0.5 truncate">COROS Z1–Z5 &amp; 8 stats</div>
         </button>
 
-        <button type="button" data-ath-card="schedule" class="relative overflow-hidden text-left run-glass-card rounded-2xl p-3.5 transition duration-200 active:scale-[0.97] ed-hover-ink" style="background-image: radial-gradient(circle at 88% 12%, color-mix(in srgb, var(--indigo) 22%, transparent) 0%, transparent 66%);">
+        <button type="button" data-ath-card="schedule" class="relative overflow-hidden text-left run-glass-card rounded-2xl p-3.5 transition duration-200 active:scale-[0.97] ed-hover-ink">
           <div class="flex items-center justify-between">
             <span class="w-9 h-9 rounded-full flex items-center justify-center" style="background: color-mix(in srgb, var(--indigo) 16%, var(--elevated)); border: 1px solid color-mix(in srgb, var(--indigo) 38%, transparent); color: var(--indigo); box-shadow: 0 0 16px color-mix(in srgb, var(--indigo) 24%, transparent);">
               <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
@@ -1682,7 +1793,7 @@
           <div class="text-[11px] ed-muted mt-0.5 truncate">6-day split &amp; rules</div>
         </button>
 
-        <button type="button" data-ath-card="brain" class="relative overflow-hidden text-left run-glass-card rounded-2xl p-3.5 transition duration-200 active:scale-[0.97] ed-hover-ink" style="background-image: radial-gradient(circle at 88% 12%, color-mix(in srgb, var(--load) 22%, transparent) 0%, transparent 66%);">
+        <button type="button" data-ath-card="brain" class="relative overflow-hidden text-left run-glass-card rounded-2xl p-3.5 transition duration-200 active:scale-[0.97] ed-hover-ink">
           <div class="flex items-center justify-between">
             <span class="w-9 h-9 rounded-full flex items-center justify-center" style="background: color-mix(in srgb, var(--load) 16%, var(--elevated)); border: 1px solid color-mix(in srgb, var(--load) 38%, transparent); color: var(--load); box-shadow: 0 0 16px color-mix(in srgb, var(--load) 24%, transparent);">
               <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5a3 3 0 1 0-5.997.1254 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"/><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"/></svg>
@@ -2643,9 +2754,34 @@
       document.getElementById('kpi-mileage-bar').style.width = `${pct}%`;
 
       if (sessions === 0 || currentKm <= 0) {
-        const wkList = Array.isArray(STATE.weeklyMileage) ? STATE.weeklyMileage : [];
-        const prevWk = wkList.length >= 2 ? wkList[wkList.length - 2] : (wkList[0] || null);
-        const lastKm = prevWk ? Number(prevWk.km || 0) : 0;
+        // Compute exact Mon–Sun date range for last week (UTC-safe from Manila today)
+        let lastKm = 0;
+        try {
+          const todayIso = (typeof getTodayIso === 'function') ? getTodayIso() : new Date().toISOString().slice(0, 10);
+          const [ty, tm, td] = todayIso.split('-').map(Number);
+          const tUtc = new Date(Date.UTC(ty, tm - 1, td));
+          const dow = (tUtc.getUTCDay() + 6) % 7; // Mon=0 .. Sun=6
+          const lastMon = new Date(tUtc.getTime() - (dow + 7) * 86400000);
+          const lastSun = new Date(tUtc.getTime() - (dow + 1) * 86400000);
+          const lastMonIso = lastMon.toISOString().slice(0, 10);
+          const lastSunIso = lastSun.toISOString().slice(0, 10);
+          const runs = Array.isArray(STATE.recentRuns) ? STATE.recentRuns : [];
+          const runSum = runs
+            .filter(r => r && r.date && r.date >= lastMonIso && r.date <= lastSunIso)
+            .reduce((s, r) => s + Number(r.km || 0), 0);
+          if (runs.length) {
+            lastKm = runSum;
+          } else {
+            const wkList = Array.isArray(STATE.weeklyMileage) ? STATE.weeklyMileage : [];
+            const exact = wkList.find(w => w && w.start === lastMonIso);
+            const fallback = wkList.length ? wkList[wkList.length - 1] : null;
+            lastKm = exact ? Number(exact.km || 0) : (fallback ? Number(fallback.km || 0) : 0);
+          }
+        } catch (e) {
+          const wkList = Array.isArray(STATE.weeklyMileage) ? STATE.weeklyMileage : [];
+          const fallback = wkList.length ? wkList[wkList.length - 1] : null;
+          lastKm = fallback ? Number(fallback.km || 0) : 0;
+        }
         animateCountUp(kpiEl, 0, 2, ' <span class="text-xl sm:text-2xl font-normal ed-muted">km</span>');
         if (badgeEl && STATE.mileageMode === 'daily') {
           badgeEl.textContent = lastKm > 0 ? `Last wk ${lastKm.toFixed(1)} km` : 'Week starts Monday';
@@ -3650,7 +3786,7 @@
         catGrid.innerHTML = catDefs.map(c => {
           const info = catCounts[c.id];
           return `
-            <button type="button" data-run-cat="${c.id}" class="relative overflow-hidden text-left run-glass-card rounded-2xl p-3.5 transition duration-200 active:scale-[0.97] ed-hover-ink" style="background-image: radial-gradient(circle at 88% 12%, color-mix(in srgb, ${c.color} 22%, transparent) 0%, transparent 66%);">
+            <button type="button" data-run-cat="${c.id}" class="relative overflow-hidden text-left run-glass-card rounded-2xl p-3.5 transition duration-200 active:scale-[0.97] ed-hover-ink">
               <div class="flex items-center justify-between">
                 <span class="w-9 h-9 rounded-full flex items-center justify-center" style="background: color-mix(in srgb, ${c.color} 16%, var(--elevated)); border: 1px solid color-mix(in srgb, ${c.color} 38%, transparent); color: ${c.color}; box-shadow: 0 0 16px color-mix(in srgb, ${c.color} 24%, transparent);">
                   <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${c.icon}</svg>
@@ -8088,6 +8224,36 @@
         } else {
           perfHead.textContent = 'Holding steady.';
           perfSub.textContent = 'Balanced load and freshness—a solid platform for your next build.';
+        }
+      }
+
+      // 3b. Overview: Dynamic weekly focus headline (#hero-week-title — previously hardcoded!)
+      const wkTitleEl = document.getElementById('hero-week-title');
+      if (wkTitleEl) {
+        const goalKm = Number((typeof STATE !== 'undefined' && STATE.weeklyGoal) ? STATE.weeklyGoal : 30) || 30;
+        const wkKm = (typeof STATE !== 'undefined' && Array.isArray(STATE.dailyWeek))
+          ? STATE.dailyWeek.reduce((s, d) => s + Number((d && d.km) || 0), 0)
+          : 0;
+        const wkPct = goalKm > 0 ? Math.round((wkKm / goalKm) * 100) : 0;
+        const wkRem = Math.max(0, goalKm - wkKm);
+        if (wkKm <= 0.05) {
+          if (isPostRace && tsb >= 5) {
+            wkTitleEl.textContent = 'Fresh legs post-race. Ease into your first run this week.';
+          } else if (tsb >= 5) {
+            wkTitleEl.textContent = 'Clean slate. Good freshness to open the week.';
+          } else if (tsb < -10) {
+            wkTitleEl.textContent = 'Fresh week, lingering fatigue. Open with an easy shakeout.';
+          } else {
+            wkTitleEl.textContent = `Fresh week. ${goalKm} km target ready when you lace up.`;
+          }
+        } else if (wkPct >= 100) {
+          wkTitleEl.textContent = `Target hit (${wkKm.toFixed(1)} km). Keep extra miles easy or take a rest day.`;
+        } else if (tsb < -15) {
+          wkTitleEl.textContent = 'Heavy load week. Guard sleep and keep easy days truly slow.';
+        } else if (wkPct >= 75) {
+          wkTitleEl.textContent = `Almost there—${wkRem.toFixed(1)} km left to hit your ${goalKm} km target.`;
+        } else {
+          wkTitleEl.textContent = `${wkKm.toFixed(1)} of ${goalKm} km done—${wkRem.toFixed(1)} km left this week.`;
         }
       }
 
