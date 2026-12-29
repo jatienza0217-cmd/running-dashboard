@@ -161,20 +161,6 @@
       --pos: #1B7A42; --load: #8F5B00; --warn: #C93A30; --neutral: #0A7489;
       background-image: radial-gradient(ellipse 85% 42% at 50% -8%, rgba(106, 69, 214, 0.06), rgba(10, 116, 137, 0.04) 45%, transparent 72%);
     }
-    body.palette-night #btn-open-import {
-      background: #FF6B5E !important;
-      color: #0B1020 !important;
-    }
-    body.light-mode.palette-night #btn-open-import {
-      background: #C93A30 !important;
-      color: #FFFFFF !important;
-    }
-    body.palette-apple #btn-open-import {
-      background: #007AFF !important;
-      color: #FFFFFF !important;
-      border-radius: 9999px;
-      box-shadow: 0 2px 8px rgba(0, 122, 255, 0.25);
-    }
     body.palette-apple #kpi-mileage-bar {
       background: #007AFF !important;
     }
@@ -193,13 +179,6 @@
     }
     body.light-mode.palette-apple .ed-surface {
       box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
-    }
-    body[class*="palette-"]:not(.palette-magic) #btn-open-import {
-      background: linear-gradient(135deg, var(--accent) 0%, var(--indigo) 100%) !important;
-      color: var(--bg) !important;
-    }
-    body.light-mode[class*="palette-"]:not(.palette-magic) #btn-open-import {
-      color: #FFFFFF !important;
     }
     #kpi-mileage-bar {
       background: linear-gradient(90deg, #FF758F 0%, #A855F7 52%, #22D3EE 100%);
@@ -735,7 +714,7 @@
     body.light-mode #mnav-rim-mid { stop-color: rgba(255, 255, 255, 0.42); }
     body.light-mode #mnav-rim-bot { stop-color: rgba(255, 255, 255, 0.84); }
     #mnav-sheen-top { stop-color: rgba(255, 255, 255, 0.36); }
-    #mnav-sheen-mid { stop-color: rgba(255, 255, 255, 0); }
+    .mnav-sheen-mid { stop-color: rgba(255, 255, 255, 0); }
     #mnav-sheen-bot { stop-color: rgba(255, 255, 255, 0.28); }
     body.light-mode #mnav-sheen-top { stop-color: rgba(255, 255, 255, 0.78); }
     body.light-mode #mnav-sheen-bot { stop-color: rgba(255, 255, 255, 0.68); }
@@ -1088,30 +1067,25 @@
       </div>
 
       <div class="flex items-center justify-end gap-1.5 sm:gap-2 shrink-0 md:order-3">
+        <button type="button" id="btn-open-coach" class="rp-pill inline-flex items-center h-8 px-2.5 sm:px-3 text-[10px] sm:text-[11px] font-mono-num font-semibold uppercase tracking-wider ed-accent active:scale-[0.97] whitespace-nowrap shrink-0">Ask Coach</button>
         <button type="button" id="btn-theme" aria-label="Switch to light mode" title="Toggle theme" class="w-8 h-8 rounded-[10px] border ed-rule ed-surface ed-ink inline-flex items-center justify-center hover:opacity-85 transition shrink-0">
           <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="transition-transform duration-200">
             <circle cx="12" cy="12" r="9"/>
             <path d="M12 3a9 9 0 0 0 0 18Z" fill="currentColor" stroke="none"/>
           </svg>
         </button>
-        <button type="button" id="btn-open-import" class="inline-flex items-center justify-center h-8 px-3.5 rounded-[10px] text-xs font-bold tracking-tight text-[#0E1026] hover:opacity-90 active:scale-[0.98] transition whitespace-nowrap shrink-0" style="background: linear-gradient(135deg, #22D3EE 0%, #A855F7 100%);">Sync Now</button>
+        <button type="button" id="btn-open-import" aria-label="Settings & Sync" title="Settings & Sync" class="w-8 h-8 rounded-[10px] border ed-rule ed-surface ed-ink inline-flex items-center justify-center hover:opacity-85 active:scale-95 transition shrink-0">
+          <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
       </div>
 
-      <div class="col-span-2 md:col-span-1 w-full md:w-auto flex flex-wrap items-center justify-between md:justify-end gap-4 sm:gap-5 md:order-2 md:ml-auto">
-        <nav class="hidden md:flex items-center gap-6" role="tablist">
+      <div class="hidden md:flex md:items-center md:justify-end gap-5 md:order-2 md:ml-auto">
+        <nav class="flex items-center gap-6" role="tablist">
           <button type="button" id="tab-overview" class="ed-tab-active pb-1.5 text-xs font-mono-num uppercase tracking-wider transition whitespace-nowrap">Overview</button>
           <button type="button" id="tab-runs" class="pb-1.5 text-xs font-mono-num uppercase tracking-wider ed-muted ed-hover-ink border-b-2 border-transparent transition whitespace-nowrap">Run Log</button>
           <button type="button" id="tab-perf" class="pb-1.5 text-xs font-mono-num uppercase tracking-wider ed-muted ed-hover-ink border-b-2 border-transparent transition whitespace-nowrap">Performance</button>
           <button type="button" id="tab-athlete" class="pb-1.5 text-xs font-mono-num uppercase tracking-wider ed-muted ed-hover-ink border-b-2 border-transparent transition whitespace-nowrap">Athlete</button>
         </nav>
-
-        <div class="w-full md:w-auto flex items-center justify-between md:justify-end gap-2 flex-nowrap">
-          <div class="inline-flex rp-pill rp-seg shrink-0" role="group" aria-label="Timeframe">
-            <button type="button" id="range-7d" class="px-2 sm:px-2.5 py-1 text-[10px] sm:text-[11px] font-mono-num uppercase ed-muted transition">7D</button>
-            <button type="button" id="range-14d" class="px-2 sm:px-2.5 py-1 text-[10px] sm:text-[11px] font-mono-num uppercase ed-seg-active transition">14D</button>
-          </div>
-          <button type="button" id="btn-open-coach" class="rp-pill inline-flex items-center h-8 px-2.5 sm:px-3 text-[10px] sm:text-[11px] font-mono-num font-semibold uppercase tracking-wider ed-accent active:scale-[0.97] whitespace-nowrap shrink-0">Ask Coach</button>
-        </div>
       </div>
     </header>
 
@@ -1121,15 +1095,6 @@
     <main id="view-overview" class="min-w-full max-w-full shrink-0 px-4 sm:px-6 lg:px-8 mt-0 space-y-7">
       <!-- Overview Section Tabs -->
       <div id="ov-sticky-nav" class="pt-1">
-        <div class="flex items-center justify-between gap-2 mb-1">
-          <span class="font-mono-num text-[10px] uppercase tracking-[0.12em] ed-muted">Overview</span>
-          <select id="week-type-select" aria-label="Week Type" class="compact-select h-[26px] px-2.5 py-0.5 rounded-lg border ed-rule bg-transparent font-mono-num text-[10px] leading-none uppercase ed-accent focus:outline-none shrink-0">
-            <option value="normal">Week: Normal</option>
-            <option value="build">Week: Build</option>
-            <option value="taper">Week: Taper / Travel</option>
-            <option value="recovery">Week: Recovery</option>
-          </select>
-        </div>
         <div id="ov-section-tabs" role="tablist" aria-label="Overview sections">
           <button type="button" role="tab" data-ov-tab="ov-sec-mileage" aria-selected="true" aria-controls="ov-sec-mileage" class="is-active-tab">Mileage</button>
           <button type="button" role="tab" data-ov-tab="ov-sec-recovery" aria-selected="false" aria-controls="ov-sec-recovery">Recovery</button>
@@ -2141,113 +2106,162 @@
   </div>
 
   <!-- Race Goal & Profile Editor Modal (hidden by default) -->
-      <div id="ath-editor" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-start sm:items-center justify-center px-4 overflow-y-auto" style="padding-top: calc(env(safe-area-inset-top, 0px) + 1rem); padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 1.25rem);">
-        <div class="theme-card rounded-2xl max-w-xl w-full p-5 sm:p-6 my-auto shadow-2xl border ed-rule space-y-4 overflow-y-auto" style="max-height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 2.5rem);">
-          <div class="flex items-center justify-between gap-3 pb-2 border-b ed-rule">
-            <div>
-              <div class="font-mono-num text-[10px] uppercase tracking-[0.10em] ed-indigo">Next Goal</div>
-              <h3 class="text-base sm:text-lg font-bold tracking-tight ed-ink">Set Race Goal &amp; Profile</h3>
-            </div>
-            <button type="button" id="btn-ath-close-modal" aria-label="Close goal editor" class="p-1.5 rounded-lg ed-muted hover:ed-ink active:scale-95 transition">
-              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
-            </button>
+  <div id="ath-editor" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center px-3 sm:px-4 overflow-y-auto" style="padding-top: calc(env(safe-area-inset-top, 0px) + 1rem); padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 1.25rem);">
+    <div class="theme-card rounded-3xl max-w-md sm:max-w-lg w-full p-4 sm:p-6 shadow-2xl border ed-rule flex flex-col gap-3 sm:gap-4 overflow-hidden" style="max-height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 2.5rem);">
+      <!-- Header -->
+      <div class="flex items-start justify-between gap-3">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span class="font-mono-num text-[10px] font-semibold uppercase tracking-[0.12em] ed-indigo">Next Goal</span>
+            <span id="ath-modal-countdown" class="font-mono-num text-[10px] font-semibold px-2 py-0.5 rounded-full" style="background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent);">No race set</span>
           </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <h3 class="text-lg font-bold tracking-tight ed-ink mt-0.5">Set Race Goal</h3>
+        </div>
+        <button type="button" id="btn-ath-close-modal" aria-label="Close goal editor" class="w-8 h-8 rounded-full flex items-center justify-center ed-muted hover:ed-ink active:scale-95 transition shrink-0" style="background: color-mix(in srgb, var(--ink) 6%, transparent);">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Segmented Tabs -->
+      <div class="grid grid-cols-3 gap-1 p-1 rounded-xl border ed-rule" style="background: color-mix(in srgb, var(--ink) 4%, transparent);" role="tablist">
+        <button type="button" data-ath-tab="race" class="ath-modal-tab py-1.5 px-2 rounded-lg text-[11px] font-semibold transition" style="background: var(--elevated); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,0.08);">Race Goal</button>
+        <button type="button" data-ath-tab="preds" class="ath-modal-tab py-1.5 px-2 rounded-lg text-[11px] font-semibold transition ed-muted">Predictions</button>
+        <button type="button" data-ath-tab="notes" class="ath-modal-tab py-1.5 px-2 rounded-lg text-[11px] font-semibold transition ed-muted">Coach Notes</button>
+      </div>
+
+      <!-- Scrollable Body -->
+      <div class="overflow-y-auto pr-0.5 space-y-3 min-h-0 flex-1">
+        <!-- Tab 1: Race Goal -->
+        <div id="ath-pane-race" class="space-y-3.5">
           <div>
-            <label class="block font-mono-num text-[10px] uppercase tracking-wider ed-muted mb-1">A-Race Name</label>
-            <input id="inp-ath-arace" type="text" class="w-full px-2.5 py-1.5 text-xs border ed-rule bg-transparent ed-ink focus:outline-none">
+            <label for="inp-ath-arace" class="block font-mono-num text-[10px] font-semibold uppercase tracking-wider ed-muted mb-1.5">A-Race Name</label>
+            <input id="inp-ath-arace" type="text" placeholder="e.g. Halong Bay Half Marathon" class="w-full min-w-0 box-border px-3.5 py-2.5 text-sm font-medium rounded-xl border ed-rule ed-ink focus:outline-none focus:ring-2" style="background: color-mix(in srgb, var(--ink) 3%, var(--elevated)); --tw-ring-color: color-mix(in srgb, var(--accent) 45%, transparent);">
           </div>
+
           <div>
-            <label class="block font-mono-num text-[10px] uppercase tracking-wider ed-muted mb-1">A-Race Distance</label>
-            <select id="inp-ath-adist" class="w-full px-2.5 py-1.5 text-xs border ed-rule bg-transparent ed-ink focus:outline-none">
+            <label class="block font-mono-num text-[10px] font-semibold uppercase tracking-wider ed-muted mb-1.5">Distance</label>
+            <select id="inp-ath-adist" class="hidden" aria-hidden="true">
               <option value="5K">5K</option>
               <option value="10K">10K</option>
               <option value="HM">Half Marathon</option>
               <option value="FM">Marathon</option>
             </select>
+            <div class="grid grid-cols-4 gap-2" id="ath-dist-pills">
+              <button type="button" data-dist-val="5K" class="ath-dist-pill py-2 rounded-xl text-xs font-bold border ed-rule transition active:scale-95">5K</button>
+              <button type="button" data-dist-val="10K" class="ath-dist-pill py-2 rounded-xl text-xs font-bold border ed-rule transition active:scale-95">10K</button>
+              <button type="button" data-dist-val="HM" class="ath-dist-pill py-2 rounded-xl text-xs font-bold border ed-rule transition active:scale-95">Half</button>
+              <button type="button" data-dist-val="FM" class="ath-dist-pill py-2 rounded-xl text-xs font-bold border ed-rule transition active:scale-95">Full</button>
+            </div>
           </div>
-          <div>
-            <label class="block font-mono-num text-[10px] uppercase tracking-wider ed-muted mb-1">A-Race Date</label>
-            <input id="inp-ath-adate" type="date" class="w-full px-2.5 py-1.5 text-xs border ed-rule bg-transparent ed-ink focus:outline-none">
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="min-w-0 overflow-hidden">
+              <label for="inp-ath-adate" class="block font-mono-num text-[10px] font-semibold uppercase tracking-wider ed-muted mb-1.5">Race Date</label>
+              <input id="inp-ath-adate" type="date" class="w-full max-w-full min-w-0 box-border px-3.5 py-2.5 text-sm font-medium rounded-xl border ed-rule ed-ink focus:outline-none focus:ring-2" style="background: color-mix(in srgb, var(--ink) 3%, var(--elevated)); -webkit-appearance: none; appearance: none; --tw-ring-color: color-mix(in srgb, var(--accent) 45%, transparent);">
+            </div>
+            <div class="min-w-0">
+              <label for="inp-ath-agoal" class="block font-mono-num text-[10px] font-semibold uppercase tracking-wider ed-muted mb-1.5">Target Time / Pace</label>
+              <input id="inp-ath-agoal" type="text" placeholder="e.g. Sub-1:50 (5:12/km)" class="w-full min-w-0 box-border px-3.5 py-2.5 text-sm font-medium rounded-xl border ed-rule ed-ink focus:outline-none focus:ring-2" style="background: color-mix(in srgb, var(--ink) 3%, var(--elevated)); --tw-ring-color: color-mix(in srgb, var(--accent) 45%, transparent);">
+            </div>
           </div>
-          <div>
-            <label class="block font-mono-num text-[10px] uppercase tracking-wider ed-muted mb-1">A-Race Goal</label>
-            <input id="inp-ath-agoal" type="text" class="w-full px-2.5 py-1.5 text-xs border ed-rule bg-transparent ed-ink focus:outline-none">
-          </div>
-          <div>
-            <label class="block font-mono-num text-[10px] uppercase tracking-wider ed-muted mb-1">B-Race / Tune-Up</label>
-            <input id="inp-ath-brace" type="text" class="w-full px-2.5 py-1.5 text-xs border ed-rule bg-transparent ed-ink focus:outline-none">
-          </div>
-        </div>
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <div>
-            <label class="block font-mono-num text-[10px] uppercase tracking-wider ed-muted mb-1">Garmin 5K Pred</label>
-            <input id="inp-pred-5k" type="text" placeholder="e.g. 24:15" class="w-full px-2.5 py-1.5 text-xs border ed-rule bg-transparent ed-ink focus:outline-none">
-          </div>
-          <div>
-            <label class="block font-mono-num text-[10px] uppercase tracking-wider ed-muted mb-1">Garmin 10K Pred</label>
-            <input id="inp-pred-10k" type="text" placeholder="e.g. 50:30" class="w-full px-2.5 py-1.5 text-xs border ed-rule bg-transparent ed-ink focus:outline-none">
-          </div>
-          <div>
-            <label class="block font-mono-num text-[10px] uppercase tracking-wider ed-muted mb-1">Garmin HM Pred</label>
-            <input id="inp-pred-hm" type="text" placeholder="e.g. 1:52:47" class="w-full px-2.5 py-1.5 text-xs border ed-rule bg-transparent ed-ink focus:outline-none">
-          </div>
-          <div>
-            <label class="block font-mono-num text-[10px] uppercase tracking-wider ed-muted mb-1">Garmin FM Pred</label>
-            <input id="inp-pred-fm" type="text" placeholder="e.g. 3:55:00" class="w-full px-2.5 py-1.5 text-xs border ed-rule bg-transparent ed-ink focus:outline-none">
+
+          <div class="pt-1 border-t ed-rule">
+            <label for="inp-ath-brace" class="block font-mono-num text-[10px] font-semibold uppercase tracking-wider ed-muted mb-1.5">B-Race / Tune-Up <span class="normal-case opacity-70">(optional)</span></label>
+            <input id="inp-ath-brace" type="text" placeholder="e.g. 10K tune-up 2 weeks out" class="w-full min-w-0 box-border px-3.5 py-2.5 text-sm font-medium rounded-xl border ed-rule ed-ink focus:outline-none focus:ring-2" style="background: color-mix(in srgb, var(--ink) 3%, var(--elevated)); --tw-ring-color: color-mix(in srgb, var(--accent) 45%, transparent);">
           </div>
         </div>
-        <div>
-          <label class="block font-mono-num text-[10px] uppercase tracking-wider ed-muted mb-1">Coaching Notes &amp; Guardrails</label>
-          <textarea id="inp-ath-notes" rows="2" class="w-full px-2.5 py-1.5 text-xs border ed-rule bg-transparent ed-ink focus:outline-none"></textarea>
+
+        <!-- Tab 2: Garmin Predictions -->
+        <div id="ath-pane-preds" class="hidden space-y-3">
+          <p class="text-xs ed-muted leading-relaxed">Update these from Garmin Connect's Race Predictor so pace targets and race comparisons stay accurate.</p>
+          <div class="grid grid-cols-2 gap-3">
+            <div class="rounded-2xl border ed-rule p-3" style="background: color-mix(in srgb, var(--ink) 3%, var(--elevated));">
+              <label for="inp-pred-5k" class="block font-mono-num text-[10px] font-semibold uppercase tracking-wider ed-muted mb-1">5K Predictor</label>
+              <input id="inp-pred-5k" type="text" placeholder="23:50" class="w-full bg-transparent font-mono-num text-lg font-bold ed-ink focus:outline-none">
+            </div>
+            <div class="rounded-2xl border ed-rule p-3" style="background: color-mix(in srgb, var(--ink) 3%, var(--elevated));">
+              <label for="inp-pred-10k" class="block font-mono-num text-[10px] font-semibold uppercase tracking-wider ed-muted mb-1">10K Predictor</label>
+              <input id="inp-pred-10k" type="text" placeholder="50:06" class="w-full bg-transparent font-mono-num text-lg font-bold ed-ink focus:outline-none">
+            </div>
+            <div class="rounded-2xl border ed-rule p-3" style="background: color-mix(in srgb, var(--ink) 3%, var(--elevated));">
+              <label for="inp-pred-hm" class="block font-mono-num text-[10px] font-semibold uppercase tracking-wider ed-muted mb-1">Half Marathon</label>
+              <input id="inp-pred-hm" type="text" placeholder="1:51:31" class="w-full bg-transparent font-mono-num text-lg font-bold ed-ink focus:outline-none">
+            </div>
+            <div class="rounded-2xl border ed-rule p-3" style="background: color-mix(in srgb, var(--ink) 3%, var(--elevated));">
+              <label for="inp-pred-fm" class="block font-mono-num text-[10px] font-semibold uppercase tracking-wider ed-muted mb-1">Full Marathon</label>
+              <input id="inp-pred-fm" type="text" placeholder="4:07:33" class="w-full bg-transparent font-mono-num text-lg font-bold ed-ink focus:outline-none">
+            </div>
+          </div>
         </div>
-        <div class="flex justify-end gap-2">
-          <button type="button" id="btn-ath-cancel" class="px-3 py-1 border ed-rule font-mono-num text-[11px] uppercase ed-muted ed-hover-ink">Cancel</button>
-          <button type="button" id="btn-ath-save" class="px-3 py-1 ed-seg-active font-mono-num text-[11px] uppercase">Save Profile</button>
+
+        <!-- Tab 3: Coach Notes -->
+        <div id="ath-pane-notes" class="hidden space-y-2.5">
+          <p class="text-xs ed-muted leading-relaxed">Keep coaching preferences, HR caps, injury notes, or schedule guardrails here.</p>
+          <textarea id="inp-ath-notes" rows="5" placeholder="Direct, data-driven coaching..." class="w-full min-w-0 box-border px-3.5 py-3 text-sm leading-relaxed rounded-xl border ed-rule ed-ink focus:outline-none focus:ring-2" style="background: color-mix(in srgb, var(--ink) 3%, var(--elevated)); --tw-ring-color: color-mix(in srgb, var(--accent) 45%, transparent);"></textarea>
         </div>
-              </div>
       </div>
 
-  <!-- SYNC / IMPORT MODAL -->
-  <div id="import-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-start sm:items-center justify-center px-4 overflow-y-auto" style="padding-top: calc(env(safe-area-inset-top, 0px) + 1rem); padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 1.25rem);">
-    <div class="bg-white rounded-2xl max-w-lg w-full p-6 my-auto shadow-xl border border-slate-200 theme-card overflow-y-auto" style="max-height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 2.5rem);">
-      <div class="flex items-center justify-between mb-3">
-        <h3 class="text-lg font-semibold">Live Google Sheets Sync &amp; CSV</h3>
-        <button type="button" id="btn-close-import" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700">
-          <i data-lucide="x" class="w-5 h-5"></i>
+      <!-- Sticky Footer -->
+      <div class="flex items-center justify-end gap-2.5 pt-3 border-t ed-rule">
+        <button type="button" id="btn-ath-cancel" class="px-4 py-2 rounded-xl border ed-rule text-xs font-semibold ed-muted hover:ed-ink active:scale-95 transition">Cancel</button>
+        <button type="button" id="btn-ath-save" class="px-5 py-2 rounded-xl ed-seg-active text-xs font-bold active:scale-95 transition shadow-sm">Save Goal</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SYNC / IMPORT MODAL (Settings) -->
+  <div id="import-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center px-3 sm:px-4 overflow-y-auto" style="padding-top: calc(env(safe-area-inset-top, 0px) + 1rem); padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 1.25rem);">
+    <div class="theme-card rounded-3xl max-w-md sm:max-w-lg w-full p-4 sm:p-6 shadow-2xl border ed-rule flex flex-col gap-3 sm:gap-4 overflow-hidden" style="max-height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 2.5rem);">
+      <!-- Header -->
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span class="font-mono-num text-[10px] font-semibold uppercase tracking-[0.12em] ed-indigo">Stride</span>
+          <h3 class="text-lg font-bold tracking-tight ed-ink mt-0.5">Settings</h3>
+        </div>
+        <button type="button" id="btn-close-import" aria-label="Close settings" class="w-8 h-8 rounded-full flex items-center justify-center ed-muted hover:ed-ink active:scale-95 transition shrink-0" style="background: color-mix(in srgb, var(--ink) 6%, transparent);">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
         </button>
       </div>
 
-      <div class="space-y-4">
-        <div class="p-3.5 rounded-xl bg-blue-50/70 border border-blue-100">
-          <label for="apps-script-url" class="block text-xs font-semibold text-blue-900 mb-1">Google Apps Script Web App URL (Auto-Sync)</label>
-          <input id="apps-script-url" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3 py-2 text-xs rounded-lg border border-blue-200 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500">
-          <div class="mt-2 flex items-center justify-between gap-2">
-            <span class="text-[11px] text-blue-700">Saved locally in your browser to auto-sync on load.</span>
-            <button type="button" id="btn-sync-live" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-blue-600 text-white hover:bg-blue-700 whitespace-nowrap">Sync Live Now</button>
+      <!-- Segmented Tabs -->
+      <div class="grid grid-cols-3 gap-1 p-1 rounded-xl border ed-rule" style="background: color-mix(in srgb, var(--ink) 4%, transparent);" role="tablist">
+        <button type="button" data-cfg-tab="sync" class="cfg-modal-tab py-1.5 px-2 rounded-lg text-[11px] font-semibold transition" style="background: var(--elevated); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,0.08);">Sync</button>
+        <button type="button" data-cfg-tab="look" class="cfg-modal-tab py-1.5 px-2 rounded-lg text-[11px] font-semibold transition ed-muted">Appearance</button>
+        <button type="button" data-cfg-tab="gen" class="cfg-modal-tab py-1.5 px-2 rounded-lg text-[11px] font-semibold transition ed-muted">General</button>
+      </div>
+
+      <!-- Scrollable Body -->
+      <div class="overflow-y-auto pr-0.5 space-y-3 min-h-0 flex-1">
+        <!-- Tab 1: Sync -->
+        <div id="cfg-pane-sync" class="space-y-3">
+          <div class="rounded-2xl border p-3.5 space-y-2.5" style="background: color-mix(in srgb, var(--accent) 8%, var(--elevated)); border-color: color-mix(in srgb, var(--accent) 26%, transparent);">
+            <label for="apps-script-url" class="block font-mono-num text-[10px] font-bold uppercase tracking-wider" style="color: var(--accent);">Google Sheets Auto-Sync URL</label>
+            <input id="apps-script-url" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full min-w-0 box-border px-3 py-2 text-xs font-medium rounded-xl border ed-rule ed-ink focus:outline-none focus:ring-2" style="background: var(--surface); --tw-ring-color: color-mix(in srgb, var(--accent) 45%, transparent);">
+            <div class="flex items-center justify-between gap-2 pt-0.5">
+              <span class="text-[11px] ed-muted leading-snug">Auto-syncs when the app opens.</span>
+              <button type="button" id="btn-sync-live" class="px-3.5 py-1.5 rounded-xl ed-seg-active text-xs font-bold active:scale-95 transition whitespace-nowrap shrink-0">Sync Now</button>
+            </div>
           </div>
+
+          <div class="rounded-2xl border ed-rule p-3.5 space-y-2.5" style="background: color-mix(in srgb, var(--ink) 2.5%, var(--elevated));">
+            <div class="font-mono-num text-[10px] font-semibold uppercase tracking-wider ed-muted">Manual CSV Import</div>
+            <div>
+              <label for="file-activities" class="block text-xs font-medium ed-ink mb-1">Activities CSV</label>
+              <input id="file-activities" type="file" accept=".csv" class="block w-full text-[11px] ed-muted file:mr-2.5 file:py-1.5 file:px-3 file:rounded-lg file:border file:border-current/20 file:text-[11px] file:font-semibold file:bg-transparent file:text-current">
+            </div>
+            <div class="pt-1 border-t ed-rule">
+              <label for="file-wellness" class="block text-xs font-medium ed-ink mb-1">Wellness CSV</label>
+              <input id="file-wellness" type="file" accept=".csv" class="block w-full text-[11px] ed-muted file:mr-2.5 file:py-1.5 file:px-3 file:rounded-lg file:border file:border-current/20 file:text-[11px] file:font-semibold file:bg-transparent file:text-current">
+            </div>
+          </div>
+          <div id="import-status" class="text-xs font-medium hidden px-1" style="color: var(--pos);"></div>
         </div>
 
-        <div class="border-t border-slate-200 pt-3 space-y-2.5">
-          <div class="text-xs font-semibold text-slate-700">Or upload CSV exports manually:</div>
+        <!-- Tab 2: Appearance -->
+        <div id="cfg-pane-look" class="hidden space-y-3">
           <div>
-            <label class="block text-xs font-medium mb-1">Activities CSV</label>
-            <input id="file-activities" type="file" accept=".csv" class="block w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-medium file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200">
-          </div>
-          <div>
-            <label class="block text-xs font-medium mb-1">Wellness CSV</label>
-            <input id="file-wellness" type="file" accept=".csv" class="block w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-medium file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200">
-          </div>
-        </div>
-
-        <div class="border-t border-slate-200 pt-3 grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label for="coach-api-key" class="block text-xs font-semibold text-slate-700 mb-1">Optional: Local Gemini API Key</label>
-            <input id="coach-api-key" type="password" placeholder="Fallback key if needed..." class="w-full px-3 py-1.5 text-xs rounded-lg border border-slate-200 bg-white text-slate-900 focus:outline-none">
-          </div>
-          <div>
-            <label for="palette-select" class="block text-xs font-semibold text-slate-700 mb-1">Color Palette</label>
-            <select id="palette-select" class="w-full px-3 py-1.5 text-xs rounded-lg border border-slate-200 bg-white text-slate-900 focus:outline-none">
+            <label for="palette-select" class="block font-mono-num text-[10px] font-semibold uppercase tracking-wider ed-muted mb-1.5">Color Palette</label>
+            <select id="palette-select" class="w-full min-w-0 box-border px-3.5 py-2.5 text-sm font-medium rounded-xl border ed-rule ed-ink focus:outline-none" style="background: color-mix(in srgb, var(--ink) 3%, var(--elevated));">
               <option value="magic">Magic (Default · Cyan / Violet)</option>
               <option value="electric">1 · Neutral + Electric Blue</option>
               <option value="terracotta">2 · Warm Charcoal + Terracotta</option>
@@ -2258,8 +2272,8 @@
             </select>
           </div>
           <div>
-            <label for="font-select" class="block text-xs font-semibold text-slate-700 mb-1">Font Pairing</label>
-            <select id="font-select" class="w-full px-3 py-1.5 text-xs rounded-lg border border-slate-200 bg-white text-slate-900 focus:outline-none">
+            <label for="font-select" class="block font-mono-num text-[10px] font-semibold uppercase tracking-wider ed-muted mb-1.5">Font Pairing</label>
+            <select id="font-select" class="w-full min-w-0 box-border px-3.5 py-2.5 text-sm font-medium rounded-xl border ed-rule ed-ink focus:outline-none" style="background: color-mix(in srgb, var(--ink) 3%, var(--elevated));">
               <option value="manrope">Default · Manrope + IBM Plex Mono</option>
               <option value="geist">1 · Geist + Geist Mono</option>
               <option value="inter">2 · Inter + JetBrains Mono</option>
@@ -2269,15 +2283,19 @@
             </select>
           </div>
           <div>
-            <label for="glass-style-select" class="block text-xs font-semibold text-slate-700 mb-1">iOS Liquid Glass Style</label>
-            <select id="glass-style-select" class="w-full px-3 py-1.5 text-xs rounded-lg border border-slate-200 bg-white text-slate-900 focus:outline-none">
+            <label for="glass-style-select" class="block font-mono-num text-[10px] font-semibold uppercase tracking-wider ed-muted mb-1.5">iOS Liquid Glass Style</label>
+            <select id="glass-style-select" class="w-full min-w-0 box-border px-3.5 py-2.5 text-sm font-medium rounded-xl border ed-rule ed-ink focus:outline-none" style="background: color-mix(in srgb, var(--ink) 3%, var(--elevated));">
               <option value="clear">Clear (More Translucent)</option>
               <option value="tinted">Tinted (Higher Contrast)</option>
             </select>
           </div>
+        </div>
+
+        <!-- Tab 3: General -->
+        <div id="cfg-pane-gen" class="hidden space-y-3">
           <div>
-            <label for="tz-select" class="block text-xs font-semibold text-slate-700 mb-1">Dashboard Timezone</label>
-            <select id="tz-select" class="w-full px-3 py-1.5 text-xs rounded-lg border border-slate-200 bg-white text-slate-900 focus:outline-none">
+            <label for="tz-select" class="block font-mono-num text-[10px] font-semibold uppercase tracking-wider ed-muted mb-1.5">Dashboard Timezone</label>
+            <select id="tz-select" class="w-full min-w-0 box-border px-3.5 py-2.5 text-sm font-medium rounded-xl border ed-rule ed-ink focus:outline-none" style="background: color-mix(in srgb, var(--ink) 3%, var(--elevated));">
               <option value="Asia/Manila">Asia/Manila (Default · UTC+8)</option>
               <option value="auto">Auto (Device Timezone)</option>
               <option value="Asia/Taipei">Asia/Taipei (UTC+8)</option>
@@ -2287,13 +2305,17 @@
               <option value="Asia/Tokyo">Asia/Tokyo</option>
             </select>
           </div>
+          <div>
+            <label for="coach-api-key" class="block font-mono-num text-[10px] font-semibold uppercase tracking-wider ed-muted mb-1.5">Local Gemini API Key <span class="normal-case opacity-70">(optional fallback)</span></label>
+            <input id="coach-api-key" type="password" placeholder="Fallback key if needed..." class="w-full min-w-0 box-border px-3.5 py-2.5 text-sm font-medium rounded-xl border ed-rule ed-ink focus:outline-none" style="background: color-mix(in srgb, var(--ink) 3%, var(--elevated));">
+            <p class="text-[11px] ed-muted mt-1.5 leading-snug">Stored locally in this browser only.</p>
+          </div>
         </div>
-        <div id="import-status" class="text-xs text-emerald-600 hidden"></div>
       </div>
 
-      <div class="mt-5 flex justify-end gap-2">
-        <button type="button" id="btn-cancel-import" class="px-3.5 py-2 rounded-xl text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200">Close</button>
-        <button type="button" id="btn-apply-import" class="px-3.5 py-2 rounded-xl text-xs font-medium bg-slate-800 text-white hover:bg-slate-900">Apply CSV Files</button>
+      <!-- Sticky Footer -->
+      <div class="flex justify-end pt-3 border-t ed-rule">
+        <button type="button" id="btn-cancel-import" class="px-5 py-2 rounded-xl border ed-rule text-xs font-semibold ed-ink active:scale-95 transition" style="background: color-mix(in srgb, var(--ink) 4%, transparent);">Done</button>
       </div>
     </div>
   </div>
@@ -2732,7 +2754,20 @@
         if (loadStop1) loadStop1.style.stopColor = l1;
         if (loadStop2) loadStop2.style.stopColor = l2;
         loadVal.textContent = String(loadScore);
-        loadRead.textContent = tsb >= 5 ? 'Fresh form — race-ready' : (tsb >= -5 ? 'Balanced load — ready for quality' : (tsb >= -15 ? 'Productive training load' : 'High fatigue — absorb recent load'));
+        const _prof = (typeof getAthleteProfile === 'function') ? getAthleteProfile() : (STATE.athlete || {});
+        const _aDate = _prof && _prof.aDate ? String(_prof.aDate).slice(0, 10) : '';
+        const _today = (typeof getTodayIso === 'function') ? getTodayIso() : new Date().toISOString().slice(0, 10);
+        let _daysToRace = null;
+        if (_aDate && /^\d{4}-\d{2}-\d{2}$/.test(_aDate)) {
+          const _t0 = Date.parse(_today + 'T00:00:00Z');
+          const _t1 = Date.parse(_aDate + 'T00:00:00Z');
+          if (!Number.isNaN(_t0) && !Number.isNaN(_t1)) _daysToRace = Math.round((_t1 - _t0) / 86400000);
+        }
+        const _hasUpcomingRace = (_daysToRace !== null && _daysToRace >= 0 && _daysToRace <= 21);
+        const _isPostRace = (_daysToRace !== null && _daysToRace < 0 && _daysToRace >= -14);
+        loadRead.textContent = tsb >= 5
+          ? (_hasUpcomingRace ? 'Fresh form — race-ready' : (_isPostRace ? 'Fresh form — post-race recovery' : 'Fresh form — ready to build'))
+          : (tsb >= -5 ? 'Balanced load — ready for quality' : (tsb >= -15 ? 'Productive training load' : 'High fatigue — absorb recent load'));
       }
     }
 
@@ -3699,6 +3734,35 @@
       return 'easy';
     }
 
+    // Verified race entries whose Garmin/Intervals titles don't carry a race keyword (minDist in km skips short warm-up/cool-down stubs)
+    const VERIFIED_RACE_DATES = {
+      '2025-10-26': 9.0,  // Alabang - Garmin 10K (10.20 km)
+      '2025-12-21': 18.0, // Taipei Half Marathon 2025 (21.22 km, logged as Xinyi District Running)
+      '2026-07-05': 4.0,  // General Santos 5K race (5.10 km, logged as General Santos City Running)
+      '2026-08-16': 4.0,  // Naga City - Angat Buhay Run (5.07 km)
+      '2026-10-25': 9.0,  // 10K Race (10.02 km at 5:15/km, logged as 76 Running)
+      '2026-11-29': 4.0,  // General Santos City - Angat Bayanihan Run Gensan (5.28 km)
+      '2026-12-13': 9.0,  // 10K Race (10.10 km at 5:20/km, logged as 76 Running)
+      '2026-12-20': 18.0  // Taipei Marathon (Half Marathon) 2026 (21.22 km)
+    };
+
+    function isRaceRun(r) {
+      if (!r) return false;
+      if (r.isRace === true || r.race === true || String(r.type || '').toLowerCase() === 'race') return true;
+      const dist = Number(r.dist || 0);
+      const d = String(r.date || '').slice(0, 10);
+      if (d && VERIFIED_RACE_DATES[d] != null && dist >= VERIFIED_RACE_DATES[d]) return true;
+      // Always include configured A/B race dates (skip tiny warm-up/cool-down stubs)
+      const aDate = (typeof STATE !== 'undefined' && STATE.athlete && STATE.athlete.aDate) ? STATE.athlete.aDate : '2026-12-20';
+      const bDate = (typeof STATE !== 'undefined' && STATE.athlete && STATE.athlete.bDate) ? STATE.athlete.bDate : '';
+      if (d && dist >= 4 && (d === aDate || (bDate && d === bDate))) return true;
+      const n = String(r.name || '').toLowerCase();
+      // Skip training runs that merely mention race distances, race pace, or specific workouts
+      if (/\b(pace|prep|specific|sim|simulation|shakeout|taper|warm\s*-?\s*up|cool\s*-?\s*down|blocks?|drills?|strides?|intervals?|tempo|threshold|400s?|800s?)\b/.test(n)) return false;
+      if (/\b(race|marathon|half\s*marathon|fun\s*run|angat\s*buhay|angat\s*bayanihan|bayanihan\s*run|garmin\s*10k|taipei\s*half|run\s*united|yakult|7-?eleven\s*run|milo)\b/.test(n)) return true;
+      return false;
+    }
+
     function getTrainingStatusBadge() {
       const w = STATE.wellness || [];
       const latest = w[w.length - 1] || {};
@@ -3769,21 +3833,39 @@
         all: { count: runs.length, km: runs.reduce((s, r) => s + (r.dist || 0), 0) },
         easy: { count: 0, km: 0 },
         quality: { count: 0, km: 0 },
-        long: { count: 0, km: 0 }
+        long: { count: 0, km: 0 },
+        races: { count: 0, km: 0 }
       };
       runs.forEach(r => {
         catCounts[r._cat].count++;
         catCounts[r._cat].km += (r.dist || 0);
+        if (isRaceRun(r)) {
+          catCounts.races.count++;
+          catCounts.races.km += (r.dist || 0);
+        }
       });
       const catDefs = [
-        { id: 'all', title: 'All Runs', icon: '<path d="M13 4v6l4.5 2.5"/><circle cx="12" cy="12" r="9"/>', color: 'var(--neutral)' },
-        { id: 'easy', title: 'Easy & Aerobic', icon: '<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>', color: 'var(--accent)' },
-        { id: 'quality', title: 'Quality / Speed', icon: '<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>', color: 'var(--load)' },
-        { id: 'long', title: 'Long Runs', icon: '<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" x2="4" y1="22" y2="15"/>', color: 'var(--indigo)' }
+        { id: 'easy', title: 'Easy & Aerobic', icon: '<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>', color: 'var(--accent)', unit: 'runs', dec: 0 },
+        { id: 'quality', title: 'Quality / Speed', icon: '<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>', color: 'var(--load)', unit: 'runs', dec: 0 },
+        { id: 'long', title: 'Long Runs', icon: '<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" x2="4" y1="22" y2="15"/>', color: 'var(--indigo)', unit: 'runs', dec: 0 },
+        { id: 'races', title: 'Races', icon: '<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>', color: 'var(--pos)', unit: catCounts.races.count === 1 ? 'race' : 'races', dec: 1 }
       ];
       const catGrid = document.getElementById('runs-cat-grid');
       if (catGrid) {
-        catGrid.innerHTML = catDefs.map(c => {
+        catGrid.innerHTML = `
+          <button type="button" data-run-cat="all" class="col-span-2 relative overflow-hidden text-left run-glass-card rounded-2xl px-4 py-3 flex items-center justify-between gap-3 transition duration-200 active:scale-[0.985] ed-hover-ink">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="w-9 h-9 rounded-full shrink-0 flex items-center justify-center" style="background: color-mix(in srgb, var(--neutral) 16%, var(--elevated)); border: 1px solid color-mix(in srgb, var(--neutral) 38%, transparent); color: var(--neutral); box-shadow: 0 0 16px color-mix(in srgb, var(--neutral) 24%, transparent);">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 4v6l4.5 2.5"/><circle cx="12" cy="12" r="9"/></svg>
+              </span>
+              <div class="min-w-0">
+                <div class="text-sm font-bold ed-ink leading-tight">All Runs</div>
+                <div class="text-[11px] ed-muted mt-0.5">${catCounts.all.count} runs &middot; ${catCounts.all.km.toFixed(0)} km</div>
+              </div>
+            </div>
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ed-muted opacity-70 shrink-0"><path d="m9 18 6-6-6-6"/></svg>
+          </button>
+        ` + catDefs.map(c => {
           const info = catCounts[c.id];
           return `
             <button type="button" data-run-cat="${c.id}" class="relative overflow-hidden text-left run-glass-card rounded-2xl p-3.5 transition duration-200 active:scale-[0.97] ed-hover-ink">
@@ -3794,7 +3876,7 @@
                 <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ed-muted opacity-70"><path d="m9 18 6-6-6-6"/></svg>
               </div>
               <div class="text-sm font-bold ed-ink mt-3">${c.title}</div>
-              <div class="text-[11px] ed-muted mt-0.5">${info.count} runs &middot; ${info.km.toFixed(0)} km</div>
+              <div class="text-[11px] ed-muted mt-0.5">${info.count} ${c.unit} &middot; ${info.km.toFixed(c.dec)} km</div>
             </button>
           `;
         }).join('');
@@ -3834,11 +3916,13 @@
       const catIconMap = {
         easy: '<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>',
         quality: '<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>',
-        long: '<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" x2="4" y1="22" y2="15"/>'
+        long: '<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" x2="4" y1="22" y2="15"/>',
+        races: '<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>'
       };
       window.__renderRunRowHtml = r => {
-        const catColor = r._cat === 'quality' ? 'var(--load)' : (r._cat === 'long' ? 'var(--indigo)' : 'var(--accent)');
-        const catSvg = catIconMap[r._cat] || catIconMap.easy;
+        const isRace = isRaceRun(r);
+        const catColor = isRace ? 'var(--pos)' : (r._cat === 'quality' ? 'var(--load)' : (r._cat === 'long' ? 'var(--indigo)' : 'var(--accent)'));
+        const catSvg = isRace ? catIconMap.races : (catIconMap[r._cat] || catIconMap.easy);
         const durMin = Math.round((r.durSec || 0) / 60);
         const durTxt = durMin >= 60 ? `${Math.floor(durMin / 60)}h ${String(durMin % 60).padStart(2, '0')}m` : `${durMin}m`;
         return `
@@ -3913,13 +3997,13 @@
 
     function renderRunsSubpage() {
       const runs = (STATE.runs || []).map((r, i) => ({ ...r, _idx: i, _cat: classifyRunCat(r) }));
-      const titleMap = { all: 'All Runs', easy: 'Easy & Aerobic', quality: 'Quality / Speed', long: 'Long Runs' };
+      const titleMap = { all: 'All Runs', easy: 'Easy & Aerobic', quality: 'Quality / Speed', long: 'Long Runs', races: 'Races' };
       const titleEl = document.getElementById('subpage-title');
       if (titleEl) titleEl.textContent = titleMap[runsCatFilter] || 'All Runs';
 
       const q = (STATE.search || '').trim().toLowerCase();
       const catMatched = runs
-        .filter(r => (runsCatFilter === 'all' || r._cat === runsCatFilter))
+        .filter(r => (runsCatFilter === 'all' || (runsCatFilter === 'races' ? isRaceRun(r) : r._cat === runsCatFilter)))
         .filter(r => !q || r.name.toLowerCase().includes(q) || fmtFullDate(r.date).toLowerCase().includes(q) || r.date.includes(q))
         .sort((a, b) => b.date.localeCompare(a.date));
 
@@ -5122,6 +5206,7 @@
         document.getElementById('inp-pred-10k').value = gp['10K'] || '';
         document.getElementById('inp-pred-hm').value = gp['HM'] || '';
         document.getElementById('inp-pred-fm').value = gp['FM'] || '';
+        if (window.__syncAthModalUI) window.__syncAthModalUI('race');
         athEditor.classList.remove('hidden');
       });
       document.getElementById('btn-ath-cancel').addEventListener('click', () => athEditor.classList.add('hidden'));
@@ -5144,6 +5229,7 @@
         try { localStorage.setItem('stride_garmin_preds_v1', JSON.stringify(nextPreds)); } catch (_) {}
         pushProfileToCloud(next, nextPreds);
         selectedPredDist = next.aDist;
+        if (typeof updateGlanceRings === 'function') updateGlanceRings();
         athEditor.classList.add('hidden');
         renderAthlete();
       });
@@ -6295,15 +6381,19 @@
       function setRange(days) {
         STATE.timeframe = days;
         const is7 = days === 7;
-        btn7.classList.toggle('ed-seg-active', is7);
-        btn7.classList.toggle('ed-muted', !is7);
-        btn14.classList.toggle('ed-seg-active', !is7);
-        btn14.classList.toggle('ed-muted', is7);
+        if (btn7) {
+          btn7.classList.toggle('ed-seg-active', is7);
+          btn7.classList.toggle('ed-muted', !is7);
+        }
+        if (btn14) {
+          btn14.classList.toggle('ed-seg-active', !is7);
+          btn14.classList.toggle('ed-muted', is7);
+        }
         renderCharts();
         renderRunsTable();
       }
-      btn7.addEventListener('click', () => setRange(7));
-      btn14.addEventListener('click', () => setRange(14));
+      if (btn7) btn7.addEventListener('click', () => setRange(7));
+      if (btn14) btn14.addEventListener('click', () => setRange(14));
 
       const mileageBtns = {
         daily: document.getElementById('mileage-mode-daily'),
@@ -7962,8 +8052,8 @@
           </linearGradient>
           <linearGradient id="mnav-sheen-grad" x1="0%" y1="0%" x2="0%" y2="100%">
             <stop offset="0%" id="mnav-sheen-top" />
-            <stop offset="28%" id="mnav-sheen-mid" />
-            <stop offset="72%" id="mnav-sheen-mid" />
+            <stop offset="28%" class="mnav-sheen-mid" />
+            <stop offset="72%" class="mnav-sheen-mid" />
             <stop offset="100%" id="mnav-sheen-bot" />
           </linearGradient>
           <filter id="mnav-sheen-blur" x="-10%" y="-10%" width="120%" height="120%">
@@ -8072,6 +8162,93 @@
             document.querySelectorAll('.rp-seg[data-has-thumb="1"]').forEach(g => updateGroupThumb(g, true));
           }, 60);
         }
+      });
+    })();
+
+
+    // Settings modal segmented tab switcher
+    document.addEventListener('click', e => {
+      const tb = e.target.closest('.cfg-modal-tab');
+      if (!tb) return;
+      const tab = tb.dataset.cfgTab;
+      document.querySelectorAll('.cfg-modal-tab').forEach(b => {
+        const active = b.dataset.cfgTab === tab;
+        b.style.background = active ? 'var(--elevated)' : 'transparent';
+        b.style.color = active ? 'var(--ink)' : 'var(--muted)';
+        b.style.boxShadow = active ? '0 1px 3px rgba(0,0,0,0.10)' : 'none';
+      });
+      ['sync', 'look', 'gen'].forEach(id => {
+        const pane = document.getElementById('cfg-pane-' + id);
+        if (pane) pane.classList.toggle('hidden', id !== tab);
+      });
+    });
+    // Modal tabs, distance pills, and live countdown helper for Set Race Goal
+    (function() {
+      function setModalTab(tab) {
+        document.querySelectorAll('.ath-modal-tab').forEach(b => {
+          const active = b.dataset.athTab === tab;
+          b.style.background = active ? 'var(--elevated)' : 'transparent';
+          b.style.color = active ? 'var(--ink)' : 'var(--muted)';
+          b.style.boxShadow = active ? '0 1px 3px rgba(0,0,0,0.10)' : 'none';
+        });
+        ['race', 'preds', 'notes'].forEach(id => {
+          const pane = document.getElementById('ath-pane-' + id);
+          if (pane) pane.classList.toggle('hidden', id !== tab);
+        });
+      }
+      function syncDistPills() {
+        const sel = document.getElementById('inp-ath-adist');
+        const val = sel ? sel.value : 'HM';
+        document.querySelectorAll('.ath-dist-pill').forEach(b => {
+          const active = b.dataset.distVal === val;
+          b.style.background = active ? 'color-mix(in srgb, var(--accent) 16%, var(--elevated))' : 'color-mix(in srgb, var(--ink) 3%, transparent)';
+          b.style.borderColor = active ? 'var(--accent)' : 'var(--rule)';
+          b.style.color = active ? 'var(--accent)' : 'var(--muted)';
+        });
+      }
+      function syncCountdownBadge() {
+        const badge = document.getElementById('ath-modal-countdown');
+        const inp = document.getElementById('inp-ath-adate');
+        if (!badge || !inp) return;
+        const v = (inp.value || '').trim();
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) {
+          badge.textContent = 'No race set';
+          return;
+        }
+        const today = (typeof getTodayIso === 'function') ? getTodayIso() : new Date().toISOString().slice(0, 10);
+        const diff = Math.round((Date.parse(v + 'T00:00:00Z') - Date.parse(today + 'T00:00:00Z')) / 86400000);
+        if (diff > 0) {
+          const wks = Math.floor(diff / 7);
+          badge.textContent = wks >= 2 ? `${diff}d away · ${wks}w` : `${diff}d away`;
+          badge.style.color = 'var(--pos)';
+          badge.style.background = 'color-mix(in srgb, var(--pos) 14%, transparent)';
+        } else if (diff === 0) {
+          badge.textContent = 'Race day!';
+          badge.style.color = 'var(--load)';
+          badge.style.background = 'color-mix(in srgb, var(--load) 16%, transparent)';
+        } else {
+          badge.textContent = `${Math.abs(diff)}d ago`;
+          badge.style.color = 'var(--muted)';
+          badge.style.background = 'color-mix(in srgb, var(--ink) 8%, transparent)';
+        }
+      }
+      window.__syncAthModalUI = function(tab) {
+        if (tab) setModalTab(tab);
+        syncDistPills();
+        syncCountdownBadge();
+      };
+      document.addEventListener('click', e => {
+        const tb = e.target.closest('.ath-modal-tab');
+        if (tb) setModalTab(tb.dataset.athTab);
+        const dp = e.target.closest('.ath-dist-pill');
+        if (dp) {
+          const sel = document.getElementById('inp-ath-adist');
+          if (sel) sel.value = dp.dataset.distVal;
+          syncDistPills();
+        }
+      });
+      document.addEventListener('input', e => {
+        if (e.target && e.target.id === 'inp-ath-adate') syncCountdownBadge();
       });
     })();
     document.addEventListener('click', e => {
