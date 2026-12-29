@@ -2253,6 +2253,9 @@
               <label for="file-wellness" class="block text-xs font-medium ed-ink mb-1">Wellness CSV</label>
               <input id="file-wellness" type="file" accept=".csv" class="block w-full text-[11px] ed-muted file:mr-2.5 file:py-1.5 file:px-3 file:rounded-lg file:border file:border-current/20 file:text-[11px] file:font-semibold file:bg-transparent file:text-current">
             </div>
+            <div class="pt-2 border-t ed-rule flex justify-end">
+              <button type="button" id="btn-apply-import" class="px-3.5 py-1.5 rounded-xl border ed-rule text-xs font-semibold ed-ink active:scale-95 transition whitespace-nowrap" style="background: color-mix(in srgb, var(--ink) 5%, transparent);">Apply CSV Files</button>
+            </div>
           </div>
           <div id="import-status" class="text-xs font-medium hidden px-1" style="color: var(--pos);"></div>
         </div>
@@ -4631,7 +4634,7 @@
           const ptrText = document.getElementById('ptr-text');
           if (!ptrEl) return;
           let startY = 0, startX = 0, pulling = false, busy = false, dist = 0, armed = false;
-          const modalsOpen = () => ['coach-drawer', 'run-modal', 'import-modal'].some(id => {
+          const modalsOpen = () => ['coach-drawer', 'run-modal', 'import-modal', 'ath-editor'].some(id => {
             const el = document.getElementById(id);
             return el && !el.classList.contains('hidden');
           });
@@ -5089,15 +5092,7 @@
           const hh = Math.floor(sec / 3600), mm = Math.floor((sec % 3600) / 60), ss = sec % 60;
           return hh > 0 ? `${hh}:${String(mm).padStart(2, '0')}:${String(ss).padStart(2, '0')}` : `${mm}:${String(ss).padStart(2, '0')}`;
         };
-        let riegelVal = '1:53:56';
-        if (pb5k && /^\d+:\d+$/.test(pb5k.time)) {
-          const [m, s] = pb5k.time.split(':').map(Number);
-          const sec5k = m * 60 + s;
-          riegelVal = activeDist === '5K' ? pb5k.time : fmtPredSec(Math.round(sec5k * Math.pow(distKmMap[activeDist] / 5, 1.06)));
-        }
         const pbLabelMap = { '5K': '5K', '10K': '10K', 'HM': 'Half Marathon', 'FM': 'Marathon' };
-        const activePb = (STATE.pbs || []).find(x => x.label === pbLabelMap[activeDist]);
-        const activePbStr = activePb && activePb.time && activePb.time !== '—' ? activePb.time : '—';
         const fmtPredPace = (timeStr, km) => {
           if (!timeStr || !km || !/^\d+(?::\d+){1,2}$/.test(String(timeStr).trim())) return '';
           const parts = String(timeStr).trim().split(':').map(Number);
@@ -5107,15 +5102,35 @@
           return `${Math.floor(pSec / 60)}:${String(pSec % 60).padStart(2, '0')}/km`;
         };
         const gPreds = getGarminPreds();
-        const gVal = gPreds[activeDist] || '—';
-        const gPace = fmtPredPace(gVal, distKmMap[activeDist]);
-        const rPace = fmtPredPace(riegelVal, distKmMap[activeDist]);
-        const predSwitcher = `<div class="inline-flex rp-pill rp-seg mt-1.5">${['5K','10K','HM','FM'].map(d => `<button type="button" data-pred-dist="${d}" class="px-1.5 py-0.5 text-[9px] font-mono-num uppercase ${d === activeDist ? 'ed-seg-active' : 'ed-muted ed-hover-ink'}">${d}</button>`).join('')}</div>`;
+        const computePred = dist => {
+          let rv = '1:53:56';
+          if (pb5k && /^\d+:\d+$/.test(pb5k.time)) {
+            const [m, s] = pb5k.time.split(':').map(Number);
+            const sec5k = m * 60 + s;
+            rv = dist === '5K' ? pb5k.time : fmtPredSec(Math.round(sec5k * Math.pow(distKmMap[dist] / 5, 1.06)));
+          }
+          const pbObj = (STATE.pbs || []).find(x => x.label === pbLabelMap[dist]);
+          const pbStr = pbObj && pbObj.time && pbObj.time !== '—' ? pbObj.time : '—';
+          const gv = gPreds[dist] || '—';
+          const gp = fmtPredPace(gv, distKmMap[dist]);
+          const rp = fmtPredPace(rv, distKmMap[dist]);
+          return {
+            riegelVal: rv,
+            gVal: gv,
+            k: `Garmin ${dist} Pred`,
+            v: gp ? `${gv} <span class="text-xs font-medium ed-accent ml-1">${gp}</span>` : gv,
+            s: `Riegel ${rv}${rp ? ` (${rp})` : ''} · PB ${pbStr}`
+          };
+        };
+        const curPred = computePred(activeDist);
+        const riegelVal = curPred.riegelVal;
+        const gVal = curPred.gVal;
+        const predSwitcher = `<div class="inline-flex rp-pill rp-seg mt-1.5" role="group" aria-label="Prediction distance">${['5K','10K','HM','FM'].map(d => `<button type="button" data-pred-dist="${d}" class="px-1.5 py-0.5 text-[9px] font-mono-num uppercase ${d === activeDist ? 'ed-seg-active' : 'ed-muted ed-hover-ink'}">${d}</button>`).join('')}</div>`;
         const vo2 = STATE.vo2max || a.vo2max || null;
         const stats = [
           { k: 'All-Time Runs', v: a.allRuns != null ? String(a.allRuns) : '—', s: a.allRuns != null ? `${a.outdoorRuns ?? 0} Run + ${a.virtualRuns ?? 0} VirtualRun` : 'Insufficient data' },
           { k: 'All-Time Volume', v: a.allKm != null ? `${Math.round(a.allKm).toLocaleString()} km` : '—', s: a.allHrs != null ? `${a.allHrs.toFixed(1)} hrs · Max ${a.longestKm != null ? a.longestKm.toFixed(2) : '—'} km` : 'Insufficient data' },
-          { k: `Garmin ${activeDist} Pred`, v: gPace ? `${gVal} <span class="text-xs font-medium ed-accent ml-1">${gPace}</span>` : gVal, s: `Riegel ${riegelVal}${rPace ? ` (${rPace})` : ''} · PB ${activePbStr}`, extra: predSwitcher },
+          { k: curPred.k, v: curPred.v, s: curPred.s, extra: predSwitcher, isPred: true },
           { k: 'Threshold / eFTP', v: a.threshPace || '—', s: `${a.eftp != null ? a.eftp + ' W' : '— W'} · VO2 Max ${vo2 ?? '—'}` },
           { k: 'Live Form (TSB)', v: latest.tsb != null ? `${latest.tsb >= 0 ? '+' : ''}${latest.tsb}` : '—', s: `CTL ${latest.ctl ?? '—'} · ATL ${latest.atl ?? '—'}` },
           { k: '30d Easy Efficiency', v: a.eff30 != null ? a.eff30.toFixed(2) : '—', s: `${a.effN ? `Median (${a.effN} easy runs)` : 'Insufficient data'} · Cad ${a.cad30 != null ? Math.round(a.cad30) + ' spm' : '—'}` },
@@ -5125,16 +5140,33 @@
         const athGrid = document.getElementById('ath-stats-grid');
         athGrid.innerHTML = stats.map(st => `
           <div>
-            <div class="font-mono-num text-[10px] uppercase tracking-[0.08em] ed-muted">${st.k}</div>
-            <div class="font-mono-num text-xl sm:text-2xl font-semibold mt-1 ed-ink">${st.v}</div>
-            <div class="font-mono-num text-[11px] ed-muted mt-0.5">${st.s}</div>
+            <div class="font-mono-num text-[10px] uppercase tracking-[0.08em] ed-muted"${st.isPred ? ' data-pred-slot="k"' : ''}>${st.k}</div>
+            <div class="font-mono-num text-xl sm:text-2xl font-semibold mt-1 ed-ink"${st.isPred ? ' data-pred-slot="v"' : ''}>${st.v}</div>
+            <div class="font-mono-num text-[11px] ed-muted mt-0.5"${st.isPred ? ' data-pred-slot="s"' : ''}>${st.s}</div>
             ${st.extra || ''}
           </div>
         `).join('');
+        if (window.__setupSegThumbs) window.__setupSegThumbs();
         athGrid.querySelectorAll('button[data-pred-dist]').forEach(btn => {
           btn.addEventListener('click', () => {
-            selectedPredDist = btn.dataset.predDist;
-            renderAthlete();
+            const nextDist = btn.dataset.predDist;
+            if (!nextDist || nextDist === selectedPredDist) return;
+            selectedPredDist = nextDist;
+            athGrid.querySelectorAll('button[data-pred-dist]').forEach(b => {
+              const active = b.dataset.predDist === nextDist;
+              b.classList.toggle('ed-seg-active', active);
+              b.classList.toggle('ed-muted', !active);
+              b.classList.toggle('ed-hover-ink', !active);
+            });
+            const nextPred = computePred(nextDist);
+            const kEl = athGrid.querySelector('[data-pred-slot="k"]');
+            const vEl = athGrid.querySelector('[data-pred-slot="v"]');
+            const sEl = athGrid.querySelector('[data-pred-slot="s"]');
+            if (kEl) kEl.textContent = nextPred.k;
+            if (vEl) vEl.innerHTML = nextPred.v;
+            if (sEl) sEl.textContent = nextPred.s;
+            const snPred = document.getElementById('ath-snap-pred');
+            if (snPred) snPred.textContent = nextPred.gVal !== '—' ? nextPred.gVal : nextPred.riegelVal;
           });
         });
 
@@ -6246,7 +6278,7 @@
         const isBlockedTarget = el => {
           if (!el) return false;
           if (el.closest('canvas, input, textarea, select, #mobile-nav, #fab-coach, #btn-scroll-bot')) return true;
-          return ['runs-subpage', 'perf-subpage', 'ath-subpage', 'coach-drawer', 'run-modal', 'import-modal'].some(id => {
+          return ['runs-subpage', 'perf-subpage', 'ath-subpage', 'coach-drawer', 'run-modal', 'import-modal', 'ath-editor'].some(id => {
             const m = document.getElementById(id);
             return m && !m.classList.contains('hidden');
           });
@@ -6849,6 +6881,7 @@
       document.getElementById('btn-open-import').addEventListener('click', () => toggleModal(true));
       document.getElementById('btn-close-import').addEventListener('click', () => toggleModal(false));
       document.getElementById('btn-cancel-import').addEventListener('click', () => toggleModal(false));
+      modal.addEventListener('click', e => { if (e.target === modal) toggleModal(false); });
 
       document.getElementById('btn-sync-live').addEventListener('click', () => {
         const url = document.getElementById('apps-script-url').value.trim();
@@ -6857,7 +6890,7 @@
         syncFromAppsScript(url, { fresh: true });
       });
 
-      document.getElementById('btn-apply-import').addEventListener('click', async () => {
+      document.getElementById('btn-apply-import')?.addEventListener('click', async () => {
         const wFile = document.getElementById('file-wellness').files[0];
         const aFile = document.getElementById('file-activities').files[0];
         const statusEl = document.getElementById('import-status');
@@ -8140,6 +8173,8 @@
         });
       };
 
+      window.__setupSegThumbs = setupAllGroups;
+      window.__updateGroupThumb = updateGroupThumb;
       if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', setupAllGroups);
       } else {
