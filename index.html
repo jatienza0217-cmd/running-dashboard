@@ -859,6 +859,28 @@
       border-color: color-mix(in srgb, var(--indigo) 38%, rgba(15, 23, 42, 0.10));
       box-shadow: 0 12px 28px -16px color-mix(in srgb, var(--indigo) 42%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.9);
     }
+    /* Dynamic Training Phase & Status banner tones */
+    .stride-status-hero[data-tone="teal"]       { --ssh-c: #2DD4BF; }
+    .stride-status-hero[data-tone="periwinkle"] { --ssh-c: #7B86FF; }
+    .stride-status-hero[data-tone="violet"]     { --ssh-c: #A855F7; }
+    .stride-status-hero[data-tone="gold"]       { --ssh-c: #FBBF24; }
+    .stride-status-hero[data-tone="sky"]        { --ssh-c: #7DD3FC; }
+    .stride-status-hero[data-tone="emerald"]    { --ssh-c: #34D399; }
+    .stride-status-hero[data-tone="orange"]     { --ssh-c: #FB923C; }
+    .stride-status-hero[data-tone="rose"]       { --ssh-c: #FB7185; }
+    .stride-status-hero[data-tone="slate"]      { --ssh-c: #94A3B8; }
+    .run-glass-card.stride-status-hero[data-tone] {
+      background: linear-gradient(135deg, color-mix(in srgb, var(--ssh-c) 28%, var(--surface)) 0%, color-mix(in srgb, var(--ssh-c) 12%, var(--surface)) 58%, var(--surface) 100%);
+      border-color: color-mix(in srgb, var(--ssh-c) 46%, var(--border));
+    }
+    .stride-status-hero[data-tone] .ssh-eye {
+      color: var(--ssh-c);
+    }
+    body.light-mode .run-glass-card.stride-status-hero[data-tone] {
+      background: linear-gradient(135deg, color-mix(in srgb, var(--ssh-c) 22%, #FFFFFF) 0%, color-mix(in srgb, var(--ssh-c) 8%, #FFFFFF) 62%, #FFFFFF 100%);
+      border-color: color-mix(in srgb, var(--ssh-c) 40%, rgba(15, 23, 42, 0.10));
+      box-shadow: 0 12px 28px -16px color-mix(in srgb, var(--ssh-c) 42%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    }
     .run-glass-card.stride-status-hero--coral {
       background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 28%, var(--surface)) 0%, color-mix(in srgb, var(--accent) 12%, var(--surface)) 58%, var(--surface) 100%);
       border-color: color-mix(in srgb, var(--accent) 46%, var(--border));
@@ -8366,6 +8388,40 @@
       } catch (_) {}
       const isPostRace = daysSinceA !== null && daysSinceA >= 0 && daysSinceA <= 14;
       const raceWord = isPostRace ? (daysSinceA <= 7 ? 'after race week' : 'after your race') : '';
+
+      // 0. Sync banner colors: Today/This Week -> Training Phase; Fitness -> Training Status
+      try {
+        const resolvePhaseTone = (planName) => {
+          const n = String(planName || '').toLowerCase();
+          if (/taper|race\s*week|\brace\b/.test(n)) return 'gold';
+          if (/peak/.test(n)) return 'violet';
+          if (/recovery|deload|cutback/.test(n)) return 'sky';
+          if (/\bbase\b/.test(n)) return 'teal';
+          if (/\bbuild\b/.test(n)) return 'periwinkle';
+          return 'teal'; // Base / default
+        };
+        const resolveStatusTone = (label) => {
+          const s = String(label || '').toLowerCase();
+          if (s === 'productive' || s === 'fresh') return 'emerald';
+          if (s === 'peaking') return 'violet';
+          if (s === 'recovery') return 'sky';
+          if (s === 'overreaching') return 'orange';
+          if (s === 'strained') return 'rose';
+          if (s === 'detraining') return 'slate';
+          return 'periwinkle'; // Maintaining
+        };
+        const activePlanForTone = (Array.isArray(STATE.trainingPlans) ? STATE.trainingPlans : [])
+          .find(w => w && w.start && w.end && todayIso >= w.start && todayIso <= w.end) || null;
+        const phaseTone = resolvePhaseTone(activePlanForTone ? activePlanForTone.name : '');
+        const badgeObj = (typeof getTrainingStatusBadge === 'function') ? getTrainingStatusBadge() : { label: 'Maintaining' };
+        const statusTone = resolveStatusTone(badgeObj && badgeObj.label);
+        const ovHeroEl = document.getElementById('ov-status-hero');
+        const runsHeroEl = document.getElementById('runs-status-hero');
+        const perfHeroEl = document.getElementById('perf-status-hero');
+        if (ovHeroEl) ovHeroEl.setAttribute('data-tone', phaseTone);
+        if (runsHeroEl) runsHeroEl.setAttribute('data-tone', phaseTone);
+        if (perfHeroEl) perfHeroEl.setAttribute('data-tone', statusTone);
+      } catch (_) {}
 
       // 1. Overview: Today
       const todayRuns = runs.filter(r => r.date === todayIso);
