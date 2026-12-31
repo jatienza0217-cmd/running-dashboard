@@ -3781,8 +3781,35 @@
       const hrvRatio = hrv90 > 0 ? hrv7 / hrv90 : 1;
       if ((hrvRatio < 0.88 && acwr > 1.15) || acwr > 1.48 || tsb < -24) return { label: 'Strained', cls: 'ed-warn' };
       if (acwr > 1.35 && ramp > 4.5) return { label: 'Overreaching', cls: 'ed-load' };
-      if (acwr < 0.92 && tsb >= 4 && ctl >= 30 && hrvRatio >= 0.92) return { label: 'Peaking', cls: 'ed-accent' };
+      let hasRaceSoon = false;
+      try {
+        const ath = JSON.parse(localStorage.getItem('stride_athlete_profile_v1') || 'null') || {};
+        const todayIso = (typeof getTodayIso === 'function') ? getTodayIso() : new Date().toISOString().slice(0, 10);
+        const todayMs = Date.parse(todayIso + 'T00:00:00');
+        hasRaceSoon = [ath.aDate, ath.bDate].filter(Boolean).some(d => {
+          const ms = Date.parse(String(d).slice(0, 10) + 'T00:00:00');
+          const days = Math.round((ms - todayMs) / 86400000);
+          return Number.isFinite(days) && days >= 0 && days <= 14;
+        });
+      } catch (_) {}
+      let daysSinceRun = 0;
+      try {
+        const runs = Array.isArray(STATE.runs) ? STATE.runs : [];
+        const todayIso = (typeof getTodayIso === 'function') ? getTodayIso() : new Date().toISOString().slice(0, 10);
+        const todayMs = Date.parse(todayIso + 'T00:00:00');
+        let lastMs = -Infinity;
+        for (let i = 0; i < runs.length; i++) {
+          const ms = Date.parse(String((runs[i] && runs[i].date) || '').slice(0, 10) + 'T00:00:00');
+          if (Number.isFinite(ms) && ms > lastMs) lastMs = ms;
+        }
+        if (Number.isFinite(lastMs) && Number.isFinite(todayMs)) {
+          daysSinceRun = Math.max(0, Math.round((todayMs - lastMs) / 86400000));
+        }
+      } catch (_) {}
+      if (hasRaceSoon && daysSinceRun < 7 && acwr < 0.92 && tsb >= 4 && ctl >= 30 && hrvRatio >= 0.92) return { label: 'Peaking', cls: 'ed-accent' };
+      if (daysSinceRun >= 7 || (acwr < 0.65 && ramp < -1.5)) return { label: 'Detraining', cls: 'ed-warn' };
       if (acwr < 0.78 && ramp < -0.5) return { label: 'Recovery', cls: 'ed-neutral' };
+      if (acwr < 0.92 && tsb >= 4 && ctl >= 30 && hrvRatio >= 0.92) return { label: 'Fresh', cls: 'ed-pos' };
       if (acwr >= 0.82 && acwr <= 1.35 && ramp >= 0.25 && hrvRatio >= 0.90) return { label: 'Productive', cls: 'ed-pos' };
       return { label: 'Maintaining', cls: 'ed-ink' };
     }
