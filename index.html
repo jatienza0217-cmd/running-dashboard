@@ -4352,7 +4352,18 @@
         const cGoalSub = document.getElementById('contrast-goal-sub');
         const distKey = prof.aDist || 'HM';
         if (cCur && gp[distKey]) cCur.textContent = `Garmin ${gp[distKey]}`;
-        if (cCurSub) cCurSub.textContent = `Threshold ${aStats.threshPace || '5:10/km'} · VO2 Max ${STATE.vo2max || 48} · eFTP ${aStats.eftp ?? 294} W`;
+        if (cCurSub) {
+          let _cVo2 = STATE.vo2max;
+          try {
+            const wArr = Array.isArray(STATE.wellness) ? STATE.wellness : [];
+            for (let i = wArr.length - 1; i >= 0; i--) {
+              const v = wArr[i] && (wArr[i].vo2max ?? wArr[i].vo2Max ?? wArr[i].vo2);
+              const n = Number(v);
+              if (v != null && v !== '' && Number.isFinite(n) && n > 0) { _cVo2 = n; break; }
+            }
+          } catch (_) {}
+          cCurSub.textContent = `Threshold ${aStats.threshPace || '5:10/km'} · VO2 Max ${_cVo2 ?? aStats.vo2max ?? 48} · eFTP ${aStats.eftp ?? 294} W`;
+        }
         const aRaceRun = prof.aDate ? (STATE.runs || []).filter(r => r.date === prof.aDate).sort((a, b) => (b.dist || 0) - (a.dist || 0))[0] : null;
         const fmtDurHms = sec => {
           const s = Math.max(0, Math.round(Number(sec || 0)));
@@ -4445,10 +4456,27 @@
           }
         });
       }
-      if (payload.vo2max) {
-        STATE.vo2max = payload.vo2max;
+      // Resolve latest non-null VO2 Max from synced Wellness rows first, then payload.vo2max / athleteStats
+      const _resolveVo2FromWellness = () => {
+        try {
+          const wArr = Array.isArray(STATE.wellness) ? STATE.wellness : [];
+          for (let i = wArr.length - 1; i >= 0; i--) {
+            const v = wArr[i] && (wArr[i].vo2max ?? wArr[i].vo2Max ?? wArr[i].vo2);
+            const n = Number(v);
+            if (v != null && v !== '' && Number.isFinite(n) && n > 0) return n;
+          }
+        } catch (_) {}
+        return null;
+      };
+      const _latestWVo2 = _resolveVo2FromWellness();
+      if (_latestWVo2 != null) {
+        STATE.vo2max = _latestWVo2;
+      } else if (payload.vo2max != null && Number(payload.vo2max) > 0) {
+        STATE.vo2max = Number(payload.vo2max);
+      }
+      if (STATE.vo2max != null) {
         const vo2El = document.getElementById('badge-vo2');
-        if (vo2El) vo2El.textContent = `VO2 Max: ${payload.vo2max}`;
+        if (vo2El) vo2El.textContent = `VO2 Max: ${STATE.vo2max}`;
       }
       if (payload.athleteStats) {
         STATE.athleteStats = payload.athleteStats;
@@ -4880,7 +4908,16 @@
           options: opts
         });
         const a = STATE.athleteStats || {};
-        const vo2 = STATE.vo2max || a.vo2max || 48;
+        let _wVo2 = null;
+        try {
+          const wArr = Array.isArray(STATE.wellness) ? STATE.wellness : [];
+          for (let i = wArr.length - 1; i >= 0; i--) {
+            const v = wArr[i] && (wArr[i].vo2max ?? wArr[i].vo2Max ?? wArr[i].vo2);
+            const n = Number(v);
+            if (v != null && v !== '' && Number.isFinite(n) && n > 0) { _wVo2 = n; break; }
+          }
+        } catch (_) {}
+        const vo2 = _wVo2 ?? STATE.vo2max ?? a.vo2max ?? 48;
         const pVo2 = document.getElementById('perf-stat-vo2');
         const pTh = document.getElementById('perf-stat-thresh');
         const pEf = document.getElementById('perf-stat-eff');
